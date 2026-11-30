@@ -65,10 +65,10 @@
 - [Claude 참고] 쿠폰 캡처를 "공유하기"로 바로 등록하는 기능은 이번에 빠짐 — 현재 `share_target`은 텍스트·URL만 받고 이미지 파일은 못 받는 방식(GET)이라, 하려면 POST+멀티파트로 바꾸고 sw.js에서 받는 코드를 새로 만들어야 함(다음에 필요하면 진행).
 - [Claude 참고] "등록대기"는 현재 `shop`·`guide` 종류만 지원하고 치수표(`sizes`)는 받지 못함(2026-11-23 확인). 치수표 항목을 원격에서 합치거나 고쳐야 하는 요청이 또 오면, RAW_JSON을 직접 손으로 옮겨 적지 말 것(의료비·금액 등 민감한 전체 백업이 한 칸에 다 들어있어 위험) — 대신 `importSync`에 `kind:'sizes'`(또는 유사) 처리를 추가해 등록대기로 안전하게 전달하는 작은 기능을 먼저 만들 것.
 - [결정] 서버 인증키(B2)는 하지 않기로 함.
-- [사용자] 반영 확인 알림(2026-12-01) 병합 후: 이 저장소 GitHub 화면 → Settings → Secrets and variables → Actions → New repository secret으로 `TELEGRAM_BOT_TOKEN`·`TELEGRAM_CHAT_ID` 두 개 추가(머니트레일 저장소에 넣은 것과 같은 값). 넣기 전에는 병합 때마다 GitHub "실패" 메일만 옴.
-- [Claude] 배포기 웹앱 URL(머니트레일 세션에서 받음)이 생기면 `.github/deploy-watch/config.json`의 `deployerUrl`을 채우는 PR — 그 전에는 서버 반영 확인은 "꺼져 있음"으로 표시됨.
+- [Claude] 배포기 웹앱 주소 연결(2026-12-01) 병합 후: 다음 서버 코드(gas/Code.gs) 병합 때 텔레그램 "✅ [앱] … 서버 반영 완료"가 오는지 확인. ❌가 오면 메시지의 "배포기 기록/웹앱 버전" 내용으로 원인 진단.
 
 ## 결정 기록 (채팅에서 확정한 사항을 한 줄씩 추가)
+- 2026-12-01: 정희님이 Claude 배포기 새 코드 붙여넣기·웹앱 배포 완료, 세 저장소 텔레그램 열쇠 등록 완료. 배포기 웹앱 주소를 `.github/deploy-watch/config.json` `deployerUrl`에 연결(세 저장소 공통 주소).
 - 2026-12-01: 반영 확인 알림 도입(정희님 지시, 머니트레일과 같은 장치) — main 병합마다 GitHub Actions(`.github/workflows/deploy-watch.yml`, `.github/deploy-watch/watch.mjs`·`config.json`)가 GitHub Pages "deploy" 결과와 서버 반영(Claude 배포기 status의 gas/Code.gs sha)을 확인해 텔레그램 ✅/❌. 배포기 정기 실행이 2026-11-21·11-29 조용히 멈춘 사고 대응으로, 배포기가 멈춰 있으면 병합 1·7분 뒤 직접 깨움. watch.mjs는 세 저장소 동일 파일이니 고칠 때 함께 맞출 것.
 - 2026-11-14: 5개 앱 비교 점검 반영(앱 2026-11-14-a / code.gs v26). 서버 인증키는 넣지 않기로 함.
 - 2026-11-14: 앞으로 모든 제안서는 "주간 리밸런싱 화면 시안" 스타일의 HTML 아티팩트로 만든다(정희님 지시).
