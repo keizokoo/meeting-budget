@@ -1,0 +1,7 @@
+{
+  "app": "마이라이프",
+  "appCheckName": "^deploy$",
+  "serverPath": "gas/Code.gs",
+  "serverCheck": "deployer",
+  "deployerUrl": ""
+}
