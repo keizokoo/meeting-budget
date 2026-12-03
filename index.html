@@ -530,6 +530,9 @@ try{ var __st = localStorage.getItem('mylife_style_v1'); if(__st && /^(blue|gree
     .gsync{ flex:1 1 calc(100% - 20px); white-space:normal; overflow:visible; line-height:1.35; }
     .gbtn{ flex:1 1 0; min-width:0; text-align:center; white-space:nowrap; padding:7px 4px; }
   }
+  body.ml-mask input:not([type=checkbox]):not([type=radio]):not([type=file]):not(:focus), body.ml-mask select:not(:focus), body.ml-mask textarea:not(:focus){ filter:blur(6px); }   /* 금액 숨김(2026-12-03): 입력칸은 흐리게, 눌러서 고칠 때만 보임 */
+  #gMask{ flex:0 0 auto; padding-left:9px; padding-right:9px; }
+  .gbtn[aria-pressed="true"]{ background:var(--ink); color:var(--bg); border-color:var(--ink); }
   .gbtn{ border:1px solid var(--line2); background:var(--bg); color:var(--ink2); border-radius:9px; padding:5px 10px; font-size:12px; font-weight:700; }
   .galerts{ display:flex; flex-direction:column; gap:6px; margin-top:8px; }
   .galert{ display:flex; align-items:center; gap:8px; border:1px solid var(--ink); border-radius:10px; background:var(--surface); padding:9px 12px; font-size:12.5px; text-align:left; width:100%; color:var(--ink); cursor:pointer; }
@@ -887,7 +890,7 @@ try{ var __st = localStorage.getItem('mylife_style_v1'); if(__st && /^(blue|gree
 <!-- ===== 상단 3묶음(돈 · 소비 · 나) + 하위 탭 (보이는 기능은 ⚙ 설정 → 화면 구성에서 고름) ===== -->
 <nav class="modebar" id="modeBar" aria-label="화면 이동"><div class="modebar-in" id="modeBarIn"></div><div id="modeSubs"></div></nav>
 <div class="gbar" id="gBar">
-  <div class="gbar-in"><span class="gdot" id="gDot"></span><span class="gsync" id="gSync"></span><button class="gbtn" id="themeToggle" type="button">🌓 다크모드</button><button class="gbtn" id="gSearch" type="button">🔍 검색</button><button class="gbtn" id="gRemind" type="button">🔔 알림<span class="rmn" id="gRemindN" hidden></span></button><button class="gbtn" id="gSettings" type="button">⚙ 설정</button></div>
+  <div class="gbar-in"><span class="gdot" id="gDot"></span><span class="gsync" id="gSync"></span><button class="gbtn" id="themeToggle" type="button">🌓 다크모드</button><button class="gbtn" id="gMask" type="button" aria-pressed="false" title="금액 숨김 (이 기기에만 기억)" aria-label="금액 숨김">🙈</button><button class="gbtn" id="gSearch" type="button">🔍 검색</button><button class="gbtn" id="gRemind" type="button">🔔 알림<span class="rmn" id="gRemindN" hidden></span></button><button class="gbtn" id="gSettings" type="button">⚙ 설정</button></div>
   <div class="galerts" id="gAlerts"></div>
 </div>
 <div id="mtgView">
@@ -3889,9 +3892,9 @@ document.addEventListener('click', e => {   // 메모: 2줄로 줄여 보이다�
   const m = e.target.closest && e.target.closest('.mx'); if (!m) return;
   if (m.classList.contains('open') || m.scrollHeight > m.clientHeight + 1) { m.classList.toggle('open'); e.stopPropagation(); e.preventDefault(); }
 }, true);
-const APP_BUILD_VERSION = '2026-12-03-c (등록대기 "쿠폰" 종류: 채팅에 올린 쿠폰 캡처를 Claude가 시트에 적으면 쿠폰함에 자동 등록 / code.gs 변경 없음) / 이전: 2026-12-03-b (동기화 가벼운 확인: 시트가 그대로면 전체 받기 생략 / code.gs v29와 짝) / 이전: 2026-12-03-a (공휴일 표 보충: 제헌절 2026-07-17·2027-07-17·대체 07-19를 의료비 지급일·연차 달력 공휴일 목록에 추가 / code.gs 변경 없음) / 이전: 2026-11-23-g (패션·치수표 "유형별로 보기" 화면 병합: 치수표를 없애고 산 옷 전체를 종류별로 보여주는 화면으로 교체 / code.gs 변경 없음) / 이전: 2026-11-23-f (패션·치수표 합치기 실제 적용: 패션 목록에 치수 카드/표 보기 + 사이즈 추천 도구)';
+const APP_BUILD_VERSION = '2026-12-03-d (금액 숨김: 위 막대 🙈 버튼으로 화면 금액을 •••로 가림 / code.gs 변경 없음) / 이전: 2026-12-03-c (등록대기 "쿠폰" 종류: 채팅에 올린 쿠폰 캡처를 Claude가 시트에 적으면 쿠폰함에 자동 등록 / code.gs 변경 없음) / 이전: 2026-12-03-b (동기화 가벼운 확인: 시트가 그대로면 전체 받기 생략 / code.gs v29와 짝) / 이전: 2026-12-03-a (공휴일 표 보충: 제헌절 2026-07-17·2027-07-17·대체 07-19를 의료비 지급일·연차 달력 공휴일 목록에 추가 / code.gs 변경 없음) / 이전: 2026-11-23-g (패션·치수표 "유형별로 보기" 화면 병합: 치수표를 없애고 산 옷 전체를 종류별로 보여주는 화면으로 교체 / code.gs 변경 없음) / 이전: 2026-11-23-f (패션·치수표 합치기 실제 적용: 패션 목록에 치수 카드/표 보기 + 사이즈 추천 도구)';
 window.APP_BUILD_VERSION = APP_BUILD_VERSION;
-const APP_RECENT = ['쿠폰: 채팅에 쿠폰 캡처를 올리면 Claude가 쿠폰명·만료일을 읽어 시트 등록대기에 적고, 앱이 다음 동기화 때 쿠폰함에 넣어요(만료 3일 전·당일 캘린더 알림도 자동). 앱에서 사용완료·삭제한 쿠폰은 덮어쓰거나 되살리지 않아요.','동기화: 자동 백업 때 시트의 \'저장 번호\'만 먼저 확인해서, 지난번 이후 바뀐 게 없으면 사진 포함 전체 데이터를 다시 받지 않아요 — 백업이 빨라지고 시간초과가 줄어요(서버 v29부터 자동으로 켜짐).','공휴일 표: 제헌절(2026년부터 다시 공휴일) 2026-07-17·2027-07-17과 2027-07-19 대체공휴일을 의료비 회사 지급일·연차 달력에 추가. 머니트레일 휴장일 표와 다르면 자동 검사가 알려 줘요.'];   // 최근 3개만, 한 줄 요약(새 빌드 때 맨 앞에 추가)
+const APP_RECENT = ['금액 숨김: 화면 맨 위 막대의 🙈 버튼을 누르면 모든 화면의 금액이 •••로 바뀌고 입력칸은 흐려져요(눌러서 고칠 때만 보임). 👁을 누르면 원래대로, 이 기기에만 기억해요.','쿠폰: 채팅에 쿠폰 캡처를 올리면 Claude가 쿠폰명·만료일을 읽어 시트 등록대기에 적고, 앱이 다음 동기화 때 쿠폰함에 넣어요(만료 3일 전·당일 캘린더 알림도 자동). 앱에서 사용완료·삭제한 쿠폰은 덮어쓰거나 되살리지 않아요.','동기화: 자동 백업 때 시트의 \'저장 번호\'만 먼저 확인해서, 지난번 이후 바뀐 게 없으면 사진 포함 전체 데이터를 다시 받지 않아요 — 백업이 빨라지고 시간초과가 줄어요(서버 v29부터 자동으로 켜짐).'];   // 최근 3개만, 한 줄 요약(새 빌드 때 맨 앞에 추가)
 const APP_NAME = '마이라이프';
 const $ = id => document.getElementById(id);
 const PRICE_KEY = 'price_check_app_v2', SHOP_KEY = 'shopping_history_app_v1', MODE_KEY = 'app_mode_v1', NOTIFY_KEY = 'shopping_notify_v1';
@@ -9703,6 +9706,37 @@ function styleRender() {
 }
 $('stylePick').addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (!b) return; const k = b.dataset.st; try { if (k) localStorage.setItem(STYLE_KEY, k); else localStorage.removeItem(STYLE_KEY); } catch (er) { /* 무시 */ } styleApply(k); styleRender(); toast('앱 스타일을 바꿨어요.'); });
 $('themeToggle').addEventListener('click', () => setTimeout(() => styleApply(styleCur()), 0));
+/* =====================================================================
+   금액 숨김(2026-12-03, 머니트레일 mtMaskApply_와 같은 방식): 폰 화면을 남에게 보여줄 때 화면의 금액(쉼표 숫자·"원/만" 앞 숫자·6자리 이상 숫자)을 •••로 바꿔 보이게 하고,
+   입력칸은 흐리게(눌러서 고칠 때만 보임). 글자만 바꿔 보여줄 뿐 데이터·계산·저장은 그대로이고, 이 기기에만 기억(ml_mask_v1). 다시 누르면 원래대로.
+   ===================================================================== */
+const ML_MASK_KEY = 'ml_mask_v1';
+let mlMaskOn = false, mlMaskBusy = false, mlMaskObs = null, mlMaskTid = null;
+const mlMaskNodes = new Map();
+function mlMaskText(t){ return t.replace(/\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?(?=\s*(?:억|만원|만|원))|\d{6,}/g, '•••'); }
+function mlMaskApply(){
+  if (!mlMaskOn) return; mlMaskBusy = true;
+  try {
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode(n){ const p = n.parentNode; if (!p) return NodeFilter.FILTER_REJECT; const t = p.nodeName; if (t === 'SCRIPT' || t === 'STYLE' || t === 'TEXTAREA' || t === 'TITLE' || t === 'OPTION') return NodeFilter.FILTER_REJECT; return /\d/.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT; } });
+    const arr = []; while (w.nextNode()) arr.push(w.currentNode);
+    arr.forEach(n => { const v = n.nodeValue, m = mlMaskText(v); if (m !== v) { mlMaskNodes.set(n, [v, m]); n.nodeValue = m; } });
+    if (mlMaskNodes.size > 6000) mlMaskNodes.forEach((o, n) => { if (!n.isConnected) mlMaskNodes.delete(n); });
+  } catch (e) { console.error(e); }
+  mlMaskBusy = false;
+}
+function mlMaskSet(on, persist){
+  mlMaskOn = !!on; document.body.classList.toggle('ml-mask', mlMaskOn);
+  const b = $('gMask'); if (b) { b.setAttribute('aria-pressed', mlMaskOn ? 'true' : 'false'); b.textContent = mlMaskOn ? '👁' : '🙈'; b.title = mlMaskOn ? '금액 보이기' : '금액 숨김 (이 기기에만 기억)'; b.setAttribute('aria-label', mlMaskOn ? '금액 보이기' : '금액 숨김'); }
+  if (persist) { try { localStorage.setItem(ML_MASK_KEY, mlMaskOn ? '1' : '0'); } catch (e) { /* 무시 */ } }
+  if (mlMaskOn) {
+    mlMaskApply();
+    if (!mlMaskObs) { mlMaskObs = new MutationObserver(() => { if (mlMaskBusy || !mlMaskOn || mlMaskTid) return; mlMaskTid = setTimeout(() => { mlMaskTid = null; mlMaskApply(); }, 120); }); mlMaskObs.observe(document.body, { childList: true, subtree: true, characterData: true }); }
+  } else {
+    mlMaskBusy = true; mlMaskNodes.forEach((o, n) => { if (n.isConnected && n.nodeValue === o[1]) n.nodeValue = o[0]; });   /* 숨긴 뒤 화면이 새 글자로 바뀐 칸은 그대로 둠 */ mlMaskNodes.clear(); mlMaskBusy = false;
+  }
+}
+$('gMask').addEventListener('click', () => mlMaskSet(!mlMaskOn, true));
+try { if (localStorage.getItem(ML_MASK_KEY) === '1') mlMaskSet(true, false); } catch (e) { /* 무시 */ }
 styleApply(styleCur()); styleRender();
 try { document.title = APP_NAME; } catch (e) { /* 무시 */ }
 setInterval(() => { if (mode === 'shop') checkBenefits(); }, 60 * 1000);
