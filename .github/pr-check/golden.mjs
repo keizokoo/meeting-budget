@@ -1,11 +1,13 @@
 /**
  * 마이라이프 계산 기준값 테스트(N1, 2026-12-03). 공개 저장소라 데이터는 전부 가짜 예시.
  * index.html의 "// <CALC> … // </CALC>" 구간(화면과 무관한 순수 계산: 가격 비교 Calc, 의료비 Med)을 떼어 Node에서 직접 부른다.
+ * 공휴일 표(N3): 의료비 HOL·연차 LV_HOL = holidays.json 공휴일, 오늘 화면 AG_HOLIDAYS = holidays.json 휴장일(표가 시작하는 날 이후),
+ * HOLIDAY_LAST_YEAR = 기준표 마지막 해. holidays.json은 머니트레일 저장소와 같은 파일.
  * 기댓값은 손계산(아래 주석). 계산 규칙을 일부러 바꾸면, 손계산을 다시 한 뒤 기댓값도 같이 고친다.
  */
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { same, report } from './golden-lib.mjs';
+import { same, report, loadHolidayRef, holidayListResult, holidayRefResults, holidayFlat } from './golden-lib.mjs';
 
 const html = readFileSync('index.html', 'utf8');
 const blocks = [...html.matchAll(/\/\/ <CALC>([\s\S]*?)\/\/ <\/CALC>/g)].map(m => m[1]);
@@ -46,4 +48,16 @@ add('실비 예상(묶음별 공제)', 43000, Med.insExp([
    2026-09-12 → 10-10(토) → 10-09(금, 한글날) → 10-08(목) · 2027-12-28 → 해 넘김 2028-01-25(화) */
 [['2027-01-15', '2027-02-10'], ['2027-01-28', '2027-02-25'], ['2027-09-01', '2027-09-24'], ['2026-09-12', '2026-10-08'], ['2027-12-28', '2028-01-25']]
   .forEach(([c, e]) => add(`회사 지급일 ${c} 신청`, e, Med.dueFor(c)));
+
+// 공휴일·휴장일 표(N3)
+const ref = loadHolidayRef();
+holidayRefResults(ref).forEach(r => results.push(r));
+const arr = name => { const m = html.match(new RegExp('const ' + name + ' = \\[([^\\]]*)\\]')); return m ? (m[1].match(/\d{4}-\d{2}-\d{2}/g) || []) : []; };
+results.push(holidayListResult('의료비 지급일 공휴일 HOL = 기준표 공휴일', arr('HOL'), holidayFlat(ref.public)));
+results.push(holidayListResult('연차 달력 공휴일 LV_HOL = 기준표 공휴일', arr('LV_HOL'), holidayFlat(ref.public)));
+const ag = arr('AG_HOLIDAYS');
+results.push(holidayListResult('오늘 화면 휴장일 AG_HOLIDAYS = 기준표 휴장일(표 시작일 이후)', ag, holidayFlat(ref.krx), ag.slice().sort()[0] || ''));
+const ly = (html.match(/const HOLIDAY_LAST_YEAR = (\d{4})/) || [])[1];
+add('HOLIDAY_LAST_YEAR = 기준표 마지막 해', ref.lastYear, Number(ly));
+
 report(results);
