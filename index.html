@@ -3889,9 +3889,9 @@ document.addEventListener('click', e => {   // 메모: 2줄로 줄여 보이다�
   const m = e.target.closest && e.target.closest('.mx'); if (!m) return;
   if (m.classList.contains('open') || m.scrollHeight > m.clientHeight + 1) { m.classList.toggle('open'); e.stopPropagation(); e.preventDefault(); }
 }, true);
-const APP_BUILD_VERSION = '2026-12-03-b (동기화 가벼운 확인: 시트가 그대로면 전체 받기 생략 / code.gs v29와 짝) / 이전: 2026-12-03-a (공휴일 표 보충: 제헌절 2026-07-17·2027-07-17·대체 07-19를 의료비 지급일·연차 달력 공휴일 목록에 추가 / code.gs 변경 없음) / 이전: 2026-11-23-g (패션·치수표 "유형별로 보기" 화면 병합: 치수표를 없애고 산 옷 전체를 종류별로 보여주는 화면으로 교체 / code.gs 변경 없음) / 이전: 2026-11-23-f (패션·치수표 합치기 실제 적용: 패션 목록에 치수 카드/표 보기 + 사이즈 추천 도구)';
+const APP_BUILD_VERSION = '2026-12-03-c (등록대기 "쿠폰" 종류: 채팅에 올린 쿠폰 캡처를 Claude가 시트에 적으면 쿠폰함에 자동 등록 / code.gs 변경 없음) / 이전: 2026-12-03-b (동기화 가벼운 확인: 시트가 그대로면 전체 받기 생략 / code.gs v29와 짝) / 이전: 2026-12-03-a (공휴일 표 보충: 제헌절 2026-07-17·2027-07-17·대체 07-19를 의료비 지급일·연차 달력 공휴일 목록에 추가 / code.gs 변경 없음) / 이전: 2026-11-23-g (패션·치수표 "유형별로 보기" 화면 병합: 치수표를 없애고 산 옷 전체를 종류별로 보여주는 화면으로 교체 / code.gs 변경 없음) / 이전: 2026-11-23-f (패션·치수표 합치기 실제 적용: 패션 목록에 치수 카드/표 보기 + 사이즈 추천 도구)';
 window.APP_BUILD_VERSION = APP_BUILD_VERSION;
-const APP_RECENT = ['동기화: 자동 백업 때 시트의 \'저장 번호\'만 먼저 확인해서, 지난번 이후 바뀐 게 없으면 사진 포함 전체 데이터를 다시 받지 않아요 — 백업이 빨라지고 시간초과가 줄어요(서버 v29부터 자동으로 켜짐).','공휴일 표: 제헌절(2026년부터 다시 공휴일) 2026-07-17·2027-07-17과 2027-07-19 대체공휴일을 의료비 회사 지급일·연차 달력에 추가. 머니트레일 휴장일 표와 다르면 자동 검사가 알려 줘요.','패션: \'내 치수표\'를 없애고 \'🗂 유형별로 보기\'로 교체 — 치수가 있는 옷만 보이던 것을, 가진 패션 옷 전체(치수 있음/없음 모두)를 종류별로 보여주도록 바꿔서 \'옷 개수랑 치수 개수가 안 맞는\' 느낌을 없앰. 치수 없는 옷엔 \'+ 치수 입력\' 버튼으로 바로 채울 수 있음'];   // 최근 3개만, 한 줄 요약(새 빌드 때 맨 앞에 추가)
+const APP_RECENT = ['쿠폰: 채팅에 쿠폰 캡처를 올리면 Claude가 쿠폰명·만료일을 읽어 시트 등록대기에 적고, 앱이 다음 동기화 때 쿠폰함에 넣어요(만료 3일 전·당일 캘린더 알림도 자동). 앱에서 사용완료·삭제한 쿠폰은 덮어쓰거나 되살리지 않아요.','동기화: 자동 백업 때 시트의 \'저장 번호\'만 먼저 확인해서, 지난번 이후 바뀐 게 없으면 사진 포함 전체 데이터를 다시 받지 않아요 — 백업이 빨라지고 시간초과가 줄어요(서버 v29부터 자동으로 켜짐).','공휴일 표: 제헌절(2026년부터 다시 공휴일) 2026-07-17·2027-07-17과 2027-07-19 대체공휴일을 의료비 회사 지급일·연차 달력에 추가. 머니트레일 휴장일 표와 다르면 자동 검사가 알려 줘요.'];   // 최근 3개만, 한 줄 요약(새 빌드 때 맨 앞에 추가)
 const APP_NAME = '마이라이프';
 const $ = id => document.getElementById(id);
 const PRICE_KEY = 'price_check_app_v2', SHOP_KEY = 'shopping_history_app_v1', MODE_KEY = 'app_mode_v1', NOTIFY_KEY = 'shopping_notify_v1';
@@ -7853,6 +7853,25 @@ window.AppExtras = {
     if (ok('coupons')) {
       const r = json.coupons, m = Shop.mergeById(CP.items, r.items, CP.del, cleanDel(r.del));
       CP = cpNorm({ items: m.items, del: m.del }); cpSave(); ch = true;
+    }
+    if (Array.isArray(json && json.inbox)) {   /* [2026-12-03 B4] 등록대기 '쿠폰' 줄: Claude가 쿠폰 캡처를 읽어 적어 둔 쿠폰을 쿠폰함에 등록(쿠폰 동기화 뒤에 처리).
+         같은 id는 수정시각(u)이 더 최근일 때만 내용(이름·브랜드·조건·만료일·금액·출처)을 고치고, 사용완료 표시·캡처·캘린더 연결은 그대로 둠. 앱에서 지운 쿠폰은 되살리지 않음. u가 없거나 이름·만료일이 없으면 무시 */
+      let kc = 0;
+      json.inbox.forEach(r => {
+        try {
+          if (!r || r.kind !== 'coupon' || !r.item || !r.item.id) return;
+          const o = r.item, id = String(o.id), uu = String(o.u || ''), nm = String(o.name || '').trim(), ex2 = String(o.exp || '');
+          if (!uu || !nm || !/^\d{4}-\d{2}-\d{2}$/.test(ex2) || CP.del[id]) return;
+          const ex = CP.items.find(x => x.id === id);
+          if (ex && String(ex.u || '') >= uu) return;
+          const am = o.amt === '' || o.amt == null || isNaN(o.amt) ? '' : Number(o.amt);
+          const nx = { name: nm, brand: String(o.brand || ''), cond: String(o.cond || ''), exp: ex2, amt: am, src: String(o.src || '채팅 캡처'), u: uu, calPending: true };
+          if (ex) Object.assign(ex, nx); else CP.items.push(Object.assign({ id, used: false, usedAt: '', img: '', calIds: [] }, nx));
+          kc++;
+        } catch (e) { /* 한 줄이 잘못돼도 나머지는 계속 */ }
+      });
+      if (kc) { CP = cpNorm(CP); cpSave(); ch = true; try { changed(); } catch (e) { /* 무시 */ }   /* 시트에도 올려야 서버가 만료 알림 일정을 만듦 */
+        try { toast('🎟 쿠폰 ' + kc + '건이 등록대기에서 들어왔어요.'); } catch (e) { /* 무시 */ } }
     }
     if (ok('pay') && !pyNoSync()) {
       const r = json.pay, m = Shop.mergeById(PY.items, r.items, PY.del, cleanDel(r.del));
