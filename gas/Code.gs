@@ -1,5 +1,5 @@
 /**
- * 마이라이프(회의비 · 가격 · 쇼핑 · 구독 · 인맥 · 의료비 · 쿠폰) - Google Sheets 백업용 Apps Script (v27)
+ * 마이라이프(회의비 · 가격 · 쇼핑 · 구독 · 인맥 · 의료비 · 쿠폰) - Google Sheets 백업용 Apps Script (v29)
  *
  * 앱의 [지금 백업] / [시트에서 불러오기] 버튼(그리고 자동 백업)이 호출하는 서버 역할을 합니다.
  *
@@ -9,6 +9,13 @@
  *  2) 사람이 보기 좋은 표 자동 생성: 예산현황 / 지출내역 / 가격체크_구매이력 / 쇼핑이력 / 골프장 / 골프_요금기록 / 구독결제 / 인맥_사람 / 인맥_모임 / 인맥_이력 / 도수치료 / 연봉이력 / 가이드
  *  3) 동시에 두 기기가 저장해도 섞이지 않도록 잠금(LockService) 사용
  *  4) 읽기 쉬운 표 정리에 문제가 생겨도 원본(RAW_JSON) 저장은 먼저 끝내고, 경고만 돌려줍니다.
+ *
+ * v29 변경점 (2026-12-03) — 앱 2026-12-03-b와 짝
+ *  1) ?action=meta → 데이터 전체 대신 "저장 번호(ver)·크기·등록대기 지문"만 돌려줌(사진 포함 1MB 안팎 → 수백 바이트).
+ *     앱은 이 번호가 지난번과 같으면 전체 받기를 건너뜀 → 자동 백업이 빨라지고 시간초과가 줄어듦.
+ *     캘린더에서 바꾼 예약 시간 가져오기(pullCalendar_)는 meta에서도 그대로 먼저 실행(바뀌면 저장 번호도 바뀜).
+ *  2) 원본(RAW_JSON)을 저장할 때마다 새 저장 번호를 C3 칸에 적고, 저장 응답에도 ver로 돌려줌.
+ *  저장 방식·시트 구조·기존 응답 필드는 그대로(옛 앱은 meta를 안 부르므로 영향 없음).
  *
  * v28 변경점 (2026-11-23) — 앱 2026-11-23-c(세탁 전/후 치수 · 벨트 제외)와 짝
  *  1) '치수표' 표에서 벨트 종류는 제외(앱에서도 숨김, 쇼핑이력 벨트 데이터는 그대로 둠).
@@ -109,7 +116,7 @@
  * priceCheck(가격), shopping(쇼핑), golf(골프장), subs(구독·결제), people(인맥) 항목이 같이 들어 있습니다.
  */
 
-var CODE_VERSION = 'v28 (2026-11-23)';
+var CODE_VERSION = 'v29 (2026-12-03)';
 var RAW_SHEET = 'RAW_JSON';
 var CHUNK_SIZE = 40000;   // 시트 한 칸 한도(50,000자)보다 작게
 var HIST_SHEET = 'RAW_HISTORY';
@@ -145,7 +152,7 @@ function doPost(e) {
     try { var aw = syncAgendaCalendar_(ss, payload._agenda); if (aw) warnings.push(aw); } catch (err) { warnings.push('할 일 캘린더 동기화 실패: ' + String(err)); }
     try { var kw = syncCouponCalendar_(ss, payload.coupons); if (kw) warnings.push(kw); } catch (err) { warnings.push('쿠폰 캘린더 동기화 실패: ' + String(err)); }
 
-    return json_({ ok: true, savedAt: new Date().toISOString(), chunks: info.chunks, length: text.length, warnings: warnings, rev: String(payload._rev || ''), codeVersion: CODE_VERSION, serverMs: Date.now() - t0_ });
+    return json_({ ok: true, savedAt: new Date().toISOString(), chunks: info.chunks, length: text.length, ver: info.ver, warnings: warnings, rev: String(payload._rev || ''), codeVersion: CODE_VERSION, serverMs: Date.now() - t0_ });
   } catch (err) {
     return json_({ ok: false, error: String(err) });
   } finally {
@@ -165,6 +172,7 @@ function doGet(e) {
       return json_({ error: '아직 백업된 데이터가 없습니다. 앱에서 "지금 백업"을 먼저 실행해주세요.' });
     }
     try { pullCalendar_(ss, sh); } catch (err) { /* 캘린더 문제가 있어도 데이터 읽기는 계속 */ }
+    if (e && e.parameter && e.parameter.action === 'meta') return json_(metaInfo_(ss, sh));
     var raw = readRaw_(sh);
     try {
       var inbox = readInbox_(ss);
@@ -226,7 +234,29 @@ function saveRaw_(ss, text) {
   sh.getRange('B1').setValue(new Date());
   sh.getRange('C1').setValue('← A열 위에서부터 전체 데이터(JSON)가 조각으로 저장됩니다. 직접 수정하지 마세요.');
   sh.getRange('C2').setValue(chunks.length);                 // 조각 수
-  return { chunks: chunks.length };
+  var ver = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  sh.getRange('C3:C4').setValues([[ver], [text.length]]);    // 저장 번호(저장할 때마다 바뀜, 앱의 가벼운 확인용) · 글자 수
+  return { chunks: chunks.length, ver: ver };
+}
+
+/* ---------- 가벼운 확인(?action=meta): 전체 데이터 없이 "바뀌었는지"만 ---------- */
+// ver: 마지막 저장 번호(옛 방식으로 저장돼 없으면 '' → 앱은 전체 받기)
+// len: 원본 글자 수(앱의 "데이터가 크게 줄었는지" 점검용) · inbox: 등록대기 탭 내용 지문(바뀌면 앱이 전체 받기)
+function metaInfo_(ss, sh) {
+  var ver = String(sh.getRange('C3').getValue() || '');
+  var n = Number(sh.getRange('C2').getValue()) || 0, len = Number(sh.getRange('C4').getValue()) || 0;
+  if (!len && n > 0) {                                         // 글자 수 기록이 없는 옛 저장본이면 직접 셈
+    var vals = sh.getRange(1, 1, n, 1).getValues();
+    for (var i = 0; i < n; i++) len += Math.max(0, String(vals[i][0]).replace(/^#\d+\|/, '').length);
+  }
+  var inboxSig = '';
+  try { var ib = readInbox_(ss); if (ib.length) inboxSig = ib.length + ':' + strHash_(JSON.stringify(ib)); } catch (x) { inboxSig = 'err'; }
+  return { ok: true, meta: true, ver: ver, len: len, inbox: inboxSig, codeVersion: CODE_VERSION };
+}
+function strHash_(t) {
+  var h = 5381;
+  for (var i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
 }
 
 function readRaw_(sh) {
