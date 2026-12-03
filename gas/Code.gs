@@ -10,6 +10,13 @@
  *  3) 동시에 두 기기가 저장해도 섞이지 않도록 잠금(LockService) 사용
  *  4) 읽기 쉬운 표 정리에 문제가 생겨도 원본(RAW_JSON) 저장은 먼저 끝내고, 경고만 돌려줍니다.
  *
+ * v30 변경점 (2026-12-03) — 앱 2026-12-03-e와 짝 (백업 끊김 감시)
+ *  1) ?action=meta에 앱이 기기 이름(dev)·"시트에 못 올린 변경이 생긴 시각"(dirty)을 실어 보내면, 기기별 마지막 연결 시각과 함께 스크립트 속성 ML_SEEN에 기록.
+ *     meta 응답에 마지막 저장 시각(savedAt)도 추가.
+ *  2) ?action=health → 마지막 저장 시각·기기별 마지막 연결·못 올린 변경 시각만 돌려줌(데이터 없음).
+ *     GitHub 자동 점검(.github/backup-watch)이 매일 저녁 이걸 읽어, 못 올린 변경이 하루 넘게 쌓였거나 앱이 며칠째 연결되지 않으면 텔레그램으로 알림.
+ *     텔레그램 열쇠는 GitHub 쪽에만 있음(이 서버에 새 권한·트리거 없음).
+ *
  * v29 변경점 (2026-12-03) — 앱 2026-12-03-b와 짝
  *  1) ?action=meta → 데이터 전체 대신 "저장 번호(ver)·크기·등록대기 지문"만 돌려줌(사진 포함 1MB 안팎 → 수백 바이트).
  *     앱은 이 번호가 지난번과 같으면 전체 받기를 건너뜀 → 자동 백업이 빨라지고 시간초과가 줄어듦.
@@ -116,7 +123,7 @@
  * priceCheck(가격), shopping(쇼핑), golf(골프장), subs(구독·결제), people(인맥) 항목이 같이 들어 있습니다.
  */
 
-var CODE_VERSION = 'v29 (2026-12-03)';
+var CODE_VERSION = 'v30 (2026-12-03)';
 var RAW_SHEET = 'RAW_JSON';
 var CHUNK_SIZE = 40000;   // 시트 한 칸 한도(50,000자)보다 작게
 var HIST_SHEET = 'RAW_HISTORY';
@@ -163,6 +170,7 @@ function doPost(e) {
 function doGet(e) {
   try {
     if (e && e.parameter && e.parameter.action === 'ver') return json_({ ok: true, codeVersion: CODE_VERSION });
+    if (e && e.parameter && e.parameter.action === 'health') return json_(healthInfo_());
     if (e && e.parameter && e.parameter.action === 'hist') return histResponse_(e.parameter.i);
     if (e && e.parameter && e.parameter.action === 'cals') return json_(calsList_());
     if (e && e.parameter && e.parameter.action === 'agenda') return json_(agendaList_(e.parameter.cals, e.parameter.days));
@@ -172,7 +180,7 @@ function doGet(e) {
       return json_({ error: '아직 백업된 데이터가 없습니다. 앱에서 "지금 백업"을 먼저 실행해주세요.' });
     }
     try { pullCalendar_(ss, sh); } catch (err) { /* 캘린더 문제가 있어도 데이터 읽기는 계속 */ }
-    if (e && e.parameter && e.parameter.action === 'meta') return json_(metaInfo_(ss, sh));
+    if (e && e.parameter && e.parameter.action === 'meta') { try { seenRecord_(e.parameter.dev, e.parameter.dirty); } catch (x) { /* 기록 실패해도 확인은 계속 */ } return json_(metaInfo_(ss, sh)); }
     var raw = readRaw_(sh);
     try {
       var inbox = readInbox_(ss);
@@ -251,7 +259,27 @@ function metaInfo_(ss, sh) {
   }
   var inboxSig = '';
   try { var ib = readInbox_(ss); if (ib.length) inboxSig = ib.length + ':' + strHash_(JSON.stringify(ib)); } catch (x) { inboxSig = 'err'; }
-  return { ok: true, meta: true, ver: ver, len: len, inbox: inboxSig, codeVersion: CODE_VERSION };
+  var at = sh.getRange('B1').getValue();
+  return { ok: true, meta: true, ver: ver, len: len, inbox: inboxSig, savedAt: at ? new Date(at).toISOString() : '', codeVersion: CODE_VERSION };
+}
+
+/* ---------- 백업 끊김 감시(v30): 기기별 마지막 연결·못 올린 변경 시각 ---------- */
+var SEEN_KEY = 'ML_SEEN';
+function seenRecord_(dev, dirty) {
+  dev = String(dev || '').slice(0, 40); if (!dev) return;
+  var d = String(dirty || ''); if (d && isNaN(new Date(d).getTime())) d = '';
+  var p = PropertiesService.getScriptProperties(), o = {};
+  try { o = JSON.parse(p.getProperty(SEEN_KEY) || '{}') || {}; } catch (x) { o = {}; }
+  o[dev] = { at: new Date().toISOString(), dirty: d };
+  var keys = Object.keys(o).sort(function (a, b) { return o[a].at < o[b].at ? 1 : -1; });
+  var out = {}; keys.slice(0, 6).forEach(function (k) { out[k] = o[k]; });   // 최근 기기 6대만
+  p.setProperty(SEEN_KEY, JSON.stringify(out));
+}
+function healthInfo_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName(RAW_SHEET), at = sh ? sh.getRange('B1').getValue() : '';
+  var o = {}; try { o = JSON.parse(PropertiesService.getScriptProperties().getProperty(SEEN_KEY) || '{}') || {}; } catch (x) { o = {}; }
+  var devices = Object.keys(o).map(function (k) { return { dev: k, seenAt: o[k].at || '', dirtySince: o[k].dirty || '' }; });
+  return { ok: true, health: true, codeVersion: CODE_VERSION, now: new Date().toISOString(), savedAt: at ? new Date(at).toISOString() : '', devices: devices };
 }
 function strHash_(t) {
   var h = 5381;

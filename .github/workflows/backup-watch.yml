@@ -1,0 +1,30 @@
+name: 백업 끊김 감시
+
+# 2026-12-03 도입(B7): 매일 저녁 8시 반쯤(한국 시간) 마이라이프 서버의 백업 상태를 읽어,
+# 폰에 시트로 못 올린 변경이 하루 넘게 쌓였거나 앱이 며칠째 연결되지 않으면 텔레그램으로 알린다.
+# 필요한 Secrets: MYLIFE_GAS_URL, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID (저장소 Settings > Secrets and variables > Actions)
+# 수동 실행(Actions 탭 > 백업 끊김 감시 > Run workflow)하면 이상이 없어도 "✅ 이상 없음"을 보냄.
+on:
+  schedule:
+    - cron: '37 11 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: 백업 상태 점검
+        run: node .github/backup-watch/watch.mjs
+        env:
+          MYLIFE_GAS_URL: ${{ secrets.MYLIFE_GAS_URL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          MANUAL: ${{ github.event_name == 'workflow_dispatch' }}

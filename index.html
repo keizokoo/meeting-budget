@@ -2988,7 +2988,7 @@ try{ var __st = localStorage.getItem('mylife_style_v1'); if(__st && /^(blue|gree
   function lastVerGet(){ try{ const o = JSON.parse(localStorage.getItem(SRV_VER_KEY) || 'null'); return (o && o.ver && o.url === data.settings.sheetUrl) ? o : null; }catch(e){ return null; } }
   function lastVerSet(ver, inbox){ try{ if(!ver) localStorage.removeItem(SRV_VER_KEY); else localStorage.setItem(SRV_VER_KEY, JSON.stringify({ url: data.settings.sheetUrl, ver: String(ver), inbox: String(inbox || ''), at: Date.now() })); }catch(e){} }
   async function fetchMeta(url){
-    const res = await fetchT(url + (url.indexOf('?') >= 0 ? '&' : '?') + 'action=meta&t=' + Date.now(), { method:'GET', cache:'no-store' }, 15000);
+    const res = await fetchT(url + (url.indexOf('?') >= 0 ? '&' : '?') + 'action=meta&dev=' + encodeURIComponent(devName_()) + '&dirty=' + encodeURIComponent(isDirty() ? dirtySince() : '') + '&t=' + Date.now(), { method:'GET', cache:'no-store' }, 15000);   // [B7] 기기 이름·못 올린 변경 시각을 알려 서버가 "백업 끊김"을 감시(GitHub 자동 점검이 매일 확인)
     let j = null; try{ j = JSON.parse(await res.text()); }catch(e){ return null; }
     return (j && j.ok === true && j.meta === true) ? j : null;   // 옛 서버는 전체 데이터를 돌려주므로 meta 표시가 없음 → 무시
   }
@@ -3892,9 +3892,9 @@ document.addEventListener('click', e => {   // 메모: 2줄로 줄여 보이다�
   const m = e.target.closest && e.target.closest('.mx'); if (!m) return;
   if (m.classList.contains('open') || m.scrollHeight > m.clientHeight + 1) { m.classList.toggle('open'); e.stopPropagation(); e.preventDefault(); }
 }, true);
-const APP_BUILD_VERSION = '2026-12-03-d (금액 숨김: 위 막대 🙈 버튼으로 화면 금액을 •••로 가림 / code.gs 변경 없음) / 이전: 2026-12-03-c (등록대기 "쿠폰" 종류: 채팅에 올린 쿠폰 캡처를 Claude가 시트에 적으면 쿠폰함에 자동 등록 / code.gs 변경 없음) / 이전: 2026-12-03-b (동기화 가벼운 확인: 시트가 그대로면 전체 받기 생략 / code.gs v29와 짝) / 이전: 2026-12-03-a (공휴일 표 보충: 제헌절 2026-07-17·2027-07-17·대체 07-19를 의료비 지급일·연차 달력 공휴일 목록에 추가 / code.gs 변경 없음) / 이전: 2026-11-23-g (패션·치수표 "유형별로 보기" 화면 병합: 치수표를 없애고 산 옷 전체를 종류별로 보여주는 화면으로 교체 / code.gs 변경 없음) / 이전: 2026-11-23-f (패션·치수표 합치기 실제 적용: 패션 목록에 치수 카드/표 보기 + 사이즈 추천 도구)';
+const APP_BUILD_VERSION = '2026-12-03-e (백업 끊김 감시: 동기화 확인 때 기기 이름·못 올린 변경 시각을 서버에 알림 / code.gs v30과 짝) / 이전: 2026-12-03-d (금액 숨김: 위 막대 🙈 버튼으로 화면 금액을 •••로 가림 / code.gs 변경 없음) / 이전: 2026-12-03-c (등록대기 "쿠폰" 종류: 채팅에 올린 쿠폰 캡처를 Claude가 시트에 적으면 쿠폰함에 자동 등록 / code.gs 변경 없음) / 이전: 2026-12-03-b (동기화 가벼운 확인: 시트가 그대로면 전체 받기 생략 / code.gs v29와 짝) / 이전: 2026-12-03-a (공휴일 표 보충: 제헌절 2026-07-17·2027-07-17·대체 07-19를 의료비 지급일·연차 달력 공휴일 목록에 추가 / code.gs 변경 없음) / 이전: 2026-11-23-g (패션·치수표 "유형별로 보기" 화면 병합: 치수표를 없애고 산 옷 전체를 종류별로 보여주는 화면으로 교체 / code.gs 변경 없음) / 이전: 2026-11-23-f (패션·치수표 합치기 실제 적용: 패션 목록에 치수 카드/표 보기 + 사이즈 추천 도구)';
 window.APP_BUILD_VERSION = APP_BUILD_VERSION;
-const APP_RECENT = ['금액 숨김: 화면 맨 위 막대의 🙈 버튼을 누르면 모든 화면의 금액이 •••로 바뀌고 입력칸은 흐려져요(눌러서 고칠 때만 보임). 👁을 누르면 원래대로, 이 기기에만 기억해요.','쿠폰: 채팅에 쿠폰 캡처를 올리면 Claude가 쿠폰명·만료일을 읽어 시트 등록대기에 적고, 앱이 다음 동기화 때 쿠폰함에 넣어요(만료 3일 전·당일 캘린더 알림도 자동). 앱에서 사용완료·삭제한 쿠폰은 덮어쓰거나 되살리지 않아요.','동기화: 자동 백업 때 시트의 \'저장 번호\'만 먼저 확인해서, 지난번 이후 바뀐 게 없으면 사진 포함 전체 데이터를 다시 받지 않아요 — 백업이 빨라지고 시간초과가 줄어요(서버 v29부터 자동으로 켜짐).'];   // 최근 3개만, 한 줄 요약(새 빌드 때 맨 앞에 추가)
+const APP_RECENT = ['백업 끊김 알림: 폰에 시트로 못 올린 변경이 하루 넘게 쌓이거나 앱이 3일째 연결되지 않으면, 매일 저녁 자동 점검이 텔레그램으로 알려 줘요(앱 화면은 그대로).','금액 숨김: 화면 맨 위 막대의 🙈 버튼을 누르면 모든 화면의 금액이 •••로 바뀌고 입력칸은 흐려져요(눌러서 고칠 때만 보임). 👁을 누르면 원래대로, 이 기기에만 기억해요.','쿠폰: 채팅에 쿠폰 캡처를 올리면 Claude가 쿠폰명·만료일을 읽어 시트 등록대기에 적고, 앱이 다음 동기화 때 쿠폰함에 넣어요(만료 3일 전·당일 캘린더 알림도 자동). 앱에서 사용완료·삭제한 쿠폰은 덮어쓰거나 되살리지 않아요.'];   // 최근 3개만, 한 줄 요약(새 빌드 때 맨 앞에 추가)
 const APP_NAME = '마이라이프';
 const $ = id => document.getElementById(id);
 const PRICE_KEY = 'price_check_app_v2', SHOP_KEY = 'shopping_history_app_v1', MODE_KEY = 'app_mode_v1', NOTIFY_KEY = 'shopping_notify_v1';
