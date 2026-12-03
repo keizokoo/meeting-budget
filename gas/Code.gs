@@ -10,6 +10,14 @@
  *  3) 동시에 두 기기가 저장해도 섞이지 않도록 잠금(LockService) 사용
  *  4) 읽기 쉬운 표 정리에 문제가 생겨도 원본(RAW_JSON) 저장은 먼저 끝내고, 경고만 돌려줍니다.
  *
+ * v31 변경점 (2026-12-04)
+ *  1) 사진 따로 보관(N4 B안): 시트에 '사진' 탭을 만들어 쇼핑·쿠폰 사진을 지문(fp)별로 한 번만 보관합니다.
+ *     앱(2026-12-04-a 이상)은 원본(RAW_JSON)에 사진 대신 "ph:지문" 표시만 넣고, 서버에 없는 사진만 올리고(doPost {_photoPut}),
+ *     다른 기기는 지문이 다른 사진만 받아 갑니다(?action=photos&fps=). ?action=phhas = 서버에 있는 지문 목록.
+ *     사진 올리기는 원본(RAW_JSON)·이전 버전·저장 번호를 건드리지 않아요(saveRaw_ 안 거침 — 원본이 바뀐 게 아니라서).
+ *     옛 앱처럼 사진을 원본에 그대로 넣어 보내도 예전처럼 저장됩니다.
+ *  2) 하루 한 번(사진 올릴 때) 원본·이전 버전 어디에도 안 쓰이는 사진을 30일 지나면 지웁니다(photoCleanup_).
+ *
  * v30 변경점 (2026-12-03) — 앱 2026-12-03-e와 짝 (백업 끊김 감시)
  *  1) ?action=meta에 앱이 기기 이름(dev)·"시트에 못 올린 변경이 생긴 시각"(dirty)을 실어 보내면, 기기별 마지막 연결 시각과 함께 스크립트 속성 ML_SEEN에 기록.
  *     meta 응답에 마지막 저장 시각(savedAt)도 추가.
@@ -123,7 +131,7 @@
  * priceCheck(가격), shopping(쇼핑), golf(골프장), subs(구독·결제), people(인맥) 항목이 같이 들어 있습니다.
  */
 
-var CODE_VERSION = 'v30 (2026-12-03)';
+var CODE_VERSION = 'v31 (2026-12-04)';
 var RAW_SHEET = 'RAW_JSON';
 var CHUNK_SIZE = 40000;   // 시트 한 칸 한도(50,000자)보다 작게
 var HIST_SHEET = 'RAW_HISTORY';
@@ -141,6 +149,7 @@ function doPost(e) {
     var payload = JSON.parse(text);
     if (!payload || typeof payload !== 'object') throw new Error('잘못된 데이터입니다');
     var ss = SpreadsheetApp.getActiveSpreadsheet();
+    if (Array.isArray(payload._photoPut)) return json_(photoPut_(ss, payload._photoPut));   // [v31] 사진만 올리기 — 원본(RAW_JSON)은 그대로
 
     var warnings = [];
 
@@ -174,6 +183,8 @@ function doGet(e) {
     if (e && e.parameter && e.parameter.action === 'hist') return histResponse_(e.parameter.i);
     if (e && e.parameter && e.parameter.action === 'cals') return json_(calsList_());
     if (e && e.parameter && e.parameter.action === 'agenda') return json_(agendaList_(e.parameter.cals, e.parameter.days));
+    if (e && e.parameter && e.parameter.action === 'phhas') return json_(photoHas_());
+    if (e && e.parameter && e.parameter.action === 'photos') return json_(photoGet_(e.parameter.fps));
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var sh = ss.getSheetByName(RAW_SHEET);
     if (!sh) {
@@ -285,6 +296,88 @@ function strHash_(t) {
   var h = 5381;
   for (var i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) | 0;
   return (h >>> 0).toString(36);
+}
+
+/* ---------- 사진 따로 보관(v31, '사진' 탭) ----------
+ * 한 줄 = 사진 한 장: A 지문 · B 글자 수 · C 올린 시각 · D 마지막으로 쓰이는 걸 확인한 시각 · E~ 사진 글자 조각('#|' + 4만 자씩)
+ * 지문 = 앱 mlPhFp와 같은 계산(글자 수 + 해시). 올릴 때 서버가 다시 계산해 맞는 것만 저장(전송 중 깨진 사진 거름). */
+var PH_SHEET = '사진';
+var PH_KEEP_DAYS = 30;
+function photoFp_(s) {
+  var h1 = 0xdeadbeef ^ 0, h2 = 0x41c6ce57 ^ 0;
+  for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return s.length.toString(36) + 'x' + (h2 >>> 0).toString(36) + (h1 >>> 0).toString(36);
+}
+function photoSheet_(ss, make) {
+  var sh = ss.getSheetByName(PH_SHEET);
+  if (!sh && make) { sh = ss.insertSheet(PH_SHEET); sh.getRange(1, 1, 1, 5).setValues([['지문', '글자 수', '올린 시각', '마지막 사용 확인', '사진 조각(→ 오른쪽으로 이어 붙이면 원본) · 직접 수정하지 마세요']]); }
+  return sh;
+}
+function photoIndex_(sh) {   // 지문 → 행 번호
+  var idx = {};
+  if (!sh || sh.getLastRow() < 2) return idx;
+  var a = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues();
+  for (var i = 0; i < a.length; i++) { var f = String(a[i][0] || ''); if (f) idx[f] = i + 2; }
+  return idx;
+}
+function photoHas_() {
+  var sh = photoSheet_(SpreadsheetApp.getActiveSpreadsheet(), false);
+  return { ok: true, ph: true, fps: Object.keys(photoIndex_(sh)), codeVersion: CODE_VERSION };
+}
+function photoGet_(fpsParam) {
+  var want = String(fpsParam || '').split(',').map(function (x) { return x.trim(); }).filter(String).slice(0, 40);
+  var sh = photoSheet_(SpreadsheetApp.getActiveSpreadsheet(), false), idx = photoIndex_(sh), out = {};
+  want.forEach(function (f) {
+    var r = idx[f]; if (!r) return;
+    var w = Math.max(1, sh.getLastColumn() - 4), vals = sh.getRange(r, 5, 1, w).getValues()[0], t = '';
+    for (var c = 0; c < vals.length; c++) { if (vals[c] === '' || vals[c] === null) continue; t += String(vals[c]).replace(/^#\|/, ''); }
+    if (t && photoFp_(t) === f) out[f] = t;   // 다시 계산해 맞을 때만 돌려줌
+  });
+  return { ok: true, ph: true, photos: out, codeVersion: CODE_VERSION };
+}
+function photoPut_(ss, list) {
+  var sh = photoSheet_(ss, true), idx = photoIndex_(sh), saved = [], bad = [], now = new Date();
+  (list || []).slice(0, 60).forEach(function (p) {
+    var f = String((p && p.fp) || ''), d = String((p && p.data) || '');
+    if (!f || d.indexOf('data:image/') !== 0 || photoFp_(d) !== f) { bad.push(f); return; }
+    if (idx[f]) { saved.push(f); return; }   // 이미 있음
+    var row = [f, d.length, now, now];
+    for (var i = 0; i < d.length; i += CHUNK_SIZE) row.push('#|' + d.substring(i, i + CHUNK_SIZE));
+    var r = sh.getLastRow() + 1;
+    sh.getRange(r, 1, 1, row.length).setValues([row]);
+    idx[f] = r; saved.push(f);
+  });
+  var cleaned = 0;
+  try { cleaned = photoCleanup_(ss, false); } catch (x) { /* 정리 실패해도 올리기는 성공 */ }
+  return { ok: true, ph: true, saved: saved, bad: bad, cleaned: cleaned, codeVersion: CODE_VERSION };
+}
+// 원본(RAW_JSON)·이전 버전(RAW_HISTORY) 어디에도 "ph:지문"이 없는 사진을, 마지막 사용 확인 뒤 30일이 지나면 지움. 하루 한 번만.
+function photoCleanup_(ss, force) {
+  var p = PropertiesService.getScriptProperties(), last = Number(p.getProperty('PH_CLEAN_AT') || 0);
+  if (!force && Date.now() - last < 20 * 3600 * 1000) return 0;
+  var sh = photoSheet_(ss, false); if (!sh || sh.getLastRow() < 2) return 0;
+  var raw = ss.getSheetByName(RAW_SHEET); if (!raw) return 0;
+  var text = readRaw_(raw);
+  if (!text || text.charAt(0) !== '{') return 0;               // 원본을 못 읽으면 아무것도 지우지 않음
+  var hs = ss.getSheetByName(HIST_SHEET);
+  if (hs && hs.getLastRow() > 1) {
+    var hv = hs.getRange(2, 3, hs.getLastRow() - 1, Math.max(1, hs.getLastColumn() - 2)).getValues();
+    for (var i = 0; i < hv.length; i++) { text += '\n'; for (var c = 0; c < hv[i].length; c++) if (hv[i][c]) text += String(hv[i][c]).replace(/^#\d+\|/, ''); }   // 조각 표식을 떼고 이어 붙여야 경계에 걸친 표시도 찾음
+  }
+  var used = {}, m, re = /ph:([0-9a-z]+x[0-9a-z]+)/g;   // 따옴표 없이 찾음(넓게 찾을수록 덜 지움 = 안전한 쪽)
+  while ((m = re.exec(text))) used[m[1]] = 1;
+  var n = sh.getLastRow() - 1, rows = sh.getRange(2, 1, n, 4).getValues(), now = new Date(), del = [], seen = [];
+  for (var r = 0; r < n; r++) {
+    var f = String(rows[r][0] || ''), ls = rows[r][3] ? new Date(rows[r][3]).getTime() : 0;
+    if (used[f]) seen.push([now]);
+    else { seen.push([rows[r][3] || now]); if (f && ls && Date.now() - ls > PH_KEEP_DAYS * 86400000) del.push(r + 2); }
+  }
+  sh.getRange(2, 4, n, 1).setValues(seen);
+  for (var k = del.length - 1; k >= 0; k--) sh.deleteRow(del[k]);   // 아래부터 지워야 행 번호가 안 밀림
+  p.setProperty('PH_CLEAN_AT', String(Date.now()));
+  return del.length;
 }
 
 function readRaw_(sh) {
