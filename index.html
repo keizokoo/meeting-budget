@@ -1393,7 +1393,7 @@ try{ var __st = localStorage.getItem('mylife_style_v1'); if(__st && /^(blue|gree
 <dialog id="qk-dlg">
   <h3>📩 회의비 입력 (카드 승인 문자)</h3>
   <p class="pc-hint" style="margin:2px 0 8px">카드 승인 문자를 붙여넣으면 날짜·카드·항목·금액이 자동으로 채워져요. 확인한 뒤 “추가”를 눌러 주세요.</p>
-  <textarea id="qk-sms" class="ml" rows="4" placeholder="[Web발신] 하나4*7*승인 고*희 12,000원 일시불 10/20 12:10 식당이름 누적…  (여러 건을 한꺼번에 붙여넣어도 돼요)"></textarea>
+  <textarea id="qk-sms" class="ml" rows="4" placeholder="[Web발신] 하나4*7*승인 홍*동 12,000원 일시불 10/20 12:10 식당이름 누적…  (여러 건을 한꺼번에 붙여넣어도 돼요)"></textarea>
   <p class="td-note" id="qk-note" style="min-height:18px"></p>
   <div id="qk-multi"></div>
   <div id="qk-one">
@@ -1475,7 +1475,7 @@ try{ var __st = localStorage.getItem('mylife_style_v1'); if(__st && /^(blue|gree
 <dialog id="md-sms-dlg">
   <h3>📩 의료비 입력 (카드 승인 문자)</h3>
   <p class="pc-hint" style="margin-top:2px">병원·약국 카드 승인 문자를 붙여넣으세요. 여러 건을 한꺼번에 붙여넣어도 돼요. 인식된 내용을 확인한 뒤 등록하면, 회사·실비는 “미신청”으로 들어가요.</p>
-  <textarea id="md-sms-in" rows="5" placeholder="[Web발신] 하나8*9*승인 고*희 45,650원 일시불 08/25 15:12 광교삼성H정형외과 누적…"></textarea>
+  <textarea id="md-sms-in" rows="5" placeholder="[Web발신] 하나8*9*승인 홍*동 45,650원 일시불 08/25 15:12 OO정형외과 누적…"></textarea>
   <div id="md-sms-list"></div>
   <div class="pc-row2" style="margin-top:14px"><button class="pc-btn" data-md="s-cancel">닫기</button><button class="pc-btn primary" id="md-sms-go" data-md="s-go" disabled>등록</button></div>
 </dialog>
@@ -1505,7 +1505,7 @@ try{ var __st = localStorage.getItem('mylife_style_v1'); if(__st && /^(blue|gree
   <label class="mp-chk"><input type="checkbox" id="gd-f-ordered"> 1, 2, 3 번호로 보기 (순서가 중요한 루틴)</label>
   <label class="mp-chk"><input type="checkbox" id="gd-f-tx"> 글 형식으로 보기 (편지·다짐글: 점·번호 없이 문단 그대로 · 아래에서 문장을 눌러 ★ 로 고르면 굵은 카드로 강조)</label>
   <div id="gd-f-pick-w" hidden><div class="gd-pk-h">★ 카드로 강조할 문장 고르기 <span>(눌러서 켜고 끄기 · 내용을 고치면 목록도 바뀌어요)</span></div><div id="gd-f-pick"></div></div>
-  <label class="pc-f">오늘 화면에 보일 한 줄 (비워 두면 안 보여요 · 둘째 줄은 작은 글씨)<textarea id="gd-f-hl" placeholder="예: 더 나은 삶을 위해 성장하되, 성장하기 위해 삶을 희생하지 말자."></textarea></label>
+  <label class="pc-f">오늘 화면에 보일 한 줄 (비워 두면 안 보여요 · 둘째 줄은 작은 글씨)<textarea id="gd-f-hl" placeholder="예: 오늘도 천천히, 꾸준히."></textarea></label>
   <div class="pc-row2" style="margin-top:14px"><button class="pc-btn" data-gd="d-cancel">취소</button><button class="pc-btn primary" data-gd="d-save">저장</button></div>
   <button id="gd-d-delete" class="pc-btn danger wide" data-gd="d-delete">이 카드 삭제</button>
 </dialog>
@@ -1834,7 +1834,7 @@ try{ var __st = localStorage.getItem('mylife_style_v1'); if(__st && /^(blue|gree
     <div class="pk-newp"><input id="cl-f-newname" type="text" maxlength="20" placeholder="＋ 새 사람 이름 (목록에 없을 때)" autocomplete="off" aria-label="새 사람 이름"><select id="cl-f-newgrp" aria-label="새 사람 그룹"></select><button type="button" class="pc-btn small" data-pk="newp">추가</button></div>
     <div id="cl-f-people" class="pk-tags"></div>
   </div>
-  <label class="pc-f">새 사람 바로 추가(이름을 쉼표로 구분, 이미 있는 이름은 그대로 연결)<input id="cl-f-new" type="text" placeholder="예: 이종학, 이정훈"></label>
+  <label class="pc-f">새 사람 바로 추가(이름을 쉼표로 구분, 이미 있는 이름은 그대로 연결)<input id="cl-f-new" type="text" placeholder="예: 홍길동, 김철수"></label>
   <label class="pc-f">새 사람의 그룹<select id="cl-f-newgroup"></select></label>
   <div class="pc-row2" style="margin-top:14px"><button class="pc-btn" data-pp="c-cancel">취소</button><button class="pc-btn primary" data-pp="c-save">저장</button></div>
   <button id="cl-d-delete" class="pc-btn danger wide" data-pp="c-delete">이 모임 삭제 (사람은 그대로 남아요)</button>
@@ -2326,17 +2326,8 @@ try{ var __st = localStorage.getItem('mylife_style_v1'); if(__st && /^(blue|gree
   function seedData(){
     return {
       cardTypes: DEFAULT_CARD_TYPES.slice(),
-      budgets: { "2026-08": 550000 },
-      expenses: [
-        {id:"seed1", date:"2026-08-04", cardType:"MG", item:"용인순대국", amount:54000},
-        {id:"seed2", date:"2026-08-14", cardType:"MG", item:"드립앤더치R4점", amount:7000},
-        {id:"seed3", date:"2026-08-18", cardType:"원더", item:"탄향1965본점", amount:90900},
-        {id:"seed4", date:"2026-08-20", cardType:"MG", item:"coffee&bot삼성R4", amount:5300},
-        {id:"seed5", date:"2026-08-21", cardType:"MG", item:"드립앤더치R4점", amount:13000},
-        {id:"seed6", date:"2026-08-24", cardType:"MG", item:"속초어시장", amount:197000},
-        {id:"seed7", date:"2026-08-26", cardType:"원더", item:"진돗가비 불쭈꾸미", amount:101500},
-        {id:"seed8", date:"2026-08-26", cardType:"MG", item:"하나마토", amount:30700}
-      ],
+      budgets: {},
+      expenses: [],   /* 2026-12-04: 공개 저장소라 실제 회의비 기록을 지움(시트 '지출내역'·백업에 있음, 새 기기는 시트에서 받음) */
       settings: { sheetUrl: "", lastSync: null, autoBackup: false, periodicBackup: false, periodicIntervalMinutes: 60 }
     };
   }
@@ -2671,7 +2662,7 @@ try{ var __st = localStorage.getItem('mylife_style_v1'); if(__st && /^(blue|gree
   el('sortOrder').addEventListener('change', e => { sortOrder = e.target.value; render(); });
 
   // ---------- 카드 승인 문자 붙여넣기 자동인식 ----------
-  // "[Web발신]\nMG+ 하나8*9*승인 고*희 81,800원 일시불 09/02 21:27 누나홀닭 누적2,743,887원" 같은
+  // "[Web발신]\nMG+ 하나8*9*승인 홍*동 81,800원 일시불 09/02 21:27 OO치킨 누적1,234,567원" 같은
   // 카드사 승인 문자를 붙여넣으면 날짜/금액/가맹점명/카드구분을 뽑아 입력창에 채워준다.
   // 문자 형식은 카드사마다 조금씩 달라서, 잘못 인식될 수 있으니 항상 사람이 확인 후 "+추가"를 눌러야 실제로 등록된다.
   let lastSmsTime = null;   // 가장 최근에 인식한 문자의 시간 (지출을 추가할 때 같이 저장)
@@ -3967,9 +3958,9 @@ document.addEventListener('click', e => {   // 메모: 2줄로 줄여 보이다�
   const m = e.target.closest && e.target.closest('.mx'); if (!m) return;
   if (m.classList.contains('open') || m.scrollHeight > m.clientHeight + 1) { m.classList.toggle('open'); e.stopPropagation(); e.preventDefault(); }
 }, true);
-const APP_BUILD_VERSION = '2026-12-04-a (사진 따로 보관: 쇼핑·쿠폰 사진을 시트 \'사진\' 탭에 한 번만 두고 원본엔 표시만, 바뀐 사진만 주고받음 / code.gs v31과 짝) / 이전: 2026-12-03-e (백업 끊김 감시: 동기화 확인 때 기기 이름·못 올린 변경 시각을 서버에 알림 / code.gs v30과 짝)';
+const APP_BUILD_VERSION = '2026-12-04-b (공개 코드 속 실제 기록 비우기: 처음 설치용 견본 데이터와 끝난 1회 정리 코드 속 개인 정보를 지움 — 쓰던 기기와 시트 기록은 그대로, 새 기기는 시트에서 받음 / code.gs v31 그대로. 이전: 2026-12-04-a (사진 따로 보관: 쇼핑·쿠폰 사진을 시트 \'사진\' 탭에 한 번만 두고 원본엔 표시만, 바뀐 사진만 주고받음 / code.gs v31과 짝) / 이전: 2026-12-03-e (백업 끊김 감시: 동기화 확인 때 기기 이름·못 올린 변경 시각을 서버에 알림 / code.gs v30과 짝)';
 window.APP_BUILD_VERSION = APP_BUILD_VERSION;
-const APP_RECENT = ['사진 따로 보관: 쇼핑·쿠폰 사진은 시트의 \'사진\' 탭에 한 장씩 한 번만 보관하고, 백업에는 사진 표시만 넣어요. 저장할 때 새로 생긴 사진만 올리고 다른 기기는 바뀐 사진만 받아서 백업이 훨씬 가볍고 빨라져요(앱에 보이는 사진은 그대로).','백업 끊김 알림: 폰에 시트로 못 올린 변경이 하루 넘게 쌓이거나 앱이 3일째 연결되지 않으면, 매일 저녁 자동 점검이 텔레그램으로 알려 줘요(앱 화면은 그대로).','금액 숨김: 화면 맨 위 막대의 🙈 버튼을 누르면 모든 화면의 금액이 •••로 바뀌고 입력칸은 흐려져요(눌러서 고칠 때만 보임). 👁을 누르면 원래대로, 이 기기에만 기억해요.'];   // 최근 3개만, 한 줄 요약(새 빌드 때 맨 앞에 추가)
+const APP_RECENT = ['공개 코드 정리: 앱 코드에 처음 설치용으로 들어 있던 실제 기록(의료비·연봉 등)을 지웠어요. 쓰던 폰과 구글 시트의 기록은 그대로이고, 새 폰은 시트에서 받아와요.','사진 따로 보관: 쇼핑·쿠폰 사진은 시트의 \'사진\' 탭에 한 장씩 한 번만 보관하고, 백업에는 사진 표시만 넣어요. 저장할 때 새로 생긴 사진만 올리고 다른 기기는 바뀐 사진만 받아서 백업이 훨씬 가볍고 빨라져요(앱에 보이는 사진은 그대로).','백업 끊김 알림: 폰에 시트로 못 올린 변경이 하루 넘게 쌓이거나 앱이 3일째 연결되지 않으면, 매일 저녁 자동 점검이 텔레그램으로 알려 줘요(앱 화면은 그대로).','금액 숨김: 화면 맨 위 막대의 🙈 버튼을 누르면 모든 화면의 금액이 •••로 바뀌고 입력칸은 흐려져요(눌러서 고칠 때만 보임). 👁을 누르면 원래대로, 이 기기에만 기억해요.'];   // 최근 3개만, 한 줄 요약(새 빌드 때 맨 앞에 추가)
 const APP_NAME = '마이라이프';
 const $ = id => document.getElementById(id);
 const PRICE_KEY = 'price_check_app_v2', SHOP_KEY = 'shopping_history_app_v1', MODE_KEY = 'app_mode_v1', NOTIFY_KEY = 'shopping_notify_v1';
@@ -4032,16 +4023,7 @@ function doBackup(){ if (!window.AppSync) { toast('동기화 기능을 찾지 �
 /* =====================================================================
    가격 체크
    ===================================================================== */
-const PRICE_SEED = {
-  items: [ { id: 'i1', name: '피지오겔 데일리뮨', unit: 'ml', basis: 1, u: SEED_U }, { id: 'i2', name: '앰플앤 팹타이드샷 2X', unit: 'ml', basis: 1, u: SEED_U } ],
-  records: [
-    { id: 's1', itemId: 'i1', date: '2026-06-24', amount: 50, bonus: 0, paid: 64400, points: 9660, u: SEED_U, bt: 1 },
-    { id: 's2', itemId: 'i1', date: '2026-10-09', amount: 50, bonus: 7, paid: 82000, points: 10469, u: SEED_U, bt: 1 },
-    { id: 's3', itemId: 'i1', date: '2026-10-13', amount: 50, bonus: 7, paid: 75775, points: 9594, u: SEED_U, bt: 1 },
-    { id: 's4', itemId: 'i2', date: '2026-06-21', amount: 100, bonus: 0, paid: 19600, points: 980, u: SEED_U, bt: 1 },
-    { id: 's5', itemId: 'i2', date: '2026-10-08', amount: 100, bonus: 0, paid: 18500, points: 925, u: SEED_U, bt: 1 }
-  ], del: {}
-};
+const PRICE_SEED = /* 2026-12-04: 공개 저장소라 실제 기록을 지움 — 기록은 이 기기 저장공간과 구글 시트에 있음(새 기기는 시트에서 받음) */ { items: [], records: [], del: {} };
 const LEGACY_STORE = '네이버쇼핑';   // 구매처 칸이 생기기 전에 등록된 기록은 모두 네이버쇼핑 구매 (2026-10-18 정희님 확인)
 // 증정 '1개당→전체' 전환(2026-10-28): bt 표시가 없는 기존 기록은 증정×개수로 한 번 변환한다. 단, 정희님이 전체 20ml로 확인한 라운드랩 선크림(10/27) 1건은 그대로 둔다.
 function pBonusIsTotal(r){ return r && r.date === '2026-10-27' && Number(r.amount) === 50 && Number(r.bonus) === 20 && Number(r.paid) === 23200 && Number(r.qty) === 2; }
@@ -4353,7 +4335,7 @@ function delRec(){
 /* =====================================================================
    쇼핑 이력 (구매·재판매 이력 대시보드 이관 — 기존 DB 24건 포함)
    ===================================================================== */
-const SHOP_SEED = [{"id": "sh_el_1", "cat": "electronics", "status": "hold", "saleDate": "", "salePrice": "", "penalty": "", "b1name": "삼성포인트", "b1amount": 41000, "b1date": "2026-10-05", "b2name": "기업카드 캐시백", "b2amount": 140000, "b2date": "2026-10-31", "actualPrice": 1027100, "item": "갤럭시 폴드8", "store": "사내모바일스토어", "purchaseDate": "2026-08-04", "purchasePrice": 1278100, "qty": 1, "u": "2026-10-17T00:00:00.000Z"}, {"id": "sh_el_2", "cat": "electronics", "status": "hold", "saleDate": "", "salePrice": "", "penalty": "", "b1name": "", "b1amount": "", "b1date": "", "b2name": "", "b2amount": "", "b2date": "", "actualPrice": "", "item": "갤럭시 폴드7", "store": "패밀리넷", "purchaseDate": "2025-11-04", "purchasePrice": 1776400, "qty": 1, "u": "2026-10-17T00:00:00.000Z"}, {"id": "sh_el_3", "cat": "electronics", "status": "hold", "saleDate": "", "salePrice": "", "penalty": "", "b1name": "", "b1amount": "", "b1date": "", "b2name": "", "b2amount": "", "b2date": "", "actualPrice": "", "item": "버즈4 Pro", "store": "패밀리넷", "purchaseDate": "2026-07-01", "purchasePrice": 260474, "qty": 1, "u": "2026-10-17T00:00:00.000Z"}, {"id": "sh_el_4", "cat": "electronics", "status": "hold", "saleDate": "", "salePrice": "", "penalty": "", "b1name": "", "b1amount": "", "b1date": "", "b2name": "", "b2amount": "", "b2date": "", "actualPrice": "", "item": "Watch9", "store": "사내모바일스토어", "purchaseDate": "2026-08-07", "purchasePrice": 179100, "qty": 1, "u": "2026-10-17T00:00:00.000Z"}, {"id": "sh_el_5", "cat": "electronics", "status": "sold", "saleDate": "2026-08-07", "salePrice": 220000, "penalty": 213480, "b1name": "", "b1amount": "", "b1date": "", "b2name": "", "b2amount": "", "b2date": "", "actualPrice": "", "item": "Watch8", "store": "11번가", "purchaseDate": "2026-05-12", "purchasePrice": 173700, "qty": 1, "u": "2026-10-17T00:00:00.000Z"}, {"id": "sh_el_6", "cat": "electronics", "status": "hold", "saleDate": "", "salePrice": "", "penalty": "", "b1name": "", "b1amount": "", "b1date": "", "b2name": "", "b2amount": "", "b2date": "", "actualPrice": "", "item": "Tab S10", "store": "", "purchaseDate": "", "purchasePrice": "", "qty": 2, "u": "2026-10-17T00:00:00.000Z"}, {"id": "sh_el_7", "cat": "electronics", "status": "hold", "saleDate": "", "salePrice": "", "penalty": "", "b1name": "", "b1amount": "", "b1date": "", "b2name": "", "b2amount": "", "b2date": "", "actualPrice": "", "item": "S25", "store": "", "purchaseDate": "", "purchasePrice": "", "qty": 2, "u": "2026-10-17T00:00:00.000Z"}, {"id": "sh_fa_1", "cat": "fashion", "status": "hold", "saleDate": "", "salePrice": "", "penalty": "", "b1name": "", "b1amount": "", "b1date": "", "b2name": "", "b2amount": "", "b2date": "", "actualPrice": "", "item": "다잉 라운드 반소매니트", "store": "11st", "purchaseDate": "2026-07-07", "purchasePrice": 10000, "qty": 1, "u": "2026-10-17T00:00:00.000Z"}, {"id": "sh_fa_2", "cat": "fashion", "status": "hold", "saleDate": "", "salePrice": "", "penalty": "", "b1name": "", "b1amount": "", "b1date": "", "b2name": "", "b2amount": "", "b2date": "", "actualPrice": "", "item": "청바지", "store": "무신사", "purchaseDate": "2026-07-01", "purchasePrice": 22500, "qty": 1, "u": "2026-10-17T00:00:00.000Z"}, {"id": "sh_fa_3", "cat": "fashion", "status": "hold", "saleDate": "", "salePrice": "", "penalty": "", "b1name": "", "b1amount": "", "b1date": "", "b2name": "", "b2amount": "", "b2date": "", "actualPrice": "", "item": "벨트", "store": "무신사", "purchaseDate": "2026-06-27", "purchasePrice": 13270, "qty": 1, "u": "2026-10-17T00:00:00.000Z"}, {"id": "sh_fa_4", "cat": "fashion", "status": "hold", "saleDate": "", "salePrice": "", "penalty": "", "b1name": "", "b1amount": "", "b1date": "", "b2name": "", "b2amount": "", "b2date": "", "actualPrice": "", "item": "아이보리 바지, 스트라이프 반소매 니트", "store": "", "purchaseDate": "2026-06-20", "purchasePrice": 41860, "qty": 2, "u": "2026-10-17T00:00:00.000Z"}, {"id": "sh_fa_5", "cat": "fashion", "status": "hold", "saleDate": "", "salePrice": "", "penalty": "", "b1name": "", "b1amount": "", "b1date": "", "b2name": "", "b2amount": "", "b2date": "", "actualPrice": "", "item": "아이보리 반소매니트, 밴딩신축슬랙스 x2", "store": "무신사", "purchaseDate": "2026-05-24", "purchasePrice": 101930, "qty": 3, "u": "2026-10-17T00:00:00.000Z"}, {"id": "sh_fa_6", "cat": "fashion", "status": "hold", "saleDate": "", "salePrice": "", "penalty": "", "b1name": "", "b1amount": "", "b1date": "", "b2name": "", "b2amount": "", "b2date": "", "actualPrice": "", "item": "다잉 반소매/긴소매니트", "store": "Hmall", "purchaseDate": "2026-05-17", "purchasePrice": 108695, "qty": 2, "u": "2026-10-17T00:00:00.000Z"}, {"id": "sh_fa_7", "cat": "fashion", "status": "hold", "saleDate": "", "salePrice": "", "penalty": "", "b1name": "", "b1amount": "", "b1date": "", "b2name": "", "b2amount": "", "b2date": "", "actualPrice": "", "item": "바지 (카고 or 카키)", "store": "", "purchaseDate": "2026-05-02", "purchasePrice": 53910, "qty": 1, "u": "2026-10-17T00:00:00.000Z"}, {"id": "sh_fa_8", "cat": "fashion", "status": "hold", "saleDate": "", "salePrice": "", "penalty": "", "b1name": "", "b1amount": "", "b1date": "", "b2name": "", "b2amount": "", "b2date": "", "actualPrice": "", "item": "바지 (카고 or 카키)", "store": "", "purchaseDate": "2026-04-06", "purchasePrice": 66400, "qty": 1, "u": "2026-10-17T00:00:00.000Z"}, {"id": "sh_fa_9", "cat": "fashion", "status": "hold", "saleDate": "", "salePrice": "", "penalty": "", "b1name": "", "b1amount": "", "b1date": "", "b2name": "", "b2amount": "", "b2date": "", "actualPrice": "", "item": "후드집업, 연청 청바지", "store": "SSF", "purchaseDate": "2026-04-05", "purchasePrice": 98600, "qty": 2, "u": "2026-10-17T00:00:00.000Z"}, {"id": "sh_go_1", "cat": "golf", "status": "hold", "saleDate": "", "salePrice": "", "penalty": "", "b1name": "", "b1amount": "", "b1date": "", "b2name": "", "b2amount": "", "b2date": "", "actualPrice": "", "item": "G430MAX 10K 드라이버 (S)", "store": "삼양정품", "purchaseDate": "2024-06-09", "purchasePrice": 600000, "qty": 1, "u": "2026-10-17T00:00:00.000Z"}, {"id": "sh_go_2", "cat": "golf", "status": "hold", "saleDate": "", "salePrice": "", "penalty": "", "b1name": "", "b1amount": "", "b1date": "", "b2name": "", "b2amount": "", "b2date": "", "actualPrice": "", "item": "G425 3번 유틸 (R)", "store": "삼양정품", "purchaseDate": "2024-05-19", "purchasePrice": 179334, "qty": 1, "u": "2026-10-17T00:00:00.000Z"}, {"id": "sh_go_3", "cat": "golf", "status": "hold", "saleDate": "", "salePrice": "", "penalty": "", "b1name": "", "b1amount": "", "b1date": "", "b2name": "", "b2amount": "", "b2date": "", "actualPrice": "", "item": "PXG GEN6 0311XP I7", "store": "카네정품", "purchaseDate": "2024-04-06", "purchasePrice": 1700000, "qty": 1, "u": "2026-10-17T00:00:00.000Z"}, {"id": "sh_go_4", "cat": "golf", "status": "hold", "saleDate": "", "salePrice": "", "penalty": "", "b1name": "", "b1amount": "", "b1date": "", "b2name": "", "b2amount": "", "b2date": "", "actualPrice": "", "item": "PXG 블랙잭 퍼터", "store": "카네정품", "purchaseDate": "2024-04-07", "purchasePrice": 350000, "qty": 1, "u": "2026-10-17T00:00:00.000Z"}, {"id": "sh_go_5", "cat": "golf", "status": "hold", "saleDate": "", "salePrice": "", "penalty": "", "b1name": "", "b1amount": "", "b1date": "", "b2name": "", "b2amount": "", "b2date": "", "actualPrice": "", "item": "PXG 슈가대디2 52도", "store": "직구(네이버)", "purchaseDate": "2024-04-17", "purchasePrice": 459000, "qty": 1, "u": "2026-10-17T00:00:00.000Z"}, {"id": "sh_go_6", "cat": "golf", "status": "hold", "saleDate": "", "salePrice": "", "penalty": "", "b1name": "", "b1amount": "", "b1date": "", "b2name": "", "b2amount": "", "b2date": "", "actualPrice": "", "item": "PXG 슈가대디2 52도", "store": "직구(네이버)", "purchaseDate": "2024-04-17", "purchasePrice": 459000, "qty": 1, "u": "2026-10-17T00:00:00.000Z"}, {"id": "sh_go_7", "cat": "golf", "status": "hold", "saleDate": "", "salePrice": "", "penalty": "", "b1name": "", "b1amount": "", "b1date": "", "b2name": "", "b2amount": "", "b2date": "", "actualPrice": "", "item": "PXG 스컬 스탠드백", "store": "카네정품", "purchaseDate": "2024-05-06", "purchasePrice": 799100, "qty": 1, "u": "2026-10-17T00:00:00.000Z"}, {"id": "sh_go_8", "cat": "golf", "status": "hold", "saleDate": "", "salePrice": "", "penalty": "", "b1name": "", "b1amount": "", "b1date": "", "b2name": "", "b2amount": "", "b2date": "", "actualPrice": "", "item": "브리지스톤 V300 9세대", "store": "석교정품", "purchaseDate": "2025-11-16", "purchasePrice": 770000, "qty": 1, "u": "2026-10-17T00:00:00.000Z"}];
+const SHOP_SEED = [] /* 2026-12-04: 공개 저장소라 실제 기록을 지움 — 기록은 이 기기 저장공간과 구글 시트에 있음(새 기기는 시트에서 받음) */;
 function sNormalize(o){
   o = o && typeof o === 'object' ? o : {};
   const items = (Array.isArray(o.items) ? o.items : []).filter(i => i && i.id && i.item && Shop.CATS[i.cat]).map(i => {
@@ -4745,18 +4727,7 @@ function loadK(key, seed, norm){
 function saveK(key, v){ try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) { toast('저장하지 못했어요 — 기기 저장공간이 가득 찼을 수 있어요(설정 > 문제 해결에서 확인).'); try { window.dispatchEvent(new ErrorEvent('error', { message: '저장 실패(' + key + '): ' + (e && e.name || e) })); } catch (x) { /* 무시 */ } } }
 
 /* ---------- 골프장 ---------- */
-const GOLF_SEED = {
-  courses: [
-    { id: 'gc1', name: '포웰CC', go: '', back: '', review: '백돌이성지', u: SEED_U },
-    { id: 'gc2', name: '대영힐스CC', go: 60, back: 120, review: '멀고 그린상태 별로', u: SEED_U },
-    { id: 'gc3', name: '은화삼CC', go: 27, back: '', review: '', u: SEED_U } ],
-  rounds: [
-    { id: 'gr1', courseId: 'gc1', date: '', day: '', tee: '0620', part: 1, price: 110000, note: '', u: SEED_U },
-    { id: 'gr2', courseId: 'gc1', date: '', day: '', tee: '', part: 3, price: 130000, note: '', u: SEED_U },
-    { id: 'gr3', courseId: 'gc2', date: '', day: '', tee: '0800', part: 2, price: 129000, note: '', u: SEED_U },
-    { id: 'gr4', courseId: 'gc3', date: '', day: '일', tee: '1356', part: 3, price: 230000, note: '', u: SEED_U } ],
-  del: {}
-};
+const GOLF_SEED = /* 2026-12-04: 공개 저장소라 실제 기록을 지움 — 기록은 이 기기 저장공간과 구글 시트에 있음(새 기기는 시트에서 받음) */ { courses: [], rounds: [], del: {} };
 function gNorm(o){
   o = o && typeof o === 'object' ? o : {};
   const courses = (Array.isArray(o.courses) ? o.courses : []).filter(c => c && c.id && c.name).map(c => ({ id: String(c.id), name: String(c.name), go: numB(c.go), back: numB(c.back), review: String(c.review || ''), u: String(c.u || '') }));
@@ -5150,76 +5121,21 @@ function renderCarCfg(){
     '<p class="note" style="margin:8px 0 0">종류를 지워도 이미 기록한 세차 내역의 종류는 그대로 남아요.</p>';
 }
 function carCfgSave(){ CAR.cfg.u = nowIso(); carSave(); changed(); carAlertSync(); renderAll(); }
-/* 1회 마이그레이션(mig_ac_v1): 2026-01-24 가입한 현대해상 Hicar 개인용(CM) 두 대(깜둥이=207보5334, 흰둥이=353더2338) 보험 + 차량번호 등록 */
+/* 1회 마이그레이션(mig_ac_v1): 두 대 자동차보험 + 차량번호 등록(끝남) */
 function migrateAC(){
-  const MK = 'mig_ac_v1'; try { if (localStorage.getItem(MK) === '1') return; } catch (e) { return; }
-  const U = '2026-11-03T00:00:00.000Z', pl = CAR.cfg.plates; let ch = false;
-  if (!pl.k1 && !pl.k2) { pl.k1 = '207보5334'; pl.k2 = '353더2338'; if (String(CAR.cfg.u || '') < U) CAR.cfg.u = U; ch = true; }
-  const base = { start: '2026-01-24', ins: '현대해상 Hicar 개인용(CM)', pay: '일시납', sp: '부부한정 · 만43세이상 · 최저연령자 · 자기차량손해보장확대특약 · 대물배상가입금액확장담보특약', dc: '', join: true, cov: [], u: U };
-  [{ id: 'ci_seed_k1_2026', car: 'k1', prem: 593300, memo: '담보별 보험료: 대인Ⅰ 41,700 · 대물 175,750(10억) · 대인Ⅱ 95,200(무한) · 자동차상해 17,710(10억/5억) · 자기차량손해 249,300(20~50만원·손해액20%) · 긴급출동 13,100(하이카서비스 10KM) · 특약 540(3개). 차량가액 5,380만원. 토스 연동 화면 기준' },
-   { id: 'ci_seed_k2_2026', car: 'k2', prem: 533160, memo: '담보별 보험료: 대인Ⅰ 40,930 · 대물 166,960(10억) · 대인Ⅱ 93,480(무한) · 자동차상해 17,390(10억/5억) · 무보험차상해 2,640(2억) · 자기차량손해 193,150(20~50만원·손해액20%) · 긴급출동 18,610(하이카서비스 10KM) · 특약 0(2개). 차량가액 3,847만원. 토스 연동 화면 기준' }].forEach(sd => {
-    if (CAR.del[sd.id] || CAR.ins.some(x => x.id === sd.id)) return;
-    CAR.ins.push(Object.assign({}, base, sd)); ch = true;
-  });
-  if (ch) { carSave(); changed(); }
-  carAlertSync(); try { localStorage.setItem(MK, '1'); } catch (e) { /* 무시 */ }
+  /* 2026-12-04: 이미 모든 기기에서 한 번 실행돼 결과가 구글 시트에 들어가 있음(시트 확인). 개인 정보가 담긴 내용이라 공개 코드에서 지우고 빈 함수만 남김 */
 }
 /* 1회 마이그레이션(mig_ae_v1): 가이드 '🌿 나의 방향' 주제에 정희님이 남긴 다짐 글을 글 형식 카드로 등록 + 오늘 화면 한 줄 */
 function migrateAE(){
-  const MK = 'mig_ae_v1'; try { if (localStorage.getItem(MK) === '1') return; } catch (e) { return; }
-  const ID = 'gd_seed_direction', U = '2026-11-08T00:00:00.000Z', LABEL = '🌿 나의 방향';
-  const done = () => { try { localStorage.setItem(MK, '1'); } catch (e) { /* 무시 */ } };
-  if (GD.del[ID] || GD.items.some(x => x.id === ID || /성장하기 위해 삶을 희생/.test(x.lines.join(' ')))) { done(); return; }
-  let k = Object.keys(GD_KINDS).find(x => GD_KINDS[x] === LABEL);
-  if (!k) {
-    const ex = OPT.gdKinds.find(x => x.label === LABEL);
-    if (ex) { ex.del = false; ex.u = nowIso(); k = ex.k; } else { k = 'c_direction'; OPT.gdKinds.push({ k, label: LABEL, u: U, del: false }); }
-    optSave(); optApplyAll(); renderOptCfg();
-  }
-  GD.items.push({ id: ID, kind: k, title: '마지막으로, 내가 너에게 해주고 싶은 이야기', ordered: false, tx: true, o: null, u: U,
-    hl: '더 나은 삶을 위해 성장하되, 성장하기 위해 삶을 희생하지 말자.\n건강하게 · 여유롭게 · 즐겁게',
-    lines: [
-      '나는 네가 1년 뒤에 지금보다 근육량이 늘고, 체지방률이 낮아지고, 자산이 많아지고, 영어도 유창해졌으면 좋겠어.',
-      '그런데 그보다 더 중요한 변화가 있었으면 해.',
-      '아침에 일어났을 때 오늘 하루가 기대되는 사람.',
-      '무언가를 이루지 못한 날에도 스스로를 괜찮은 사람이라고 생각할 수 있는 사람.',
-      '가족과 함께하는 평범한 식사에서도 행복을 느끼는 사람.',
-      '여행을 가서 사진과 기록을 남기는 것보다 그 순간을 충분히 즐길 수 있는 사람.',
-      '미래를 준비하면서도 현재를 놓치지 않는 사람.',
-      '나는 네가 이런 사람이 되었으면 좋겠어.',
-      '그리고 한 가지는 꼭 기억했으면 해.',
-      '> 행복해지기 위해 더 나은 사람이 되어야 하는 것은 아니야.',
-      '지금의 너도 충분히 행복할 자격이 있어. 성장은 그 행복을 더 풍성하게 만들어 주는 선택이지, 행복해지기 위해 반드시 통과해야 하는 시험이 아니야.',
-      '내가 네 삶의 방향을 한 문장으로 정한다면 이거야.',
-      '> 더 나은 삶을 위해 성장하되, 성장하기 위해 삶을 희생하지 말자.',
-      '> 건강하게, 여유롭게, 즐겁게. 그리고 지금 이 순간도 충분히 행복하게. 🌿'] });
-  GD = gdNorm(GD); gdSave(); changed(); done();
+  /* 2026-12-04: 이미 모든 기기에서 한 번 실행돼 결과가 구글 시트에 들어가 있음(시트 확인). 개인 정보가 담긴 내용이라 공개 코드에서 지우고 빈 함수만 남김 */
 }
 /* 1회 마이그레이션(mig_af_v1): 이미 가이드에 넣어 둔 '나의 방향' 글 카드에 오늘 화면 한 줄·글 형식을 붙임(없으면 새로 등록) */
 function migrateAF(){
-  const MK = 'mig_af_v1'; try { if (localStorage.getItem(MK) === '1') return; } catch (e) { return; }
-  const ID = 'gd_seed_direction', done = () => { try { localStorage.setItem(MK, '1'); } catch (e) { /* 무시 */ } };
-  const hit = GD.items.find(x => x.id === ID || /성장하기 위해 삶을 희생/.test(x.lines.join(' ')));
-  if (hit) {
-    if (!String(hit.hl || '').trim()) { hit.hl = '더 나은 삶을 위해 성장하되, 성장하기 위해 삶을 희생하지 말자.\n건강하게 · 여유롭게 · 즐겁게'; hit.tx = true; hit.u = nowIso(); GD = gdNorm(GD); gdSave(); changed(); }
-    done(); return;
-  }
-  try { localStorage.removeItem('mig_ae_v1'); } catch (e) { /* 무시 */ }
-  migrateAE(); done();
+  /* 2026-12-04: 이미 모든 기기에서 한 번 실행돼 결과가 구글 시트에 들어가 있음(시트 확인). 개인 정보가 담긴 내용이라 공개 코드에서 지우고 빈 함수만 남김 */
 }
 /* 1회 마이그레이션(mig_ad_v1): 등록해 둔 두 대 보험 건의 담보별 보험료를 항목으로 분리(메모의 담보 문구는 정리) */
 function migrateAD(){
-  const MK = 'mig_ad_v1'; try { if (localStorage.getItem(MK) === '1') return; } catch (e) { return; }
-  const D = {
-    ci_seed_k1_2026: { cov: [['대인Ⅰ', 41700, '가입'], ['대물', 175750, '10억원 (의무담보 포함)'], ['대인Ⅱ', 95200, '무한 (의무담보 포함)'], ['자동차상해', 17710, '10억원/5억원'], ['자기차량손해', 249300, '20만원~50만원 · 손해액의 20% (보장확대 특약)'], ['긴급출동', 13100, '하이카서비스 (10KM)'], ['특약', 540, '3개 특약']], memo: '차량가액 5,380만원. 토스·현대해상 화면 기준' },
-    ci_seed_k2_2026: { cov: [['대인Ⅰ', 40930, '가입'], ['대물', 166960, '10억원 (의무담보 포함)'], ['대인Ⅱ', 93480, '무한 (의무담보 포함)'], ['자동차상해', 17390, '10억원/5억원'], ['무보험차상해', 2640, '2억원'], ['자기차량손해', 193150, '20만원~50만원 · 손해액의 20% (보장확대 특약)'], ['긴급출동', 18610, '하이카서비스 (10KM)'], ['특약', 0, '2개 특약']], memo: '차량가액 3,847만원. 토스·현대해상 화면 기준' } };
-  const U = '2026-11-03T12:00:00.000Z'; let ch = false;
-  Object.keys(D).forEach(id => {
-    const r = CAR.ins.find(x => x.id === id); if (!r || (r.cov && r.cov.length)) return;
-    r.cov = D[id].cov.map(c => ({ n: c[0], v: c[1], d: c[2] })); if (String(r.memo || '').indexOf('담보별 보험료:') === 0) r.memo = D[id].memo; if (String(r.u || '') < U) r.u = U; ch = true;
-  });
-  if (ch) { carSave(); changed(); }
-  try { localStorage.setItem(MK, '1'); } catch (e) { /* 무시 */ }
+  /* 2026-12-04: 이미 모든 기기에서 한 번 실행돼 결과가 구글 시트에 들어가 있음(시트 확인). 개인 정보가 담긴 내용이라 공개 코드에서 지우고 빈 함수만 남김 */
 }
 /* 보험 갱신 알림: 갱신일 30일 전부터 알림 표시. 갱신(새 가입 건)이 생기면 자동 완료 */
 function carAlertSync(){
@@ -5589,7 +5505,7 @@ function sbEndRead(){ const k = $('sb-f-endkind').value, d = nfDate($('sb-f-endd
 
 
 /* ---------- 구독·결제 ---------- */
-const SUBS_ITEMS_SEED = [{"id": "b1", "day": 2, "name": "삼케플곤쥬", "memo": "", "card": "MG", "amount": 7500, "disc": {"kind": "", "value": null, "text": ""}, "cat": "구독", "hist": [], "active": true}, {"id": "b2", "day": 4, "name": "티빙구독", "memo": "", "card": "원더", "amount": 4000, "disc": {"kind": "", "value": null, "text": ""}, "cat": "구독", "hist": [], "active": true}, {"id": "b3", "day": 5, "name": "쿠팡", "memo": "", "card": "MG", "amount": 7890, "disc": {"kind": "pct", "value": 50, "text": ""}, "cat": "구독", "hist": [], "active": true}, {"id": "b4", "day": 5, "name": "토스", "memo": "", "card": "MG", "amount": 5900, "disc": {"kind": "", "value": null, "text": ""}, "cat": "구독", "hist": [], "active": true}, {"id": "b5", "day": 10, "name": "정수기", "memo": "", "card": "KB비즈티타늄", "amount": 41900, "disc": {"kind": "point", "value": 4190, "text": ""}, "cat": "생활", "hist": [], "active": true}, {"id": "b6", "day": 10, "name": "휴대폰", "memo": "", "card": "KB비즈티타늄", "amount": 7690, "disc": {"kind": "point", "value": 769, "text": ""}, "cat": "통신", "hist": [], "active": true}, {"id": "b7", "day": 11, "name": "인터넷", "memo": "", "card": "원더", "amount": 16500, "disc": {"kind": "pct", "value": 10, "text": ""}, "cat": "통신", "hist": [], "active": true}, {"id": "b8", "day": 11, "name": "휴대폰", "memo": "", "card": "원더", "amount": 44590, "disc": {"kind": "pct", "value": 10, "text": ""}, "cat": "통신", "hist": [], "active": true}, {"id": "b9", "day": 13, "name": "넷플릭스(네이버멤버스)", "memo": "", "card": "MG", "amount": 8000, "disc": {"kind": "pct", "value": 50, "text": ""}, "cat": "구독", "hist": [], "active": true}, {"id": "b10", "day": 15, "name": "민팃_New 갤럭시AI구독클럽", "memo": "", "card": "MG", "amount": 8900, "disc": {"kind": "", "value": null, "text": ""}, "cat": "구독", "hist": [], "active": true}, {"id": "b11", "day": 18, "name": "T우주패스 쇼핑 11번가(WAVVE)", "memo": "", "card": "원더", "amount": 1000, "disc": {"kind": "pct", "value": 10, "text": ""}, "cat": "구독", "hist": [], "active": true}, {"id": "b12", "day": 20, "name": "유튜브", "memo": "", "card": "원더", "amount": 21603, "disc": {"kind": "", "value": null, "text": ""}, "cat": "구독", "hist": [], "active": true}, {"id": "b13", "day": 20, "name": "비데", "memo": "", "card": "KB비즈티타늄", "amount": 9900, "disc": {"kind": "point", "value": 990, "text": ""}, "cat": "생활", "hist": [], "active": true}, {"id": "b14", "day": 21, "name": "BTV", "memo": "", "card": "KB비즈티타늄", "amount": 12100, "disc": {"kind": "point", "value": 1210, "text": ""}, "cat": "통신", "hist": [], "active": true}, {"id": "b15", "day": 29, "name": "관리비", "memo": "", "card": "원더", "amount": null, "disc": {"kind": "", "value": null, "text": ""}, "cat": "생활", "hist": [], "active": true}, {"id": "b16", "day": 5, "name": "메리츠", "memo": "", "card": "MG", "amount": 61200, "disc": {"kind": "", "value": null, "text": ""}, "cat": "보험", "hist": [{"from": "0000-01", "amount": 46480}, {"from": "2024-07", "amount": 61200}], "active": true}, {"id": "b17", "day": 5, "name": "메리츠", "memo": "건강보험", "card": "MG", "amount": 87220, "disc": {"kind": "", "value": null, "text": ""}, "cat": "보험", "hist": [], "active": true}, {"id": "b18", "day": 5, "name": "메리츠", "memo": "운전자보험", "card": "MG", "amount": 11350, "disc": {"kind": "", "value": null, "text": ""}, "cat": "보험", "hist": [], "active": true}, {"id": "b19", "day": 11, "name": "한화", "memo": "", "card": "MG", "amount": 62600, "disc": {"kind": "", "value": null, "text": ""}, "cat": "보험", "hist": [], "active": true}];
+const SUBS_ITEMS_SEED = [] /* 2026-12-04: 공개 저장소라 실제 기록을 지움 — 기록은 이 기기 저장공간과 구글 시트에 있음(새 기기는 시트에서 받음) */;
 const SUBS_SEED = { items: SUBS_ITEMS_SEED.map(i => Object.assign({ u: SEED_U }, i)), pays: [], cfg: { costIsNet: false, u: SEED_U }, del: {} };
 const pk = (id, m) => id + '|' + m;
 function bNorm(o){
@@ -6078,7 +5994,7 @@ function delClub(){
   Q.clubs = Q.clubs.filter(x => x.id !== c.id); Q.del[c.id] = nowIso(); if (ppClub === c.id) ppClub = 'all'; qSave(); changed(); $('cl-dlg').close(); renderAll();
 }
 // 정희님이 알려주신 모임: 이미 등록된 사람 이름과 일치하면 한 번만 자동으로 만들어 줘요(고정 id라 기기 간 중복 없음)
-const CLUB_SEEDS = [{ id: 'cl_seed_79', name: '79모임', names: ['이종학', '이정훈'] }, { id: 'cl_seed_oldmember', name: '보증OLD멤버', names: ['김준세', '김선호', '송태환'] }];
+const CLUB_SEEDS = [] /* 2026-12-04: 공개 저장소라 실제 기록을 지움 — 기록은 이 기기 저장공간과 구글 시트에 있음(새 기기는 시트에서 받음) */;
 function seedClubs(quiet){
   let ch = false;
   CLUB_SEEDS.forEach(sd => {
@@ -6686,20 +6602,7 @@ function openQuick(kind){ if (kind) qkKind = kind; renderQuick(); $('quickSheet'
 /* ---------- 도수치료 (실비 한도 카운팅) ---------- */
 const MP_KEY = 'manual_care_v1', MP_BASE = ['어깨', '다리', '허리', '목'], MP_PARTS = MP_BASE.concat(['기타']);
 optReg(() => { MP_PARTS.length = 0; MP_BASE.forEach(x => MP_PARTS.push(x)); optActive('mpParts').forEach(x => { if (MP_PARTS.indexOf(x.label) < 0) MP_PARTS.push(x.label); }); MP_PARTS.push('기타'); });
-const MP_DZA = '경추간판장애 (M50)', MP_DZB = '고관절·다리 통증 (M79.168)', MP_CLINIC = '광교삼성에이치정형외과의원';
-const mpS = (id, no, dz, part, symptom, date, cdate, cnt, cost, paid, clinic) => ({ id, dz, date, cdate, cnt, part, clinic: clinic || '', cost, paid, claimed: true, symptom, memo: '보험금 지급 설명서 순번 ' + no, u: '' });
-const MP_SEED = { items: [
-  /* 사고 2025-08-11 · 경추간판장애(M50) — 지급일 기준 2025-08-12 ~ 2026-06-29, 30회 */
-  [1, '2025-08-11', '2025-08-12', 2, 210000, 205000], [2, '2025-08-23', '2025-09-16', 7, 801120, 776100], [3, '2025-09-13', '2025-09-25', 1, 154700, 149700], [4, '2025-09-27', '2025-09-29', 1, 154700, 149700],
-  [5, '2025-10-09', '2025-12-08', 3, 314600, 304600], [7, '2025-12-13', '2025-12-15', 1, 154700, 149700], [8, '2026-01-19', '2026-02-24', 1, 154000, 149000], [9, '2026-02-28', '2026-03-03', 1, 154800, 149800],
-  [10, '2026-03-02', '2026-03-03', 1, 154800, 149800], [11, '2026-03-21', '2026-03-23', 1, 154800, 149800], [12, '2026-04-04', '2026-04-13', 1, 154800, 149800], [13, '2026-04-25', '2026-04-27', 1, 154800, 149800],
-  [14, '2026-05-02', '2026-05-04', 1, 154800, 149800], [15, '2026-05-25', '2026-05-26', 2, 121500, 116500], [16, '2026-05-26', '2026-05-27', 1, 154000, 149000], [17, '2026-05-09', '2026-05-27', 1, 154800, 149800],
-  [18, '2026-05-30', '2026-06-01', 1, 154800, 149800], [19, '2026-06-20', '2026-06-22', 1, 154800, 149800], [20, '2026-06-25', '2026-06-25', 1, 154000, 149000], [21, '2026-06-27', '2026-06-29', 1, 154800, 149800]
-].map(r => mpS('mp_seed_a' + r[0], r[0], MP_DZA, '목', '경추간판장애 (M50)', r[1], r[2], r[3], r[4], r[5])).concat([
-  /* 사고 2026-07-17 · 고관절·다리 통증(M79.168) — 지급일 기준 2026-07-20 ~ */
-  [1, '2026-07-17', '2026-07-20', 1, 6500, 1500, MP_CLINIC], [3, '2026-08-13', '2026-08-14', 1, 46450, 41450, MP_CLINIC], [4, '2026-08-25', '2026-08-25', 1, 45650, 40650],
-  [5, '2026-09-02', '2026-09-03', 2, 165550, 160550], [6, '2026-10-05', '2026-10-06', 1, 171150, 166150]
-].map(r => mpS('mp_seed_b' + r[0], r[0], MP_DZB, '다리', '고관절 우측 다리 통증 (M79.168)', r[1], r[2], r[3], r[4], r[5], r[6]))), del: {} };
+const MP_SEED = /* 2026-12-04: 공개 저장소라 실제 기록을 지움 — 기록은 이 기기 저장공간과 구글 시트에 있음(새 기기는 시트에서 받음) */ { items: [], del: {} };
 function mpNorm(o){
   o = o && typeof o === 'object' ? o : {};
   const nn = v => (Number(v) >= 0 && v !== '' && v != null ? Number(v) : 0);
@@ -7013,7 +6916,7 @@ const Med = (function () {
 
 const MD_KEY = 'medical_exp_v1', MD_WHO = ['본인', '배우자', '자녀'];
 const MD_CARDS_DEF = [{ pat: '하나4*7*', name: '원더' }, { pat: '하나7*9*', name: '토스' }, { pat: '하나8*9*', name: 'MG' }, { pat: '신한', name: '신한' }];
-const MD_SEED = {"items":[{"id":"md_s3","date":"2025-01-01","who":"자녀","place":"데미안안과","total":52300,"extra":0,"incl":false,"cOv":38848,"tg":"auto","why":"비대상(자녀)","card":"","chk":"","memo":"시트 기록: 고우리","u":""},{"id":"md_s4","date":"2025-04-26","who":"본인","place":"엘포트봄봄이비인후과","total":11300,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s5","date":"2025-04-26","who":"본인","place":"엘메디컬약국","total":7000,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s6","date":"2025-06-14","who":"본인","place":"중흥2층약국","total":6940,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"시트의 실비 입금액이 회사 입금액(5,710원·7,010원)과 같게 적혀 있어 정확한 실비 입금액을 알 수 없어요. 확인해 주세요.","memo":"","u":""},{"id":"md_s7","date":"2025-06-14","who":"본인","place":"아인성모이비인후과","total":7500,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"시트의 실비 입금액이 회사 입금액(5,710원·7,010원)과 같게 적혀 있어 정확한 실비 입금액을 알 수 없어요. 확인해 주세요.","memo":"","u":""},{"id":"md_s8","date":"2025-07-22","who":"본인","place":"삼성화이트치과","total":22300,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"비대상(치과)","card":"","chk":"","memo":"","u":""},{"id":"md_s9","date":"2025-08-11","who":"본인","place":"삼성H정형외과","total":199300,"extra":140000,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s10","date":"2025-08-11","who":"본인","place":"도청약국","total":10700,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s11","date":"2025-08-23","who":"본인","place":"삼성H정형외과","total":157300,"extra":150000,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s12","date":"2025-08-26","who":"본인","place":"삼성H정형외과","total":153900,"extra":150000,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s13","date":"2025-08-30","who":"본인","place":"삼성H정형외과","total":157300,"extra":150000,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s14","date":"2025-09-03","who":"본인","place":"삼성H정형외과","total":156500,"extra":150000,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s15","date":"2025-09-06","who":"본인","place":"삼성H정형외과","total":154700,"extra":150000,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s16","date":"2025-08-23","who":"본인","place":"도청약국","total":10700,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s17","date":"2025-08-30","who":"본인","place":"호수약국","total":10700,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s18","date":"2025-08-25","who":"배우자","place":"새솔외과","total":22080,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"비대상(배우자)","card":"","chk":"","memo":"","u":""},{"id":"md_s19","date":"2025-08-26","who":"배우자","place":"새솔외과","total":18580,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"비대상(배우자)","card":"","chk":"","memo":"","u":""},{"id":"md_s20","date":"2025-08-27","who":"배우자","place":"새솔외과","total":18480,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"비대상(배우자)","card":"","chk":"","memo":"","u":""},{"id":"md_s21","date":"2025-08-28","who":"배우자","place":"새솔외과","total":18580,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"비대상(배우자)","card":"","chk":"","memo":"","u":""},{"id":"md_s22","date":"2025-08-29","who":"배우자","place":"새솔외과","total":18480,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"비대상(배우자)","card":"","chk":"","memo":"","u":""},{"id":"md_s23","date":"2025-08-30","who":"본인","place":"삼성화이트치과","total":9200,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"비대상(치과)","card":"","chk":"","memo":"","u":""},{"id":"md_s24","date":"2025-09-01","who":"본인","place":"도청약국","total":2400,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"비대상(5천미만)","card":"","chk":"","memo":"","u":""},{"id":"md_s25","date":"2025-09-01","who":"배우자","place":"새솔외과","total":19830,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"비대상(배우자)","card":"","chk":"","memo":"","u":""},{"id":"md_s26","date":"2025-09-02","who":"배우자","place":"새솔외과","total":18380,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"비대상(배우자)","card":"","chk":"","memo":"","u":""},{"id":"md_s27","date":"2025-09-04","who":"배우자","place":"새솔외과","total":17850,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"비대상(배우자)","card":"","chk":"","memo":"","u":""},{"id":"md_s28","date":"2025-09-05","who":"배우자","place":"새솔외과","total":74150,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"비대상(배우자)","card":"","chk":"","memo":"","u":""},{"id":"md_s29","date":"2025-09-08","who":"본인","place":"조정훈유바외과","total":130970,"extra":90000,"incl":true,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s30","date":"2025-09-13","who":"본인","place":"삼성H정형외과","total":154700,"extra":150000,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s31","date":"2025-09-16","who":"배우자","place":"광교위드유외과","total":115700,"extra":60000,"incl":true,"cOv":"","tg":"auto","why":"비대상(배우자)","card":"","chk":"","memo":"","u":""},{"id":"md_s32","date":"2025-09-23","who":"본인","place":"삼성H정형외과","total":44700,"extra":40000,"incl":true,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s33","date":"2025-09-23","who":"본인","place":"도청약국","total":5200,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s34","date":"2025-09-27","who":"본인","place":"삼성H정형외과","total":154700,"extra":150000,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s35","date":"2025-10-09","who":"본인","place":"삼성H정형외과","total":154700,"extra":150000,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s36","date":"2025-10-09","who":"본인","place":"도청약국","total":5200,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s37","date":"2025-10-18","who":"본인","place":"삼성H정형외과","total":154700,"extra":150000,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s38","date":"2025-10-09","who":"배우자","place":"삼성H정형외과","total":40300,"extra":30000,"incl":true,"cOv":"","tg":"auto","why":"비대상(배우자)","card":"","chk":"","memo":"","u":""},{"id":"md_s39","date":"2025-11-08","who":"본인","place":"삼성H정형외과","total":4700,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s40","date":"2025-11-08","who":"본인","place":"도청약국","total":8600,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s41","date":"2025-11-22","who":"본인","place":"올바른안과","total":16700,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s42","date":"2025-11-22","who":"본인","place":"엘메디칼약국","total":22800,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s43","date":"2025-12-06","who":"본인","place":"아인성모이비인후과","total":122600,"extra":110000,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s44","date":"2025-12-06","who":"본인","place":"중흥2층약국","total":4900,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s45","date":"2025-12-13","who":"본인","place":"삼성H정형외과","total":154700,"extra":150000,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s46","date":"2025-12-14","who":"본인","place":"광교이엠365의원","total":143080,"extra":131020,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s47","date":"2025-12-14","who":"본인","place":"365돌고래약국","total":7200,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s48","date":"2026-01-03","who":"본인","place":"김찬병원","total":906030,"extra":0,"incl":false,"cOv":288210,"tg":"auto","why":"","card":"","chk":"수술 건 묶음(김찬병원·약국)은 추정이에요. 확인해 주세요.","memo":"","u":""},{"id":"md_s49","date":"2026-01-09","who":"본인","place":"김찬병원","total":173800,"extra":0,"incl":false,"cOv":63340,"tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s50","date":"2026-01-09","who":"본인","place":"은혜온누리약국","total":8250,"extra":0,"incl":false,"cOv":3840,"tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s51","date":"2026-01-19","who":"본인","place":"삼성H정형외과","total":154000,"extra":150000,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s52","date":"2026-02-20","who":"본인","place":"개금다나아내과의원","total":49900,"extra":43100,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s53","date":"2026-02-27","who":"본인","place":"삼성화이트치과","total":15900,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"비대상(치과)","card":"","chk":"","memo":"","u":""},{"id":"md_s54","date":"2026-02-27","who":"본인","place":"호수약국","total":3700,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"비대상(치과)","card":"","chk":"","memo":"","u":""},{"id":"md_s55","date":"2026-02-28","who":"본인","place":"삼성H정형외과","total":154800,"extra":150000,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s56","date":"2026-03-02","who":"본인","place":"삼성H정형외과","total":154800,"extra":150000,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s57","date":"2026-03-21","who":"본인","place":"삼성H정형외과","total":154800,"extra":150000,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s58","date":"2026-03-04","who":"본인","place":"삼성화이트치과","total":42590,"extra":29890,"incl":false,"cOv":"","tg":"auto","why":"비대상(치과)","card":"","chk":"","memo":"","u":""},{"id":"md_s59","date":"2026-03-10","who":"본인","place":"삼성화이트치과","total":22320,"extra":15720,"incl":false,"cOv":"","tg":"auto","why":"비대상(치과)","card":"","chk":"","memo":"","u":""},{"id":"md_s60","date":"2026-03-16","who":"본인","place":"삼성화이트치과","total":56860,"extra":39860,"incl":false,"cOv":"","tg":"auto","why":"비대상(치과)","card":"","chk":"","memo":"","u":""},{"id":"md_s61","date":"2026-04-04","who":"본인","place":"삼성H정형외과","total":154800,"extra":150000,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s62","date":"2026-04-25","who":"본인","place":"삼성H정형외과","total":154800,"extra":150000,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s63","date":"2026-04-27","who":"본인","place":"광교연세피부과","total":101200,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s64","date":"2026-04-27","who":"본인","place":"365광교프라자약국","total":6500,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s65","date":"2026-05-02","who":"본인","place":"삼성H정형외과","total":154800,"extra":150000,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s66","date":"2026-05-09","who":"본인","place":"삼성H정형외과","total":154800,"extra":150000,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s67","date":"2026-05-25","who":"본인","place":"삼성H정형외과","total":109500,"extra":50000,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s68","date":"2026-05-25","who":"본인","place":"도청약국","total":12000,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s69","date":"2026-05-26","who":"본인","place":"삼성H정형외과","total":154000,"extra":150000,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s70","date":"2026-05-30","who":"본인","place":"삼성H정형외과","total":154800,"extra":150000,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s71","date":"2026-06-12","who":"본인","place":"고려원이비인후과","total":49400,"extra":42600,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s72","date":"2026-06-20","who":"본인","place":"삼성H정형외과","total":154800,"extra":150000,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s73","date":"2026-06-25","who":"본인","place":"삼성H정형외과","total":154000,"extra":150000,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s74","date":"2026-06-27","who":"본인","place":"삼성H정형외과","total":154800,"extra":150000,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s75","date":"2026-07-13","who":"본인","place":"엘포트봄봄이비인후과","total":32400,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s76","date":"2026-07-17","who":"본인","place":"삼성H정형외과","total":6500,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s77","date":"2026-07-25","who":"본인","place":"아인성모이비인후과","total":32600,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s78","date":"2026-07-25","who":"본인","place":"중흥2층약국","total":6820,"extra":0,"incl":false,"cOv":4670,"tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s79","date":"2026-08-07","who":"본인","place":"삼성H정형외과","total":3000,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"비대상(5천미만)","card":"","chk":"","memo":"","u":""},{"id":"md_s80","date":"2026-08-13","who":"본인","place":"삼성H정형외과","total":46450,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s81","date":"2026-08-25","who":"본인","place":"올바른안과","total":13100,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s82","date":"2026-08-25","who":"본인","place":"엘메디칼약국","total":22500,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s83","date":"2026-08-25","who":"본인","place":"삼성H정형외과","total":45650,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s84","date":"2026-09-21","who":"본인","place":"광교365메디컬의원","total":6900,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s85","date":"2026-09-21","who":"본인","place":"365별약국","total":4100,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"","memo":"","u":""},{"id":"md_s86","date":"2026-09-22","who":"본인","place":"서울나이스마취통증","total":132800,"extra":60700,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"진료일(9/22)이 회사 신청일(9/21)보다 늦어요. 진료일을 확인해 주세요.","memo":"","u":""},{"id":"md_s87","date":"2026-09-21","who":"본인","place":"사랑약국","total":5800,"extra":0,"incl":false,"cOv":"","tg":"auto","why":"","card":"","chk":"서울나이스마취통증 건과 함께 청구할 약국인지 확인해 주세요.","memo":"","u":""}],"claims":[{"id":"mc_co_3","t":"co","ids":["md_s3"],"cdate":"2025-01-24","due":"2025-02-25","exp":38848,"pdate":"","paid":39520,"st":"paid","u":""},{"id":"mc_co_4","t":"co","ids":["md_s4"],"cdate":"2025-05-12","due":"2025-06-10","exp":10554,"pdate":"","paid":10570,"st":"paid","u":""},{"id":"mc_co_5","t":"co","ids":["md_s5"],"cdate":"2025-05-12","due":"2025-06-10","exp":6538,"pdate":"","paid":6540,"st":"paid","u":""},{"id":"mc_co_6","t":"co","ids":["md_s6"],"cdate":"2025-09-16","due":"2025-10-10","exp":6482,"pdate":"","paid":5710,"st":"paid","u":""},{"id":"mc_co_7","t":"co","ids":["md_s7"],"cdate":"2025-09-16","due":"2025-10-10","exp":7005,"pdate":"","paid":7010,"st":"paid","u":""},{"id":"mc_co_8","t":"co","ids":["md_s8"],"cdate":"2025-07-25","due":"2025-08-08","exp":20828,"pdate":"","paid":20840,"st":"paid","u":""},{"id":"mc_co_9","t":"co","ids":["md_s9"],"cdate":"2025-08-11","due":"2025-09-10","exp":55386,"pdate":"","paid":55400,"st":"paid","u":""},{"id":"mc_co_10","t":"co","ids":["md_s10"],"cdate":"2025-08-11","due":"2025-09-10","exp":9994,"pdate":"","paid":5050,"st":"paid","u":""},{"id":"mc_co_11","t":"co","ids":["md_s11","md_s12","md_s13","md_s14","md_s15"],"cdate":"","due":"","exp":27740,"pdate":"","paid":27750,"st":"paid","u":""},{"id":"mc_co_16","t":"co","ids":["md_s16"],"cdate":"2025-12-09","due":"2025-12-24","exp":9994,"pdate":"","paid":5050,"st":"paid","u":""},{"id":"mc_co_17","t":"co","ids":["md_s17"],"cdate":"2025-09-16","due":"2025-10-10","exp":9994,"pdate":"","paid":5130,"st":"paid","u":""},{"id":"mc_co_18","t":"co","ids":["md_s18"],"cdate":"2025-09-24","due":"2025-10-24","exp":10623,"pdate":"","paid":9630,"st":"paid","u":""},{"id":"mc_co_19","t":"co","ids":["md_s19"],"cdate":"2025-09-24","due":"2025-10-24","exp":7354,"pdate":"","paid":5050,"st":"paid","u":""},{"id":"mc_co_20","t":"co","ids":["md_s20"],"cdate":"2025-09-24","due":"2025-10-24","exp":7260,"pdate":"","paid":5050,"st":"paid","u":""},{"id":"mc_co_21","t":"co","ids":["md_s21"],"cdate":"2025-09-24","due":"2025-10-24","exp":7354,"pdate":"","paid":5140,"st":"paid","u":""},{"id":"mc_co_22","t":"co","ids":["md_s22"],"cdate":"2025-09-24","due":"2025-10-24","exp":7260,"pdate":"","paid":5050,"st":"paid","u":""},{"id":"mc_co_23","t":"co","ids":["md_s23"],"cdate":"2025-12-09","due":"2025-12-24","exp":8593,"pdate":"","paid":8600,"st":"paid","u":""},{"id":"mc_co_24","t":"co","ids":["md_s24"],"cdate":"2025-09-16","due":"2025-10-10","exp":2242,"pdate":"","paid":2250,"st":"paid","u":""},{"id":"mc_co_25","t":"co","ids":["md_s25"],"cdate":"2025-09-24","due":"2025-10-24","exp":8521,"pdate":"","paid":5140,"st":"paid","u":""},{"id":"mc_co_26","t":"co","ids":["md_s26"],"cdate":"2025-09-24","due":"2025-10-24","exp":7167,"pdate":"","paid":5430,"st":"paid","u":""},{"id":"mc_co_27","t":"co","ids":["md_s27"],"cdate":"2025-09-24","due":"2025-10-24","exp":6672,"pdate":"","paid":5710,"st":"paid","u":""},{"id":"mc_co_28","t":"co","ids":["md_s28"],"cdate":"2025-09-24","due":"2025-10-24","exp":59256,"pdate":"","paid":5050,"st":"paid","u":""},{"id":"mc_co_29","t":"co","ids":["md_s29"],"cdate":"2025-09-08","due":"2025-09-25","exp":122326,"pdate":"","paid":122270,"st":"paid","u":""},{"id":"mc_co_30","t":"co","ids":["md_s30"],"cdate":"2025-09-24","due":"2025-10-24","exp":4390,"pdate":"","paid":4400,"st":"paid","u":""},{"id":"mc_co_31","t":"co","ids":["md_s31"],"cdate":"2025-09-16","due":"2025-10-10","exp":98064,"pdate":"","paid":98730,"st":"paid","u":""},{"id":"mc_co_32","t":"co","ids":["md_s32"],"cdate":"2025-09-24","due":"2025-10-24","exp":41750,"pdate":"","paid":32420,"st":"paid","u":""},{"id":"mc_co_33","t":"co","ids":["md_s33"],"cdate":"2025-09-24","due":"2025-10-24","exp":4857,"pdate":"","paid":4860,"st":"paid","u":""},{"id":"mc_co_34","t":"co","ids":["md_s34"],"cdate":"2025-09-27","due":"2025-10-24","exp":4390,"pdate":"","paid":4400,"st":"paid","u":""},{"id":"mc_co_35","t":"co","ids":["md_s35"],"cdate":"2025-12-12","due":"2026-01-10","exp":4390,"pdate":"","paid":4400,"st":"paid","u":""},{"id":"mc_co_36","t":"co","ids":["md_s36"],"cdate":"2025-12-12","due":"2026-01-10","exp":4857,"pdate":"","paid":4860,"st":"paid","u":""},{"id":"mc_co_37","t":"co","ids":["md_s37"],"cdate":"2025-12-12","due":"2026-01-10","exp":4390,"pdate":"","paid":4400,"st":"paid","u":""},{"id":"mc_co_38","t":"co","ids":["md_s38"],"cdate":"2025-12-12","due":"2026-01-10","exp":27640,"pdate":"","paid":28310,"st":"paid","u":""},{"id":"mc_co_39","t":"co","ids":["md_s39"],"cdate":"2025-12-09","due":"2025-12-24","exp":4390,"pdate":"","paid":4400,"st":"paid","u":""},{"id":"mc_co_40","t":"co","ids":["md_s40"],"cdate":"2025-12-09","due":"2025-12-24","exp":8032,"pdate":"","paid":8040,"st":"paid","u":""},{"id":"mc_co_41","t":"co","ids":["md_s41"],"cdate":"2025-12-12","due":"2026-01-10","exp":15598,"pdate":"","paid":15600,"st":"paid","u":""},{"id":"mc_co_42","t":"co","ids":["md_s42"],"cdate":"2025-12-12","due":"2026-01-10","exp":21295,"pdate":"","paid":21310,"st":"paid","u":""},{"id":"mc_co_43","t":"co","ids":["md_s43"],"cdate":"2025-12-12","due":"2026-01-10","exp":11768,"pdate":"","paid":11780,"st":"paid","u":""},{"id":"mc_co_44","t":"co","ids":["md_s44"],"cdate":"2025-12-12","due":"2026-01-10","exp":4577,"pdate":"","paid":4590,"st":"paid","u":""},{"id":"mc_co_45","t":"co","ids":["md_s45"],"cdate":"2025-12-13","due":"2026-01-10","exp":4390,"pdate":"","paid":4400,"st":"paid","u":""},{"id":"mc_co_46","t":"co","ids":["md_s46"],"cdate":"2025-12-14","due":"2026-01-10","exp":11264,"pdate":"","paid":11270,"st":"paid","u":""},{"id":"mc_co_47","t":"co","ids":["md_s47"],"cdate":"2025-12-14","due":"2026-01-10","exp":6725,"pdate":"","paid":6730,"st":"paid","u":""},{"id":"mc_co_48","t":"co","ids":["md_s48"],"cdate":"2026-01-09","due":"2026-01-25","exp":288210,"pdate":"","paid":288210,"st":"paid","u":""},{"id":"mc_co_49","t":"co","ids":["md_s49"],"cdate":"2026-01-09","due":"2026-01-25","exp":63340,"pdate":"","paid":63340,"st":"paid","u":""},{"id":"mc_co_50","t":"co","ids":["md_s50"],"cdate":"2026-01-09","due":"2026-01-25","exp":3840,"pdate":"","paid":3840,"st":"paid","u":""},{"id":"mc_co_51","t":"co","ids":["md_s51"],"cdate":"2026-02-23","due":"2026-03-10","exp":3736,"pdate":"","paid":3740,"st":"paid","u":""},{"id":"mc_co_52","t":"co","ids":["md_s52"],"cdate":"2026-02-28","due":"2026-03-25","exp":6351,"pdate":"","paid":6360,"st":"paid","u":""},{"id":"mc_co_53","t":"co","ids":["md_s53"],"cdate":"2026-03-01","due":"2026-03-25","exp":14851,"pdate":"","paid":14860,"st":"paid","u":""},{"id":"mc_co_54","t":"co","ids":["md_s54"],"cdate":"2026-03-01","due":"2026-03-25","exp":3456,"pdate":"","paid":3460,"st":"paid","u":""},{"id":"mc_co_55","t":"co","ids":["md_s55"],"cdate":"2026-02-28","due":"2026-03-25","exp":4483,"pdate":"","paid":4500,"st":"paid","u":""},{"id":"mc_co_56","t":"co","ids":["md_s56"],"cdate":"2026-03-02","due":"2026-03-25","exp":4483,"pdate":"","paid":4500,"st":"paid","u":""},{"id":"mc_co_57","t":"co","ids":["md_s57"],"cdate":"2026-03-21","due":"2026-03-25","exp":4483,"pdate":"","paid":4500,"st":"paid","u":""},{"id":"mc_co_58","t":"co","ids":["md_s58"],"cdate":"2026-03-23","due":"2026-04-10","exp":11862,"pdate":"","paid":11870,"st":"paid","u":""},{"id":"mc_co_59","t":"co","ids":["md_s59"],"cdate":"2026-03-23","due":"2026-04-10","exp":6164,"pdate":"","paid":6180,"st":"paid","u":""},{"id":"mc_co_60","t":"co","ids":["md_s60"],"cdate":"2026-03-23","due":"2026-04-10","exp":15878,"pdate":"","paid":15880,"st":"paid","u":""},{"id":"mc_co_61","t":"co","ids":["md_s61"],"cdate":"2026-04-13","due":"2026-05-08","exp":4483,"pdate":"","paid":4500,"st":"paid","u":""},{"id":"mc_co_62","t":"co","ids":["md_s62"],"cdate":"2026-04-25","due":"2026-05-22","exp":4483,"pdate":"","paid":4500,"st":"paid","u":""},{"id":"mc_co_63","t":"co","ids":["md_s63"],"cdate":"2026-04-28","due":"2026-05-22","exp":94521,"pdate":"","paid":94530,"st":"paid","u":""},{"id":"mc_co_64","t":"co","ids":["md_s64"],"cdate":"2026-04-28","due":"2026-05-22","exp":6071,"pdate":"","paid":6080,"st":"paid","u":""},{"id":"mc_co_65","t":"co","ids":["md_s65"],"cdate":"2026-05-02","due":"2026-05-22","exp":4483,"pdate":"","paid":4500,"st":"paid","u":""},{"id":"mc_co_66","t":"co","ids":["md_s66"],"cdate":"2026-05-26","due":"2026-06-25","exp":4483,"pdate":"","paid":4500,"st":"paid","u":""},{"id":"mc_co_67","t":"co","ids":["md_s67"],"cdate":"2026-05-26","due":"2026-06-25","exp":55573,"pdate":"","paid":55580,"st":"paid","u":""},{"id":"mc_co_68","t":"co","ids":["md_s68"],"cdate":"2026-05-26","due":"2026-06-25","exp":11208,"pdate":"","paid":6260,"st":"paid","u":""},{"id":"mc_co_69","t":"co","ids":["md_s69"],"cdate":"2026-05-26","due":"2026-06-25","exp":3736,"pdate":"","paid":6740,"st":"paid","u":""},{"id":"mc_co_70","t":"co","ids":["md_s70"],"cdate":"2026-05-30","due":"2026-06-25","exp":4483,"pdate":"","paid":4500,"st":"paid","u":""},{"id":"mc_co_71","t":"co","ids":["md_s71"],"cdate":"2026-06-18","due":"2026-07-10","exp":6351,"pdate":"","paid":6360,"st":"paid","u":""},{"id":"mc_co_72","t":"co","ids":["md_s72"],"cdate":"2026-06-20","due":"2026-07-10","exp":4483,"pdate":"","paid":4500,"st":"paid","u":""},{"id":"mc_co_73","t":"co","ids":["md_s73"],"cdate":"2026-06-29","due":"2026-07-25","exp":3736,"pdate":"","paid":3740,"st":"paid","u":""},{"id":"mc_co_74","t":"co","ids":["md_s74"],"cdate":"2026-06-29","due":"2026-07-25","exp":4483,"pdate":"","paid":4500,"st":"paid","u":""},{"id":"mc_co_75","t":"co","ids":["md_s75"],"cdate":"2026-07-14","due":"2026-08-10","exp":30262,"pdate":"","paid":30270,"st":"paid","u":""},{"id":"mc_co_76","t":"co","ids":["md_s76"],"cdate":"2026-07-21","due":"2026-08-10","exp":6071,"pdate":"","paid":6080,"st":"paid","u":""},{"id":"mc_co_77","t":"co","ids":["md_s77"],"cdate":"2026-07-27","due":"2026-08-25","exp":30448,"pdate":"","paid":30460,"st":"paid","u":""},{"id":"mc_co_78","t":"co","ids":["md_s78"],"cdate":"2026-07-27","due":"2026-08-25","exp":4670,"pdate":"","paid":4670,"st":"paid","u":""},{"id":"mc_co_79","t":"co","ids":["md_s79"],"cdate":"2026-08-11","due":"2026-09-10","exp":2802,"pdate":"","paid":null,"st":"claimed","u":""},{"id":"mc_co_80","t":"co","ids":["md_s80"],"cdate":"2026-08-14","due":"2026-09-10","exp":43384,"pdate":"","paid":43400,"st":"paid","u":""},{"id":"mc_co_81","t":"co","ids":["md_s81"],"cdate":"2026-08-25","due":"2026-09-10","exp":12235,"pdate":"","paid":12250,"st":"paid","u":""},{"id":"mc_co_82","t":"co","ids":["md_s82"],"cdate":"2026-08-25","due":"2026-09-10","exp":21015,"pdate":"","paid":21020,"st":"paid","u":""},{"id":"mc_co_83","t":"co","ids":["md_s83"],"cdate":"2026-08-25","due":"2026-09-10","exp":42637,"pdate":"","paid":43400,"st":"paid","u":""},{"id":"mc_co_84","t":"co","ids":["md_s84"],"cdate":"2026-09-21","due":"2026-10-10","exp":6445,"pdate":"","paid":null,"st":"claimed","u":""},{"id":"mc_co_85","t":"co","ids":["md_s85"],"cdate":"2026-09-21","due":"2026-10-10","exp":3829,"pdate":"","paid":null,"st":"claimed","u":""},{"id":"mc_co_86","t":"co","ids":["md_s86"],"cdate":"2026-09-21","due":"2026-10-10","exp":67341,"pdate":"","paid":null,"st":"claimed","u":""},{"id":"mc_co_87","t":"co","ids":["md_s87"],"cdate":"2026-09-21","due":"2026-10-10","exp":5417,"pdate":"","paid":null,"st":"claimed","u":""},{"id":"mc_in_4","t":"in","ids":["md_s4","md_s5"],"cdate":"","due":"","exp":13300,"pdate":"","paid":13300,"st":"paid","u":""},{"id":"mc_in_6","t":"in","ids":["md_s6","md_s7"],"cdate":"","due":"","exp":9440,"pdate":"2025-10-10","paid":null,"st":"paid","u":""},{"id":"mc_in_9","t":"in","ids":["md_s9","md_s10"],"cdate":"","due":"","exp":205000,"pdate":"","paid":205000,"st":"paid","u":""},{"id":"mc_in_11","t":"in","ids":["md_s11","md_s12","md_s13","md_s14","md_s15","md_s16","md_s17"],"cdate":"","due":"","exp":776100,"pdate":"","paid":776100,"st":"paid","u":""},{"id":"mc_in_29","t":"in","ids":["md_s29"],"cdate":"2025-09-09","due":"","exp":125970,"pdate":"2025-09-09","paid":125900,"st":"paid","u":""},{"id":"mc_in_30","t":"in","ids":["md_s30"],"cdate":"2025-09-25","due":"","exp":149700,"pdate":"2025-09-25","paid":149700,"st":"paid","u":""},{"id":"mc_in_32","t":"in","ids":["md_s32","md_s33"],"cdate":"","due":"","exp":44900,"pdate":"","paid":null,"st":"paid","u":""},{"id":"mc_in_34","t":"in","ids":["md_s34"],"cdate":"2025-09-26","due":"","exp":149700,"pdate":"2025-09-27","paid":149700,"st":"paid","u":""},{"id":"mc_in_35","t":"in","ids":["md_s35","md_s36","md_s37"],"cdate":"","due":"","exp":304600,"pdate":"","paid":304600,"st":"paid","u":""},{"id":"mc_in_39","t":"in","ids":["md_s39","md_s40"],"cdate":"","due":"","exp":8300,"pdate":"","paid":13300,"st":"paid","u":""},{"id":"mc_in_41","t":"in","ids":["md_s41","md_s42"],"cdate":"","due":"","exp":34500,"pdate":"","paid":null,"st":"paid","u":""},{"id":"mc_in_43","t":"in","ids":["md_s43","md_s44"],"cdate":"","due":"","exp":122500,"pdate":"","paid":62500,"st":"paid","u":""},{"id":"mc_in_45","t":"in","ids":["md_s45"],"cdate":"2025-12-14","due":"","exp":149700,"pdate":"2025-12-15","paid":149700,"st":"paid","u":""},{"id":"mc_in_46","t":"in","ids":["md_s46","md_s47"],"cdate":"","due":"","exp":145280,"pdate":"","paid":null,"st":"paid","u":""},{"id":"mc_in_48","t":"in","ids":["md_s48","md_s49","md_s50"],"cdate":"2026-01-09","due":"","exp":1078080,"pdate":"2026-01-09","paid":null,"st":"paid","u":""},{"id":"mc_in_51","t":"in","ids":["md_s51"],"cdate":"2026-02-23","due":"","exp":149000,"pdate":"2026-02-24","paid":149000,"st":"paid","u":""},{"id":"mc_in_52","t":"in","ids":["md_s52"],"cdate":"2026-03-01","due":"","exp":44900,"pdate":"2026-03-03","paid":44900,"st":"paid","u":""},{"id":"mc_in_55","t":"in","ids":["md_s55"],"cdate":"2026-02-28","due":"","exp":149800,"pdate":"2026-03-03","paid":149800,"st":"paid","u":""},{"id":"mc_in_56","t":"in","ids":["md_s56"],"cdate":"2026-03-02","due":"","exp":149800,"pdate":"2026-03-03","paid":149800,"st":"paid","u":""},{"id":"mc_in_57","t":"in","ids":["md_s57"],"cdate":"2026-03-02","due":"","exp":149800,"pdate":"2026-03-23","paid":149800,"st":"paid","u":""},{"id":"mc_in_61","t":"in","ids":["md_s61"],"cdate":"2026-04-13","due":"","exp":149800,"pdate":"2026-04-13","paid":149800,"st":"paid","u":""},{"id":"mc_in_62","t":"in","ids":["md_s62"],"cdate":"2026-04-25","due":"","exp":149800,"pdate":"2026-04-27","paid":149800,"st":"paid","u":""},{"id":"mc_in_63","t":"in","ids":["md_s63","md_s64"],"cdate":"","due":"","exp":102700,"pdate":"","paid":null,"st":"paid","u":""},{"id":"mc_in_65","t":"in","ids":["md_s65"],"cdate":"2026-05-02","due":"","exp":149800,"pdate":"2026-05-04","paid":149800,"st":"paid","u":""},{"id":"mc_in_66","t":"in","ids":["md_s66"],"cdate":"2026-05-26","due":"","exp":149800,"pdate":"2026-05-27","paid":149800,"st":"paid","u":""},{"id":"mc_in_67","t":"in","ids":["md_s67","md_s68"],"cdate":"","due":"","exp":116500,"pdate":"","paid":null,"st":"paid","u":""},{"id":"mc_in_69","t":"in","ids":["md_s69"],"cdate":"2026-05-26","due":"","exp":149000,"pdate":"2026-05-27","paid":149000,"st":"paid","u":""},{"id":"mc_in_70","t":"in","ids":["md_s70"],"cdate":"2026-05-30","due":"","exp":149800,"pdate":"2026-06-01","paid":149000,"st":"paid","u":""},{"id":"mc_in_71","t":"in","ids":["md_s71"],"cdate":"2026-06-18","due":"","exp":44400,"pdate":"2026-06-19","paid":44000,"st":"paid","u":""},{"id":"mc_in_72","t":"in","ids":["md_s72"],"cdate":"2026-06-20","due":"","exp":149800,"pdate":"2026-06-22","paid":149800,"st":"paid","u":""},{"id":"mc_in_73","t":"in","ids":["md_s73"],"cdate":"2026-06-25","due":"","exp":149000,"pdate":"2026-06-25","paid":149800,"st":"paid","u":""},{"id":"mc_in_74","t":"in","ids":["md_s74"],"cdate":"2026-06-27","due":"","exp":149800,"pdate":"2026-06-29","paid":149800,"st":"paid","u":""},{"id":"mc_in_75","t":"in","ids":["md_s75"],"cdate":"2026-07-13","due":"","exp":27400,"pdate":"2026-07-14","paid":27400,"st":"paid","u":""},{"id":"mc_in_76","t":"in","ids":["md_s76"],"cdate":"2026-07-17","due":"","exp":1500,"pdate":"2026-07-20","paid":1500,"st":"paid","u":""},{"id":"mc_in_77","t":"in","ids":["md_s77","md_s78"],"cdate":"","due":"","exp":34420,"pdate":"","paid":34420,"st":"paid","u":""},{"id":"mc_in_80","t":"in","ids":["md_s80"],"cdate":"2026-08-13","due":"","exp":41450,"pdate":"2026-08-14","paid":41450,"st":"paid","u":""},{"id":"mc_in_81","t":"in","ids":["md_s81","md_s82"],"cdate":"","due":"","exp":30600,"pdate":"","paid":null,"st":"paid","u":""},{"id":"mc_in_83","t":"in","ids":["md_s83"],"cdate":"2026-08-25","due":"","exp":40650,"pdate":"2026-08-25","paid":40650,"st":"paid","u":""},{"id":"mc_in_84","t":"in","ids":["md_s84","md_s85"],"cdate":"","due":"","exp":6000,"pdate":"","paid":null,"st":"claimed","u":""}],"cfg":{"ded":5000,"taxPct":6.6,"spouse":10000,"insDays":3,"cards":[{"pat":"하나4*7*","name":"원더"},{"pat":"하나7*9*","name":"토스"},{"pat":"하나8*9*","name":"MG"},{"pat":"신한","name":"신한"}],"u":""},"del":{}};
+const MD_SEED = /* 2026-12-04: 공개 저장소라 실제 기록을 지움 — 기록은 이 기기 저장공간과 구글 시트에 있음(새 기기는 시트에서 받음) */ { items: [], claims: [], cfg: {}, del: {} };
 function mdNorm(o){
   o = o && typeof o === 'object' ? o : {};
   const nn = v => (v === '' || v == null || !isFinite(Number(v)) || Number(v) < 0 ? 0 : Number(v)), ov = v => (v === '' || v == null || !isFinite(Number(v)) ? '' : Number(v));
@@ -7756,15 +7659,7 @@ $('md-sms-dlg').addEventListener('change', e => {
 
 /* ---------- 연봉 이력 ---------- */
 const PAY_KEY = 'salary_hist_v1', PAY_HIDE_KEY = 'py_hide_v1', PAY_NOSYNC_KEY = 'py_nosync_v1';
-const pyI = (year, cl, ten, salary, rate, parts, bonus, memo) => ({ id: 'py_seed_' + year, year, cl, tenure: ten, salary, rate: rate == null ? '' : rate, parts: parts || '', bonus: bonus || 0, memo: memo || '', u: '' });
-const PAY_SEED = { items: [
-  pyI(2013, 'CL2', '8y', 5514, null, '', 0, '46.9% · 2,356만'), pyI(2014, 'CL3', '1y', 5944, null, '', 0, '42% · 2,115만'), pyI(2015, 'CL3', '2y', 6035, null, '', 0, '42% · 2,093만'),
-  pyI(2016, 'CL3', '3y', 6248, null, '', 0, '47% · 2,261만'), pyI(2017, 'CL3', '4y', 6492, null, '', 0, '45% · 2,286만'),
-  pyI(2018, 'CL3', '5y', 7176, 10.5, '물가 3.5% + 고과 7%', 7176000, '40% · 2,105만 (환급 190만 → 2,295만)'),
-  pyI(2019, 'CL3', '6y', 7788, 8.4, '물가 3.4% + 고과 5%(나)', 0, ''), pyI(2020, 'CL3', '7y', 8219, 5.5, '물가 2.5% + 고과 3%(나)', 4109000, ''),
-  pyI(2021, 'CL3', '8y', 8878, 8, '물가 4.5% + 고과 3.5%(나)', 5327000, ''), pyI(2022, 'CL3', '9y', 9991, 12.5, '물가 5% + 고과 7.5%(가)', 11988000, ''),
-  pyI(2023, 'CL4', '1y', 10892, 8.6, '2% + 2.1%(나) + 4.5%(승격인상)', 3813000, ''), pyI(2024, 'CL4', '2y', 11526, 5.8, '3% + 2.8%(나)', 5879000, '')
-], del: {} };
+const PAY_SEED = /* 2026-12-04: 공개 저장소라 실제 기록을 지움 — 기록은 이 기기 저장공간과 구글 시트에 있음(새 기기는 시트에서 받음) */ { items: [], del: {} };
 const pyNum = v => (v !== '' && v != null && isFinite(Number(v)) && Number(v) >= 0 ? Number(v) : '');
 function pyNorm(o){
   o = o && typeof o === 'object' ? o : {};
@@ -8178,87 +8073,25 @@ $('cp-photo-file').addEventListener('change', e => {
 });
 $('cp-photo-del').addEventListener('click', () => { cpPhoto = ''; cpPhotoUI(); });
 
-/* ---------- 이번 버전(2026-10-18-t) 1회성 반영: 보톡스 6건 → 체크박스 1개 관리(횟수 제한 없음, 시술별 가격)로 합침 + 25.8.30 삭제 / 다리 제모 시술일 3건 ---------- */
+/* ---------- 1회성 반영(2026-10-18-t): 피부관리 시술 기록 정리(끝남) ---------- */
 function migrateQ(){
-  const MK = 'mig_q_v1'; try { if (localStorage.getItem(MK) === '1') return; } catch (e) { return; }
-  let ch = false; const t = nowIso();
-  // 1) 예전에 나눠 넣은 보톡스 6건(이름 그대로인 것만) 정리
-  for (let k = 1; k <= 6; k++) {
-    const id = 'sk_mig_botox_' + k, ex = SK.items.find(x => x.id === id);
-    if (ex && ex.name === '이마·미간·턱 보톡스' && ex.func === '보톡스' && ex.cost === 180400) {
-      SK.sessions.filter(x => x.itemId === id).forEach(x => { SK.del[x.id] = t; });
-      SK.sessions = SK.sessions.filter(x => x.itemId !== id); SK.items = SK.items.filter(x => x.id !== id); SK.del[id] = t; ch = true;
-    }
-  }
-  // 2) 합친 보톡스 관리 (25.8.30 기록은 요청에 따라 제외)
-  const bid = 'sk_mig_botox';
-  if (!SK.del[bid] && !SK.items.some(x => x.id === bid)) {
-    SK.items.push({ id: bid, name: '이마·미간·턱 보톡스', clinic: '아비쥬', func: '보톡스', date: '', cost: 180400, total: 1, pre: 0, open: true, memo: '체크할 때마다 시술이 추가돼요 · 가격은 시술별로 바꿀 수 있어요', u: t });
-    ['2023-04-29', '2023-11-18', '2024-05-24', '2024-11-12', '2025-04-30'].forEach((d, i) => { SK.sessions.push({ id: 'sks_' + bid + '_' + (i + 1), itemId: bid, date: d, cost: 180400, memo: '', u: t }); });
-    ch = true;
-  }
-  if (ch) { SK = skNorm(SK); skSave(); changed(); }
-  try { localStorage.setItem(MK, '1'); } catch (e) { /* 무시 */ }
+  /* 2026-12-04: 이미 모든 기기에서 한 번 실행돼 결과가 구글 시트에 들어가 있음(시트 확인). 개인 정보가 담긴 내용이라 공개 코드에서 지우고 빈 함수만 남김 */
 }
 
 function migrateR(){
-  // 보톡스 보정: 합친 보톡스 관리(sk_mig_botox)와 기존 5회 기록이 없거나 지워졌으면 다시 만들고, 나눠 넣은 옛 6건이 남아 있으면 정리(1회만)
-  const MK = 'mig_r_v1'; try { if (localStorage.getItem(MK) === '1') return; } catch (e) { return; }
-  const t = nowIso(), bid = 'sk_mig_botox', dates = ['2023-04-29', '2023-11-18', '2024-05-24', '2024-11-12', '2025-04-30'], oldRe = /^sk_mig_botox_\d$/;
-  SK.items.filter(x => oldRe.test(x.id)).forEach(x => { SK.sessions.filter(y => y.itemId === x.id).forEach(y => { SK.del[y.id] = t; }); SK.sessions = SK.sessions.filter(y => y.itemId !== x.id); SK.del[x.id] = t; });
-  SK.items = SK.items.filter(x => !oldRe.test(x.id));
-  const it = SK.items.find(x => x.id === bid);
-  if (!it) {
-    delete SK.del[bid];
-    SK.items.push({ id: bid, name: '이마·미간·턱 보톡스', clinic: '아비쥬', func: '보톡스', date: '', cost: 180400, total: 1, pre: 0, open: true, memo: '체크할 때마다 시술이 추가돼요 · 가격은 시술별로 바꿀 수 있어요', u: t });
-  } else if (!it.open) { it.open = true; it.u = t; }
-  dates.forEach((d, i) => {
-    if (SK.sessions.some(x => x.itemId === bid && x.date === d)) return;
-    const sid = 'sks_' + bid + '_' + (i + 1); delete SK.del[sid];
-    SK.sessions = SK.sessions.filter(x => x.id !== sid);
-    SK.sessions.push({ id: sid, itemId: bid, date: d, cost: 180400, memo: '', u: t });
-  });
-  SK = skNorm(SK); skSave(); changed();
-  try { localStorage.setItem(MK, '1'); } catch (e) { /* 무시 */ }
+  /* 2026-12-04: 이미 모든 기기에서 한 번 실행돼 결과가 구글 시트에 들어가 있음(시트 확인). 개인 정보가 담긴 내용이라 공개 코드에서 지우고 빈 함수만 남김 */
 }
 
 function migrateU(){
-  // 아비쥬 보유 시술권 2건 등록 (1회만, 고정 id · 지웠으면 다시 만들지 않음). 결제금·결제일은 모르므로 비워 둠 → 수정 화면에서 입력
-  const MK = 'mig_u_v1'; try { if (localStorage.getItem(MK) === '1') return; } catch (e) { return; }
-  const t = nowIso(), add = [
-    { id: 'sk_abj_pico10', name: '피코토닝+비타민관리 10회', func: '색소·잡티', pre: 2, memo: '피코토닝 10회 + 비타민관리 10회 (아비쥬 마이페이지 기준) · 사용 2회(날짜 모름)' }
-  ];
-  add.forEach(a => { if (SK.del[a.id] || SK.items.some(x => x.id === a.id)) return; SK.items.push({ id: a.id, name: a.name, clinic: '아비쥬', func: a.func, date: '', cost: 0, total: 10, pre: a.pre, open: false, memo: a.memo, u: t }); });
-  SK = skNorm(SK); skSave(); changed();
-  try { localStorage.setItem(MK, '1'); } catch (e) { /* 무시 */ }
+  /* 2026-12-04: 이미 모든 기기에서 한 번 실행돼 결과가 구글 시트에 들어가 있음(시트 확인). 개인 정보가 담긴 내용이라 공개 코드에서 지우고 빈 함수만 남김 */
 }
 
 function migrateV(){
-  // 아비쥬 시술권 정리: 내맘대로패키지와 피코토닝+비타민관리는 같은 시술권 → 하나만 남기고 사용 2회로 맞춤 (1회만)
-  const MK = 'mig_v_v1'; try { if (localStorage.getItem(MK) === '1') return; } catch (e) { return; }
-  const t = nowIso(), fid = 'sk_abj_free10', pid = 'sk_abj_pico10';
-  if (SK.items.some(x => x.id === fid)) { SK.sessions.filter(x => x.itemId === fid).forEach(x => { SK.del[x.id] = t; }); SK.sessions = SK.sessions.filter(x => x.itemId !== fid); SK.items = SK.items.filter(x => x.id !== fid); }
-  SK.del[fid] = t;
-  const p = SK.items.find(x => x.id === pid);
-  if (p && p.pre === 0 && !SK.sessions.some(x => x.itemId === pid)) { p.pre = 2; p.memo = '피코토닝 10회 + 비타민관리 10회 (아비쥬 마이페이지 기준) · 사용 2회(날짜 모름)'; p.u = t; }
-  SK = skNorm(SK); skSave(); changed();
-  try { localStorage.setItem(MK, '1'); } catch (e) { /* 무시 */ }
+  /* 2026-12-04: 이미 모든 기기에서 한 번 실행돼 결과가 구글 시트에 들어가 있음(시트 확인). 개인 정보가 담긴 내용이라 공개 코드에서 지우고 빈 함수만 남김 */
 }
 
 function migrateX(){
-  // 2026-10-11 광교365메디컬의원 진료 건 메모에 메리츠화재 안내 문자(영양제 5만원 제외) 추가 (해당 진료 기록이 있을 때 1회만)
-  const MK = 'mig_x_v1'; try { if (localStorage.getItem(MK) === '1') return; } catch (e) { return; }
-  const c = MD.items.filter(i => i.date === '2026-10-11' && String(i.place || '').indexOf('광교365메디컬') >= 0);
-  const it = c.find(i => Number(i.total) === 104800) || c[0]; if (!it) return;   // 아직 이 기기에 기록이 없으면 다음 실행 때 다시 시도
-  const SMS = ['[메리츠화재 안내 문자] 사고번호 2026-10130192 · 손사 담당 신수연', '',
-    '청구하신 내역 중 [스모프리피드주]는 영양제에 해당하여 약관상 보상하지 않는 사항으로 보험금 지급에서 제외됩니다.', '',
-    '※ 약관 상 보상하지 않는 사항', '· 영양제', '· 면역력증진, 비타민제, 보신용 투약, 호르몬 투약 및 예방접종 등', '· 단순한 피로 및 권태', '',
-    '★ 접수번호: 2026-10130192', '★ 병원/내원일자: 2026-10-11일자 광교365메디컬의원', '★ 보험금 조정내역: 50,000원', '',
-    '※ 아래 내용 확인 시 재심사 가능', '● 검사결과지(결핍 수치 증명)', '- 영양제: 혈청 총단백(혈액검사) 6.0 g/dl 이하 · 혈청 알부민(혈액검사) 3.5 g/dl 이하 · 이 외 영양소 관련 객관적 검사 기준 수치 이하',
-    '- 비타민제: 비타민 결핍수치가 증명되는 혈액검사 결과지, 결핍수치 30 이하', '',
-    '문의: 신수연 010-4159-9157 (업무용 전화로 문자 수신은 안 됨)'].join('\n');
-  if (String(it.memo || '').indexOf('2026-10130192') < 0) { it.memo = (String(it.memo || '').trim() ? String(it.memo).trim() + '\n\n' : '') + SMS; it.u = nowIso(); MD = mdNorm(MD); mdSave(); changed(); }
-  try { localStorage.setItem(MK, '1'); } catch (e) { /* 무시 */ }
+  /* 2026-12-04: 이미 모든 기기에서 한 번 실행돼 결과가 구글 시트에 들어가 있음(시트 확인). 개인 정보가 담긴 내용이라 공개 코드에서 지우고 빈 함수만 남김 */
 }
 
 function migrateY(){
@@ -8282,14 +8115,6 @@ function migrateW(){
   try { localStorage.setItem(MK, '1'); } catch (e) { /* 무시 */ }
 }
 
-/* 도수치료 묶음 5건 확인 목록 (2026-10-29): 의료비와 금액이 달라 자동 연동에서 뺀 기록 → 알림 목록의 미완료 업무로 관리, 연동되면 자동 완료 */
-const MPB_NOTES = {
-  mp_seed_a1: '도수 210,000원 = 의료비 199,300원 + 약국 10,700원 합산 (2회)',
-  mp_seed_a2: '도수 801,120원(7회) = 8/23·8/26·8/30·9/03·9/06 의료비 5건 + 약국 2건 합산 (합산 801,100원, 20원 차이 · 5일인데 7회)',
-  mp_seed_a5: '도수 314,600원(3회) = 10/09·10/18 의료비 2건 + 약국 5,200원 합산',
-  mp_seed_a15: '도수 121,500원(2회) = 의료비 109,500원 + 약국 12,000원 합산',
-  mp_seed_b5: '도수 165,550원(2회) = 의료비 154,150원 + 약국 11,400원 합산'
-};
 /* 도수치료 한도 알림 (2026-10-29): 잔여 5회·2회 이하 / 한도 기간 종료 60일 전 / 보상 불가기간 종료 → 알림 목록에 자동 생성 */
 function mpAlertSync(){
   try {
@@ -8321,26 +8146,10 @@ function mpbSync(){   // 연동되었거나 기록이 없어진 묶음 확인 �
   if (ch) { rmSave(); changed(); }
 }
 function migrateAA(){
-  const MK = 'mig_aa_v1'; try { if (localStorage.getItem(MK) === '1') return; } catch (e) { return; }
-  const t = todayStr(); let ch = false;
-  Object.keys(MPB_NOTES).forEach(id => {
-    const rec = MP.items.find(m => m.id === id), rid = 'rm_mpb_' + id; if (!rec || mdMpOwner(id) || RM.del[rid] || RM.items.some(x => x.id === rid)) return;
-    RM.items.push({ id: rid, title: '도수치료 묶음 확인 — ' + rec.date + ' (' + rec.cnt + '회 · ' + won(rec.cost) + ')', date: t, lead: 0, memo: MPB_NOTES[id] + '. 확인 후 의료비에서 도수치료 연동하세요(연동되면 자동 완료).', link: 'mpb:' + id, done: false, u: nowIso() }); ch = true;
-  });
-  if (ch) { RM = rmNorm(RM); rmSave(); changed(); }
-  try { localStorage.setItem(MK, '1'); } catch (e) { /* 무시 */ }
+  /* 2026-12-04: 이미 모든 기기에서 한 번 실행돼 결과가 구글 시트에 들어가 있음(시트 확인). 개인 정보가 담긴 내용이라 공개 코드에서 지우고 빈 함수만 남김 */
 }
-function migrateAB(){   // 2026-10-29: 5/30·6/25 실비 입금액 바로잡기 + 도수치료 연동 마무리 + 도수치료 아님 표시 (1회, 정희님 요청)
-  const MK = 'mig_ab_v1'; try { if (localStorage.getItem(MK) === '1') return; } catch (e) { return; }
-  const t = nowIso(); let fix = 0, flag = 0;
-  const clOf = (date, tot) => { const it = MD.items.find(i => i.date === date && i.total === tot && /삼성H/.test(i.place)); return it ? { it, c: MD.claims.find(x => x.t === 'in' && x.ids.indexOf(it.id) >= 0) } : null; };
-  const a = clOf('2026-05-30', 154800), b = clOf('2026-06-25', 154000);   // 도수 지급액(설명서)=실비 예상액인데 입금액이 서로 바뀐 두 건
-  if (a && b && a.c && b.c && a.c.st === 'paid' && b.c.st === 'paid' && a.c.paid === 149000 && a.c.exp === 149800 && b.c.paid === 149800 && b.c.exp === 149000) { a.c.paid = 149800; a.c.u = t; b.c.paid = 149000; b.c.u = t; fix = 2; }
-  [['2025-09-23', 44700], ['2025-10-09', 40300], ['2026-08-07', 3000], ['2025-11-08', 4700]].forEach(k => { const it = MD.items.find(i => i.date === k[0] && i.total === k[1] && /삼성H/.test(i.place) && !i.mp); if (it && !it.mpn) { it.mpn = true; it.u = t; flag++; } });
-  if (fix || flag) { MD = mdNorm(MD); mdSave(); changed(); }
-  let r = { n: 0, made: 0 }; try { r = mdLkApply(mdLkProposals().filter(x => x.ok), true); } catch (e) { /* 무시 */ }
-  try { localStorage.setItem(MK, '1'); } catch (e) { /* 무시 */ }
-  if (fix || flag || r.n) setTimeout(() => { try { toast('도수치료 연동 마무리: ' + r.n + '건 연동' + (r.made ? '(새 기록 ' + r.made + '건)' : '') + (fix ? ' · 5/30·6/25 입금액 바로잡음' : '')); renderAll(); } catch (e) { /* 무시 */ } }, 700);
+function migrateAB(){
+  /* 2026-12-04: 이미 모든 기기에서 한 번 실행돼 결과가 구글 시트에 들어가 있음(시트 확인). 개인 정보가 담긴 내용이라 공개 코드에서 지우고 빈 함수만 남김 */
 }
 function migrateZ(){
   // 의료비 입금 예정일 폰 알림(구글캘린더)을 한 번만 켬 (2026-10-28 정희님 요청). 이후 설정에서 끄면 그대로 유지
@@ -8359,27 +8168,7 @@ function migrateT(){   // 도수치료 병원: 기존 기록을 모두 삼성H�
   try { localStorage.setItem(MK, '1'); } catch (e) { /* 무시 */ }
 }
 function migrateS(){
-  // 정정: 25.9.12 · 26.2.19 · 26.7.2 는 제모가 아니라 보톡스 시술 → 제모에 넣었던 3건을 빼서 남은 횟수를 되돌리고, 보톡스에 추가(1회만)
-  const MK = 'mig_s_v1'; try { if (localStorage.getItem(MK) === '1') return; } catch (e) { return; }
-  const t = nowIso(), lid = 'sk_mig_epil_2', bid = 'sk_mig_botox';
-  const wrong = SK.sessions.filter(x => x.itemId === lid && /^sks_sk_mig_epil_2_\d$/.test(x.id));
-  const leg = SK.items.find(x => x.id === lid);
-  if (wrong.length) {
-    wrong.forEach(x => { SK.del[x.id] = t; });
-    SK.sessions = SK.sessions.filter(x => !wrong.includes(x));
-    if (leg) { leg.pre = (leg.pre || 0) + wrong.length; leg.u = t; }
-  }
-  if (!SK.items.some(x => x.id === bid) && !SK.del[bid]) { /* 보톡스 카드가 없으면 migrateR 이 만든 뒤 아래에서 채움 */ }
-  if (SK.items.some(x => x.id === bid)) {
-    ['2025-09-12', '2026-02-19', '2026-07-02'].forEach((d, i) => {
-      if (SK.sessions.some(x => x.itemId === bid && x.date === d)) return;
-      const sid = 'sks_' + bid + '_' + (6 + i); delete SK.del[sid];
-      SK.sessions = SK.sessions.filter(x => x.id !== sid);
-      SK.sessions.push({ id: sid, itemId: bid, date: d, cost: 180400, memo: '', u: t });
-    });
-  }
-  SK = skNorm(SK); skSave(); changed();
-  try { localStorage.setItem(MK, '1'); } catch (e) { /* 무시 */ }
+  /* 2026-12-04: 이미 모든 기기에서 한 번 실행돼 결과가 구글 시트에 들어가 있음(시트 확인). 개인 정보가 담긴 내용이라 공개 코드에서 지우고 빈 함수만 남김 */
 }
 
 
