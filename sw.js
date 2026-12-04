@@ -1,15 +1,25 @@
-/* 마이라이프 서비스 워커 (2026-10-18)
-   - 항상 네트워크 최신본을 먼저 받아오고, 인터넷이 안 될 때만 저장해 둔 사본을 보여 줍니다.
-   - 예전 버전이 남긴 캐시(옛 앱 이름·옛 화면)는 이 파일이 적용되는 순간 모두 지웁니다.
-   - Apps Script·구글 폰트 등 다른 사이트 요청은 건드리지 않습니다. */
-const VER = 'mylife-2026-12-04-b';
+/* 마이라이프 서비스 워커 — 온라인이면 항상 최신, 인터넷이 안 될 때만 저장본. 버전이 바뀌면 옛 저장본은 모두 지움. */
+const VER = 'mylife-2026-12-04-c';   // 배포할 때마다 앱 버전(APP_BUILD_VERSION)과 같이 올린다
+const CACHE_NAME = VER;
+const APP_SHELL = ['./', './index.html'];
 
-self.addEventListener('install', () => { self.skipWaiting(); });
+// ── 아래는 세 앱(마이라이프·바디·머니트레일) 공통 본문(2026-12-04 통일, 앱3종 2차점검 A-2·C-4). 고칠 땐 세 앱을 같이 고친다.
+// ① 같은 출처 GET만 다룸 — 구글(Apps Script·드라이브)·폰트 등 다른 사이트와 /api/ 중계는 손대지 않음
+// ② 온라인이면 항상 서버 최신본(브라우저 캐시도 건너뜀: no-store), 인터넷이 안 될 때만 저장본
+// ③ 저장할 때 주소 뒤 ?… 는 떼고 저장 — 공유하기로 받은 문자 원문(?text=…)이 폰 저장본에 쌓이지 않게,
+//    홈 화면 바로가기(?go=…)로 오프라인에 열어도 화면이 뜨게
+// ④ 오류 응답(404·500)은 저장하지 않음
+const SHELL_KEY_ = u => { const x = new URL(u, self.location.href); x.search = ''; x.hash = ''; return x.href; };
+
+self.addEventListener('install', event => {
+  self.skipWaiting();
+  event.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(APP_SHELL)).catch(() => {}));
+});
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k !== VER).map(k => caches.delete(k)));
+    await Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)));
     await self.clients.claim();
   })());
 });
@@ -17,15 +27,20 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
-  if (new URL(req.url).origin !== self.location.origin) return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith('/api/')) return;
+  const key = SHELL_KEY_(req.url);
   event.respondWith((async () => {
     try {
       const res = await fetch(req, { cache: 'no-store' });
-      if (res && res.ok) { const c = await caches.open(VER); c.put(req, res.clone()); }
+      if (res && res.ok && res.type === 'basic') { const c = await caches.open(CACHE_NAME); await c.put(key, res.clone()); }
       return res;
     } catch (err) {
-      const c = await caches.open(VER);
-      return (await c.match(req)) || (await c.match('./index.html')) || (await c.match('./')) || Response.error();
+      const c = await caches.open(CACHE_NAME);
+      return (await c.match(key)) || (await c.match(req, { ignoreSearch: true })) ||
+        (req.mode === 'navigate' ? ((await c.match(SHELL_KEY_('./index.html'))) || (await c.match(SHELL_KEY_('./')))) : null) ||
+        Response.error();
     }
   })());
 });

@@ -2177,6 +2177,7 @@ try{ var __st = localStorage.getItem('mylife_style_v1'); if(__st && /^(blue|gree
     <div class="block">
       <h4>저장공간 · 공휴일 표</h4>
       <div id="mxStorage" class="note"></div>
+      <div id="mxPersist" class="note" style="margin-top:6px;"></div>
       <div id="mxHoliday" class="note" style="margin-top:6px;"></div>
     </div>
     <div class="block">
@@ -3440,7 +3441,7 @@ try{ var __st = localStorage.getItem('mylife_style_v1'); if(__st && /^(blue|gree
   window.addEventListener('appinstalled', () => { el('installBtn').style.display = 'none'; });
   if('serviceWorker' in navigator && location.protocol !== 'file:'){
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => { try { reg.update(); } catch (e) { /* 무시 */ } }).catch(() => {});
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => { try { const u = reg.update(); if (u && u.catch) u.catch(() => {}); } catch (e) { /* 무시 */ } }).catch(() => {});
     });
   }
 
@@ -3525,7 +3526,18 @@ try{ var __st = localStorage.getItem('mylife_style_v1'); if(__st && /^(blue|gree
   render();
   schedulePeriodicBackup();
   // 앱을 열 때: 시트가 연결돼 있으면 먼저 시트와 합치고(재설치·다른 기기 대비), 미저장 변경이 있으면 바로 올림
-  try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){ /* 무시 */ }
+  /* 2026-12-04(앱3종 2차점검 A-1): 보존 요청 결과를 설정 > 문제 해결에 보여 줌(머니트레일·바디와 같은 방식). window.mlPersisted_: true 켜짐 / false 보통 / undefined 확인 전·지원 안 함 */
+  try{
+    const show = () => { try{ const el = document.getElementById('mxPersist'); if(el) el.textContent = '데이터 보존: ' + window.mlPersistText_(); }catch(e){} };
+    window.mlPersistText_ = () => window.mlPersisted_ === true ? '🔒 켜짐 (폰 공간이 부족해도 브라우저가 이 앱 데이터를 지우지 않아요)' : window.mlPersisted_ === false ? '보통 (폰 공간이 아주 부족하면 브라우저가 지울 수도 있어요 — 홈 화면에 설치해 쓰면 대개 켜져요)' : '확인 못 함(이 브라우저는 지원하지 않거나 확인 중)';
+    if(navigator.storage && navigator.storage.persisted){
+      navigator.storage.persisted().then(p => {
+        if(p){ window.mlPersisted_ = true; return; }
+        if(navigator.storage.persist) return navigator.storage.persist().then(ok => { window.mlPersisted_ = !!ok; });
+        window.mlPersisted_ = false;
+      }).catch(() => {}).then(show);
+    } else if(navigator.storage && navigator.storage.persist){ navigator.storage.persist(); }
+  }catch(e){ /* 무시 */ }
   (function startupSync(){
     let first = false;
     try{ first = !localStorage.getItem(SYNC_V2_KEY); localStorage.setItem(SYNC_V2_KEY, '1'); }catch(e){ /* 무시 */ }
@@ -3958,9 +3970,9 @@ document.addEventListener('click', e => {   // 메모: 2줄로 줄여 보이다�
   const m = e.target.closest && e.target.closest('.mx'); if (!m) return;
   if (m.classList.contains('open') || m.scrollHeight > m.clientHeight + 1) { m.classList.toggle('open'); e.stopPropagation(); e.preventDefault(); }
 }, true);
-const APP_BUILD_VERSION = '2026-12-04-b (공개 코드 속 실제 기록 비우기: 처음 설치용 견본 데이터와 끝난 1회 정리 코드 속 개인 정보를 지움 — 쓰던 기기와 시트 기록은 그대로, 새 기기는 시트에서 받음 / code.gs v31 그대로. 이전: 2026-12-04-a (사진 따로 보관: 쇼핑·쿠폰 사진을 시트 \'사진\' 탭에 한 번만 두고 원본엔 표시만, 바뀐 사진만 주고받음 / code.gs v31과 짝) / 이전: 2026-12-03-e (백업 끊김 감시: 동기화 확인 때 기기 이름·못 올린 변경 시각을 서버에 알림 / code.gs v30과 짝)';
+const APP_BUILD_VERSION = '2026-12-04-c (앱 껍데기 정리·데이터 보존 표시: 인터넷 없을 때의 저장본을 세 앱 같은 방식으로, 공유받은 문자 원문은 저장본에 안 남김, 설정 > 문제 해결에 데이터 보존 켜짐/보통 표시 / code.gs v31 그대로. 이전: 2026-12-04-b (공개 코드 속 실제 기록 비우기: 처음 설치용 견본 데이터와 끝난 1회 정리 코드 속 개인 정보를 지움 — 쓰던 기기와 시트 기록은 그대로, 새 기기는 시트에서 받음 / code.gs v31 그대로)';
 window.APP_BUILD_VERSION = APP_BUILD_VERSION;
-const APP_RECENT = ['공개 코드 정리: 앱 코드에 처음 설치용으로 들어 있던 실제 기록(의료비·연봉 등)을 지웠어요. 쓰던 폰과 구글 시트의 기록은 그대로이고, 새 폰은 시트에서 받아와요.','사진 따로 보관: 쇼핑·쿠폰 사진은 시트의 \'사진\' 탭에 한 장씩 한 번만 보관하고, 백업에는 사진 표시만 넣어요. 저장할 때 새로 생긴 사진만 올리고 다른 기기는 바뀐 사진만 받아서 백업이 훨씬 가볍고 빨라져요(앱에 보이는 사진은 그대로).','백업 끊김 알림: 폰에 시트로 못 올린 변경이 하루 넘게 쌓이거나 앱이 3일째 연결되지 않으면, 매일 저녁 자동 점검이 텔레그램으로 알려 줘요(앱 화면은 그대로).','금액 숨김: 화면 맨 위 막대의 🙈 버튼을 누르면 모든 화면의 금액이 •••로 바뀌고 입력칸은 흐려져요(눌러서 고칠 때만 보임). 👁을 누르면 원래대로, 이 기기에만 기억해요.'];   // 최근 3개만, 한 줄 요약(새 빌드 때 맨 앞에 추가)
+const APP_RECENT = ['앱 껍데기 정리: 인터넷이 안 될 때 보여 줄 저장본을 세 앱이 같은 방식으로 관리해요. 공유하기로 받은 카드 문자 원문은 폰 저장본에 남기지 않아요. 설정 > 문제 해결에 "데이터 보존: 🔒 켜짐/보통"이 보여요.','공개 코드 정리: 앱 코드에 처음 설치용으로 들어 있던 실제 기록(의료비·연봉 등)을 지웠어요. 쓰던 폰과 구글 시트의 기록은 그대로이고, 새 폰은 시트에서 받아와요.','사진 따로 보관: 쇼핑·쿠폰 사진은 시트의 \'사진\' 탭에 한 장씩 한 번만 보관하고, 백업에는 사진 표시만 넣어요. 저장할 때 새로 생긴 사진만 올리고 다른 기기는 바뀐 사진만 받아서 백업이 훨씬 가볍고 빨라져요(앱에 보이는 사진은 그대로).','백업 끊김 알림: 폰에 시트로 못 올린 변경이 하루 넘게 쌓이거나 앱이 3일째 연결되지 않으면, 매일 저녁 자동 점검이 텔레그램으로 알려 줘요(앱 화면은 그대로).','금액 숨김: 화면 맨 위 막대의 🙈 버튼을 누르면 모든 화면의 금액이 •••로 바뀌고 입력칸은 흐려져요(눌러서 고칠 때만 보임). 👁을 누르면 원래대로, 이 기기에만 기억해요.'];   // 최근 3개만, 한 줄 요약(새 빌드 때 맨 앞에 추가)
 const APP_NAME = '마이라이프';
 const $ = id => document.getElementById(id);
 const PRICE_KEY = 'price_check_app_v2', SHOP_KEY = 'shopping_history_app_v1', MODE_KEY = 'app_mode_v1', NOTIFY_KEY = 'shopping_notify_v1';
@@ -9632,6 +9644,7 @@ function mxRender(){
     const mb = tot / 1048576, warn = mb >= 4;
     sb.innerHTML = '이 기기 저장공간 약 <b>' + mb.toFixed(2) + 'MB</b> 사용 중 (한도는 보통 5MB 안팎)' + (warn ? ' — <b style="color:var(--bad,#D92D20)">⚠ 거의 가득 찼어요. 소비 사진을 줄이거나 파일로 백업해 주세요.</b>' : '') + '<br>큰 항목: ' + big.slice(0, 3).map(x => esc((typeof STORE_NAMES !== 'undefined' && STORE_NAMES[x[0]]) || x[0]) + ' ' + (x[1] / 1048576).toFixed(2) + 'MB').join(' · ');
   }
+  const pb = $('mxPersist'); if (pb) pb.textContent = '데이터 보존: ' + (window.mlPersistText_ ? window.mlPersistText_() : '확인 못 함');
   const hb = $('mxHoliday');
   if (hb) { const now = new Date(), y = now.getFullYear(), late = y > HOLIDAY_LAST_YEAR || (y === HOLIDAY_LAST_YEAR && now.getMonth() >= 10);
     hb.innerHTML = '공휴일·장 휴장일 표: ' + HOLIDAY_LAST_YEAR + '년까지 등록됨' + (late ? ' — <b style="color:var(--bad,#D92D20)">⚠ 다음 해 표가 없어요. Claude에게 "공휴일·휴장일 표 갱신해줘"라고 요청해 주세요.</b>' : ''); }
