@@ -1,5 +1,5 @@
 /* 마이라이프 서비스 워커 — 온라인이면 항상 최신, 인터넷이 안 될 때만 저장본. 버전이 바뀌면 옛 저장본은 모두 지움. */
-const VER = 'mylife-2026-12-05-a';   // 배포할 때마다 앱 버전(APP_BUILD_VERSION)과 같이 올린다
+const VER = 'mylife-2026-12-05-b';   // 배포할 때마다 앱 버전(APP_BUILD_VERSION)과 같이 올린다
 const CACHE_NAME = VER;
 const APP_SHELL = ['./', './index.html'];
 
