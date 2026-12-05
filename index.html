@@ -3970,9 +3970,9 @@ document.addEventListener('click', e => {   // 메모: 2줄로 줄여 보이다�
   const m = e.target.closest && e.target.closest('.mx'); if (!m) return;
   if (m.classList.contains('open') || m.scrollHeight > m.clientHeight + 1) { m.classList.toggle('open'); e.stopPropagation(); e.preventDefault(); }
 }, true);
-const APP_BUILD_VERSION = '2026-12-04-c (앱 껍데기 정리·데이터 보존 표시: 인터넷 없을 때의 저장본을 세 앱 같은 방식으로, 공유받은 문자 원문은 저장본에 안 남김, 설정 > 문제 해결에 데이터 보존 켜짐/보통 표시 / code.gs v31 그대로. 이전: 2026-12-04-b (공개 코드 속 실제 기록 비우기: 처음 설치용 견본 데이터와 끝난 1회 정리 코드 속 개인 정보를 지움 — 쓰던 기기와 시트 기록은 그대로, 새 기기는 시트에서 받음 / code.gs v31 그대로)';
+const APP_BUILD_VERSION = '2026-12-05-a (오늘 화면 ☁ 백업 카드에 세 앱 백업 한 줄: 마이라이프·머니트레일·바디가 마지막으로 시트에 저장·연결한 때를 🟢/🟡로 — 머니트레일 서버 2026-12-05a·바디 서버 2026-12-05a와 짝 / code.gs v32 그대로) / 이전: 2026-12-04-c (앱 껍데기 정리·데이터 보존 표시: 인터넷 없을 때의 저장본을 세 앱 같은 방식으로, 공유받은 문자 원문은 저장본에 안 남김, 설정 > 문제 해결에 데이터 보존 켜짐/보통 표시 / code.gs v31 그대로. 이전: 2026-12-04-b (공개 코드 속 실제 기록 비우기: 처음 설치용 견본 데이터와 끝난 1회 정리 코드 속 개인 정보를 지움 — 쓰던 기기와 시트 기록은 그대로, 새 기기는 시트에서 받음 / code.gs v31 그대로)';
 window.APP_BUILD_VERSION = APP_BUILD_VERSION;
-const APP_RECENT = ['앱 껍데기 정리: 인터넷이 안 될 때 보여 줄 저장본을 세 앱이 같은 방식으로 관리해요. 공유하기로 받은 카드 문자 원문은 폰 저장본에 남기지 않아요. 설정 > 문제 해결에 "데이터 보존: 🔒 켜짐/보통"이 보여요.','공개 코드 정리: 앱 코드에 처음 설치용으로 들어 있던 실제 기록(의료비·연봉 등)을 지웠어요. 쓰던 폰과 구글 시트의 기록은 그대로이고, 새 폰은 시트에서 받아와요.','사진 따로 보관: 쇼핑·쿠폰 사진은 시트의 \'사진\' 탭에 한 장씩 한 번만 보관하고, 백업에는 사진 표시만 넣어요. 저장할 때 새로 생긴 사진만 올리고 다른 기기는 바뀐 사진만 받아서 백업이 훨씬 가볍고 빨라져요(앱에 보이는 사진은 그대로).','백업 끊김 알림: 폰에 시트로 못 올린 변경이 하루 넘게 쌓이거나 앱이 3일째 연결되지 않으면, 매일 저녁 자동 점검이 텔레그램으로 알려 줘요(앱 화면은 그대로).','금액 숨김: 화면 맨 위 막대의 🙈 버튼을 누르면 모든 화면의 금액이 •••로 바뀌고 입력칸은 흐려져요(눌러서 고칠 때만 보임). 👁을 누르면 원래대로, 이 기기에만 기억해요.'];   // 최근 3개만, 한 줄 요약(새 빌드 때 맨 앞에 추가)
+const APP_RECENT = ['오늘 화면 ☁ 백업 카드에 "🛡 세 앱 백업" 한 줄이 생겼어요. 마이라이프·머니트레일·바디가 마지막으로 백업한 때가 보이고, 3일 넘게 안 된 앱은 🟡로 알려 줘요(머니트레일·바디는 오늘 화면 요약을 연결한 기기에서만).','앱 껍데기 정리: 인터넷이 안 될 때 보여 줄 저장본을 세 앱이 같은 방식으로 관리해요. 공유하기로 받은 카드 문자 원문은 폰 저장본에 남기지 않아요. 설정 > 문제 해결에 "데이터 보존: 🔒 켜짐/보통"이 보여요.','공개 코드 정리: 앱 코드에 처음 설치용으로 들어 있던 실제 기록(의료비·연봉 등)을 지웠어요. 쓰던 폰과 구글 시트의 기록은 그대로이고, 새 폰은 시트에서 받아와요.','사진 따로 보관: 쇼핑·쿠폰 사진은 시트의 \'사진\' 탭에 한 장씩 한 번만 보관하고, 백업에는 사진 표시만 넣어요. 저장할 때 새로 생긴 사진만 올리고 다른 기기는 바뀐 사진만 받아서 백업이 훨씬 가볍고 빨라져요(앱에 보이는 사진은 그대로).','백업 끊김 알림: 폰에 시트로 못 올린 변경이 하루 넘게 쌓이거나 앱이 3일째 연결되지 않으면, 매일 저녁 자동 점검이 텔레그램으로 알려 줘요(앱 화면은 그대로).','금액 숨김: 화면 맨 위 막대의 🙈 버튼을 누르면 모든 화면의 금액이 •••로 바뀌고 입력칸은 흐려져요(눌러서 고칠 때만 보임). 👁을 누르면 원래대로, 이 기기에만 기억해요.'];   // 최근 3개만, 한 줄 요약(새 빌드 때 맨 앞에 추가)
 const APP_NAME = '마이라이프';
 const $ = id => document.getElementById(id);
 const PRICE_KEY = 'price_check_app_v2', SHOP_KEY = 'shopping_history_app_v1', MODE_KEY = 'app_mode_v1', NOTIFY_KEY = 'shopping_notify_v1';
@@ -8813,6 +8813,35 @@ function agMoneyCard(){
   return '<!--c:assets--><div class="td-card"><h3>💎 자산 합계</h3>' + (ok ? '<div class="td-big">' + won(m.total) + '</div><p class="td-note">' + (pre ? preWhy + ' 오늘 값은 제외하고 <b>직전 마감 기준</b>으로 보여줘요 · ' : '') + (typeof m.diff === 'number' ? '전일 대비 <b style="color:' + (m.diff >= 0 ? 'var(--good)' : 'var(--warn)') + '">' + (m.diff >= 0 ? '+' : '-') + won(Math.abs(m.diff)) + '</b> · ' : '') + (pre ? '' : '기준일 ' + esc(m.asOf || '') + ' · ') + '대시보드 기준(숨김 계좌 제외)</p>' : '<p class="td-note">아직 불러온 값이 없어요.</p>') +
     '<p class="td-note' + (m.err ? ' td-warn' : '') + '">' + (m.at ? '마지막 불러온 시각 ' + agFmtAt(m.at) : '') + (m.err ? ' · 불러오기 실패(' + esc(m.err) + ') — ' + (/unauthorized/.test(m.err) ? '입력한 키 ' + String(c.moneyKey).length + '자(서버가 받은 글자 수와 같아야 해요)' : '회사 PC에서는 막힐 수 있어요') : '') + ' <button type="button" class="pc-btn small" data-ag="refresh" data-id="money">새로고침</button></p></div>';
 }
+/* [2026-12-05 E-5] 오늘 화면 ☁ 백업 카드의 "세 앱 백업" 한 줄 — 마이라이프는 이 기기 백업 상태(bkView·동기화 기록),
+   머니트레일·바디는 이미 불러오는 요약(agCache money·body)의 app 칸(서버가 기록한 "앱이 마지막으로 저장·연결한 시각").
+   🟢 3일 안 · 🟡 3일 넘음(그 앱을 한 번 열면 됨) · ⚪ 아직 모름(요약 연결 전·서버 업데이트 전·불러오기 실패). 기기마다 연결한 앱만 보여요. */
+function agRelT(iso){
+  const d = new Date(iso); if (!iso || isNaN(d)) return '';
+  const hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  const day = x => { const y = new Date(x); y.setHours(0, 0, 0, 0); return y.getTime(); };
+  const n = Math.round((day(Date.now()) - day(d)) / 86400000);
+  return n <= 0 ? '오늘 ' + hm : n === 1 ? '어제 ' + hm : n + '일 전';
+}
+function agBk3(){
+  const A = window.AppSync; if (!A || !A.hasUrl()) return '';
+  const c = agCfg(), ca = agCache(), out = [], OLD = 72 * 3600000, now = Date.now();
+  const v = bkView() || {}, okLog = (A.log ? A.log() : []).find(x => x && x.ok);
+  const mlAt = Math.max(okLog ? Number(okLog.t) || 0 : 0, A.last() ? new Date(A.last()).getTime() || 0 : 0);
+  out.push('마이라이프 ' + (v.dot === 'warn' ? '🟡 ' + (v.k === 'old' ? '못 올린 변경' : '확인 필요') : '🟢' + (mlAt ? ' ' + agRelT(new Date(mlAt).toISOString()) : '')));
+  const other = (nm, x, key) => {
+    if (!x || !x.at) return nm + ' ⚪ 아직 못 불러옴';
+    const ap = x.app; if (!ap) return nm + ' ⚪ 서버 업데이트 후 표시';
+    const t = Math.max(...key.map(k => new Date(ap[k] || 0).getTime() || 0));
+    if (!t) return nm + ' ⚪ 다음 저장 뒤 표시';
+    return nm + ' ' + (now - t > OLD ? '🟡 ' : '🟢 ') + agRelT(new Date(t).toISOString()) + (x.err ? '(새로 못 불러옴)' : '');
+  };
+  if (c.moneyUrl && c.moneyKey) out.push(other('머니트레일', ca.money, ['seenAt', 'savedAt']));
+  if (c.bodyUrl) out.push(other('바디', ca.body, ['savedAt']));
+  const warn = out.some(x => /🟡/.test(x)), warnOther = out.slice(1).some(x => /🟡/.test(x));
+  return '<p class="td-note' + (warn ? ' td-warn' : '') + '">🛡 세 앱 백업: ' + out.map(esc).join(' · ') + '</p>' +
+    (warnOther ? '<p class="td-note">🟡 머니트레일·바디 = 3일 넘게 그 앱이 시트에 저장·연결하지 않았어요. 그 앱을 한 번 열면 알아서 백업돼요.</p>' : '');
+}
 function agBodyCard(){
   const c = agCfg(); if (!c.bodyUrl) return '';
   const b = agCache().body || {}, ib = b.inbody, ml = b.mealToday, ok = !!b.at && (ib || ml);
@@ -8963,7 +8992,7 @@ function renderToday(quiet){
   const A = window.AppSync, st = storageInfo();
   if (A) {
     const v = bkView(), btn = v.k === 'saving' ? '<button type="button" class="pc-btn small" disabled>백업 중…</button>' : (v.k === 'none' ? '<button type="button" class="pc-btn small primary" data-td="go" data-act="settings">⚙ 주소 입력</button>' : '<button type="button" class="pc-btn small primary" data-td="go" data-act="backup">☁ 지금 백업</button>');
-    h += '<!--c:backup--><div class="td-card"><h3>☁ 백업</h3><p class="td-note' + (v.dot === 'warn' ? ' td-warn' : '') + '" style="font-size:14px"><b data-bk="txt">' + esc(v.text) + '</b></p>' + (v.sub ? '<p class="td-note">' + esc(v.sub) + '</p>' : '') +
+    h += '<!--c:backup--><div class="td-card"><h3>☁ 백업</h3><p class="td-note' + (v.dot === 'warn' ? ' td-warn' : '') + '" style="font-size:14px"><b data-bk="txt">' + esc(v.text) + '</b></p>' + (v.sub ? '<p class="td-note">' + esc(v.sub) + '</p>' : '') + agBk3() +
       '<p class="td-note">자동 백업 ' + (A.auto() ? '켜짐 — 내용을 바꾸면 알아서 시트에 저장해요' : '꺼짐 — 직접 눌러야 저장돼요') + '</p>' + btn +
       '<p class="td-note">🕘 이 기기 복원 지점 ' + rpLoad().length + '개' + (rpLoad()[0] ? ' · 마지막 ' + fmtRp(rpLoad()[0].at) : '') + ' <button type="button" class="pc-btn small" data-rp="open">보기·되돌리기</button></p>' +
       '<details class="td-more"><summary>이 기기 저장공간 ' + st.pct + '% 사용</summary><div class="td-bar' + (st.pct >= 70 ? ' warn' : '') + '"><i style="width:' + st.pct + '%"></i></div>' +
