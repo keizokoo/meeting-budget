@@ -156,7 +156,7 @@ try{ var __st = localStorage.getItem('mylife_style_v1'); var __mv = { blue:'ocea
   .sectionhead .count{ font-size:12px; color:var(--ink2); }
 
   .elist{ margin-bottom:10px; }
-  .erow{ display:grid; grid-template-columns:96px 64px 1fr auto 84px; gap:12px; align-items:center; padding:12px 4px; border-bottom:1px solid var(--line); }
+  .erow{ display:grid; grid-template-columns:96px 64px minmax(0,1fr) auto 84px; gap:12px; align-items:center; padding:12px 4px; border-bottom:1px solid var(--line); }
   .erow.headrow{ padding-top:0; padding-bottom:8px; border-bottom:1.5px solid var(--line2); }
   .erow.headrow span{ font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--ink2); }
   .erow .date{ font-size:12.5px; color:var(--ink2); }
@@ -164,8 +164,10 @@ try{ var __st = localStorage.getItem('mylife_style_v1'); var __mv = { blue:'ocea
     font-size:12px; font-weight:700; border-radius:999px; padding:3px 9px; width:fit-content;
     color:var(--tagc, var(--ink2)); background:var(--tagc-bg, transparent); border:1px solid var(--tagc-brd, var(--line2));
   }
-  .erow .item{ font-weight:700; font-size:14px; }
-  .erow .amt{ font-family:'Space Grotesk','Noto Sans KR',sans-serif; font-weight:700; font-size:14.5px; text-align:right; }
+  .erow .item{ font-weight:700; font-size:14px; min-width:0; display:flex; align-items:center; }
+  .erow .item .itxt{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .erow .item .sbadge{ flex-shrink:0; }
+  .erow .amt{ font-family:'Space Grotesk','Noto Sans KR',sans-serif; font-weight:700; font-size:14.5px; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
   .erow .rowbtns{ display:flex; gap:6px; justify-content:flex-end; }
   .miniicon{ background:none; border:none; color:var(--ink2); font-size:14px; padding:2px 4px; border-radius:6px; }
   .miniicon:hover{ color:var(--ink); background:var(--line); }
@@ -237,14 +239,22 @@ try{ var __st = localStorage.getItem('mylife_style_v1'); var __mv = { blue:'ocea
   .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
 
   @media (max-width:640px){
-    .erow{ grid-template-columns:40px 30px 1fr auto 64px; gap:6px; padding:10px 2px; }
+    /* 모든 칸 고정폭(헤더행과 같은 정의): 날짜 | 구분 | 항목(말줄임) | 금액 | 👥✎🗑 */
+    .erow{ grid-template-columns:38px 36px minmax(0,1fr) 70px 78px; gap:4px; padding:10px 2px; }
+    .erow .tag{ justify-self:start; box-sizing:border-box; min-width:36px; text-align:center; white-space:nowrap; flex-shrink:0; }
     .erow.headrow span{ font-size:12px; }
     .erow .date{ font-size:12px; white-space:nowrap; }
     .erow .tag{ font-size:12px; padding:2px 5px; }
-    .erow .item{ font-size:12.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .erow .item{ font-size:12.5px; }
     .erow .amt{ font-size:12px; white-space:nowrap; }
-    .erow .rowbtns{ gap:2px; }
-    .erow .rowbtns .miniicon{ font-size:12px; padding:2px 3px; }
+    .erow .rowbtns{ gap:0; flex-wrap:nowrap; }
+    /* 전역 터치 규칙(.miniicon min-width:40px)이 버튼 3개를 칸보다 넓혀 금액 위로 넘치던 것 → 폭만 줄이고 높이는 유지 */
+    .erow .rowbtns .miniicon{ font-size:12px; padding:2px 0; min-width:26px; width:26px; flex-shrink:0; }
+    .erow .item{ flex-wrap:wrap; }
+    .erow .item .itxt{ max-width:100%; }
+    .erow .item .sbadge{ margin-left:0; margin-right:4px; }
+    .erow .item .itxt + .sbadge{ margin-top:2px; }
+    .erow .amt{ padding-right:2px; }
     .erow .memo{ grid-column:3/-1; }
 
     .erow.editmode{ grid-template-columns:1fr; gap:4px; padding:12px 4px; }
@@ -334,7 +344,7 @@ try{ var __st = localStorage.getItem('mylife_style_v1'); var __mv = { blue:'ocea
   @media (min-width:1200px){
     .wrap{ max-width:1180px; }
     .hero-inner{ max-width:1180px; }
-    .erow{ grid-template-columns:120px 80px 1fr auto 72px; }
+    .erow{ grid-template-columns:120px 80px minmax(0,1fr) auto 84px; }
     .addrow-main{ grid-template-columns:140px 120px 1fr 160px auto; }
   }
 
@@ -2600,7 +2610,7 @@ try{ var __st = localStorage.getItem('mylife_style_v1'); var __mv = { blue:'ocea
     return `<div class="erow" data-id="${e.id}">
       <div class="date">${e.date.slice(5).replace('-','.')}</div>
       <div class="tag" style="${cardTagStyle(e.cardType)}">${escapeHtml(e.cardType)}</div>
-      <div class="item">${escapeHtml(e.item)}<span class="sbadge ${e.sb ? 'on' : ''}" data-sub="${e.id}" title="눌러서 상신 여부 바꾸기">${e.sb ? '상신완료' : '미상신'}</span></div>
+      <div class="item"><span class="itxt">${escapeHtml(e.item)}</span><span class="sbadge ${e.sb ? 'on' : ''}" data-sub="${e.id}" title="눌러서 상신 여부 바꾸기">${e.sb ? '상신완료' : '미상신'}</span></div>
       <div class="amt tabular">${won(e.amount)}</div>
       <div class="rowbtns">
         <button class="miniicon" data-meet="${e.id}" title="함께 만난 사람 기록(인맥에 연결)">👥</button>
@@ -4000,9 +4010,9 @@ document.addEventListener('click', e => {   // 메모: 2줄로 줄여 보이다�
   const m = e.target.closest && e.target.closest('.mx'); if (!m) return;
   if (m.classList.contains('open') || m.scrollHeight > m.clientHeight + 1) { m.classList.toggle('open'); e.stopPropagation(); e.preventDefault(); }
 }, true);
-const APP_BUILD_VERSION = '2026-12-05-d (색·글꼴을 머니트레일과 같게: 바이올렛·남색 팔레트, Noto Sans KR·Space Grotesk·JetBrains Mono / code.gs v32와 짝)';
+const APP_BUILD_VERSION = '2026-12-05-e (회의비 목록 겹침·줄바꿈 수정 / code.gs v32와 짝)';
 window.APP_BUILD_VERSION = APP_BUILD_VERSION;
-const APP_RECENT = ['색·글꼴을 머니트레일과 같게: 주황·검정 → 바이올렛·남색, 검은 테두리 → 연한 선, 한글은 Noto Sans KR·제목은 Space Grotesk·숫자는 JetBrains Mono. 설정 > 앱 스타일도 머니트레일과 같은 7가지(고르셨던 스타일은 비슷한 것으로 자동 이동). 배치·기능·데이터 변경 없음', '줄바꿈 정리(사용 편의 1차 후속): 설정의 백업 버튼 4개가 좁은 칸에서 2~3줄로 쪼개지던 것을 두 개씩 두 줄로, 가이드 주제 탭처럼 칸이 좁은 탭 줄은 글자를 한 줄로 두고 좌우로 넘기게, 회의비 목록 꼬리표(원더 등)·소비 혜택 지급일 안내·캘린더 복사 설정 글이 좁은 칸에서 세로로 쪼개지던 것 정리. 계산·데이터 변경 없음', '사용 편의 1차: 12px보다 작던 글자를 12px로, 폰에서 닫기 ✕·달 넘기기·작은 버튼을 최소 40px로, "Apps Script 주소"를 "시트 연결 주소"로 바꿈(계산·데이터 변경 없음)', '오늘 화면 ☁ 백업 카드에 "🛡 세 앱 백업" 한 줄이 생겼어요. 마이라이프·머니트레일·바디가 마지막으로 백업한 때가 보이고, 3일 넘게 안 된 앱은 🟡로 알려 줘요(머니트레일·바디는 오늘 화면 요약을 연결한 기기에서만).','앱 껍데기 정리: 인터넷이 안 될 때 보여 줄 저장본을 세 앱이 같은 방식으로 관리해요. 공유하기로 받은 카드 문자 원문은 폰 저장본에 남기지 않아요. 설정 > 문제 해결에 "데이터 보존: 🔒 켜짐/보통"이 보여요.','공개 코드 정리: 앱 코드에 처음 설치용으로 들어 있던 실제 기록(의료비·연봉 등)을 지웠어요. 쓰던 폰과 구글 시트의 기록은 그대로이고, 새 폰은 시트에서 받아와요.','사진 따로 보관: 쇼핑·쿠폰 사진은 시트의 \'사진\' 탭에 한 장씩 한 번만 보관하고, 백업에는 사진 표시만 넣어요. 저장할 때 새로 생긴 사진만 올리고 다른 기기는 바뀐 사진만 받아서 백업이 훨씬 가볍고 빨라져요(앱에 보이는 사진은 그대로).','백업 끊김 알림: 폰에 시트로 못 올린 변경이 하루 넘게 쌓이거나 앱이 3일째 연결되지 않으면, 매일 저녁 자동 점검이 텔레그램으로 알려 줘요(앱 화면은 그대로).','금액 숨김: 화면 맨 위 막대의 🙈 버튼을 누르면 모든 화면의 금액이 •••로 바뀌고 입력칸은 흐려져요(눌러서 고칠 때만 보임). 👁을 누르면 원래대로, 이 기기에만 기억해요.'];   // 최근 3개만, 한 줄 요약(새 빌드 때 맨 앞에 추가)
+const APP_RECENT = ['회의비 목록(폰): 구분 배지 줄바꿈·👥 버튼이 금액에 겹치던 것을 고쳤어요. 긴 지출항목은 …으로 줄이고 상신 배지는 항목 아래로 내려가요.',  '색·글꼴을 머니트레일과 같게: 주황·검정 → 바이올렛·남색, 검은 테두리 → 연한 선, 한글은 Noto Sans KR·제목은 Space Grotesk·숫자는 JetBrains Mono. 설정 > 앱 스타일도 머니트레일과 같은 7가지(고르셨던 스타일은 비슷한 것으로 자동 이동). 배치·기능·데이터 변경 없음', '줄바꿈 정리(사용 편의 1차 후속): 설정의 백업 버튼 4개가 좁은 칸에서 2~3줄로 쪼개지던 것을 두 개씩 두 줄로, 가이드 주제 탭처럼 칸이 좁은 탭 줄은 글자를 한 줄로 두고 좌우로 넘기게, 회의비 목록 꼬리표(원더 등)·소비 혜택 지급일 안내·캘린더 복사 설정 글이 좁은 칸에서 세로로 쪼개지던 것 정리. 계산·데이터 변경 없음', '사용 편의 1차: 12px보다 작던 글자를 12px로, 폰에서 닫기 ✕·달 넘기기·작은 버튼을 최소 40px로, "Apps Script 주소"를 "시트 연결 주소"로 바꿈(계산·데이터 변경 없음)', '오늘 화면 ☁ 백업 카드에 "🛡 세 앱 백업" 한 줄이 생겼어요. 마이라이프·머니트레일·바디가 마지막으로 백업한 때가 보이고, 3일 넘게 안 된 앱은 🟡로 알려 줘요(머니트레일·바디는 오늘 화면 요약을 연결한 기기에서만).','앱 껍데기 정리: 인터넷이 안 될 때 보여 줄 저장본을 세 앱이 같은 방식으로 관리해요. 공유하기로 받은 카드 문자 원문은 폰 저장본에 남기지 않아요. 설정 > 문제 해결에 "데이터 보존: 🔒 켜짐/보통"이 보여요.','공개 코드 정리: 앱 코드에 처음 설치용으로 들어 있던 실제 기록(의료비·연봉 등)을 지웠어요. 쓰던 폰과 구글 시트의 기록은 그대로이고, 새 폰은 시트에서 받아와요.','사진 따로 보관: 쇼핑·쿠폰 사진은 시트의 \'사진\' 탭에 한 장씩 한 번만 보관하고, 백업에는 사진 표시만 넣어요. 저장할 때 새로 생긴 사진만 올리고 다른 기기는 바뀐 사진만 받아서 백업이 훨씬 가볍고 빨라져요(앱에 보이는 사진은 그대로).','백업 끊김 알림: 폰에 시트로 못 올린 변경이 하루 넘게 쌓이거나 앱이 3일째 연결되지 않으면, 매일 저녁 자동 점검이 텔레그램으로 알려 줘요(앱 화면은 그대로).','금액 숨김: 화면 맨 위 막대의 🙈 버튼을 누르면 모든 화면의 금액이 •••로 바뀌고 입력칸은 흐려져요(눌러서 고칠 때만 보임). 👁을 누르면 원래대로, 이 기기에만 기억해요.'];   // 최근 3개만, 한 줄 요약(새 빌드 때 맨 앞에 추가)
 const APP_NAME = '마이라이프';
 const $ = id => document.getElementById(id);
 const PRICE_KEY = 'price_check_app_v2', SHOP_KEY = 'shopping_history_app_v1', MODE_KEY = 'app_mode_v1', NOTIFY_KEY = 'shopping_notify_v1';
