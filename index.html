@@ -895,6 +895,15 @@ try{ var __st = localStorage.getItem('mylife_style_v1'); if(__st && /^(blue|gree
   .modebtn{ min-height:40px; }
   .sb-ck{ width:40px; height:40px; }
 }
+
+  /* 2026-12-05 줄바꿈 정리(사용 편의 1차 후속): 짧은 버튼·꼬리표가 두세 줄로 쪼개지지 않게.
+     탭 줄은 넘치면 좌우로 넘기고, 백업 버튼은 폰에서 두 개씩 두 줄로. */
+  .pc-tabs{ overflow-x:auto; scrollbar-width:none; }
+  .pc-tabs::-webkit-scrollbar{ display:none; }
+  .pc-tabs button{ flex:1 0 auto; white-space:nowrap; padding-left:12px; padding-right:12px; }
+  .drawer .syncbtns{ flex-wrap:wrap; }
+  .drawer .syncbtns button{ flex:1 1 calc(50% - 4px); white-space:nowrap; min-height:40px; }
+  .erow .tag{ white-space:nowrap; }
 </style>
 </head>
 <body>
@@ -3981,9 +3990,9 @@ document.addEventListener('click', e => {   // 메모: 2줄로 줄여 보이다�
   const m = e.target.closest && e.target.closest('.mx'); if (!m) return;
   if (m.classList.contains('open') || m.scrollHeight > m.clientHeight + 1) { m.classList.toggle('open'); e.stopPropagation(); e.preventDefault(); }
 }, true);
-const APP_BUILD_VERSION = '2026-12-05-b (사용 편의 1차: 작은 글자 12px로 · 닫기/작은 버튼 40px · 쉬운 말 / code.gs v32와 짝)';
+const APP_BUILD_VERSION = '2026-12-05-c (줄바꿈 정리: 짧은 버튼·꼬리표·탭 글자가 두세 줄로 쪼개지던 것 정리 / code.gs v32와 짝)';
 window.APP_BUILD_VERSION = APP_BUILD_VERSION;
-const APP_RECENT = ['사용 편의 1차: 12px보다 작던 글자를 12px로, 폰에서 닫기 ✕·달 넘기기·작은 버튼을 최소 40px로, "Apps Script 주소"를 "시트 연결 주소"로 바꿈(계산·데이터 변경 없음)', '오늘 화면 ☁ 백업 카드에 "🛡 세 앱 백업" 한 줄이 생겼어요. 마이라이프·머니트레일·바디가 마지막으로 백업한 때가 보이고, 3일 넘게 안 된 앱은 🟡로 알려 줘요(머니트레일·바디는 오늘 화면 요약을 연결한 기기에서만).','앱 껍데기 정리: 인터넷이 안 될 때 보여 줄 저장본을 세 앱이 같은 방식으로 관리해요. 공유하기로 받은 카드 문자 원문은 폰 저장본에 남기지 않아요. 설정 > 문제 해결에 "데이터 보존: 🔒 켜짐/보통"이 보여요.','공개 코드 정리: 앱 코드에 처음 설치용으로 들어 있던 실제 기록(의료비·연봉 등)을 지웠어요. 쓰던 폰과 구글 시트의 기록은 그대로이고, 새 폰은 시트에서 받아와요.','사진 따로 보관: 쇼핑·쿠폰 사진은 시트의 \'사진\' 탭에 한 장씩 한 번만 보관하고, 백업에는 사진 표시만 넣어요. 저장할 때 새로 생긴 사진만 올리고 다른 기기는 바뀐 사진만 받아서 백업이 훨씬 가볍고 빨라져요(앱에 보이는 사진은 그대로).','백업 끊김 알림: 폰에 시트로 못 올린 변경이 하루 넘게 쌓이거나 앱이 3일째 연결되지 않으면, 매일 저녁 자동 점검이 텔레그램으로 알려 줘요(앱 화면은 그대로).','금액 숨김: 화면 맨 위 막대의 🙈 버튼을 누르면 모든 화면의 금액이 •••로 바뀌고 입력칸은 흐려져요(눌러서 고칠 때만 보임). 👁을 누르면 원래대로, 이 기기에만 기억해요.'];   // 최근 3개만, 한 줄 요약(새 빌드 때 맨 앞에 추가)
+const APP_RECENT = ['줄바꿈 정리(사용 편의 1차 후속): 설정의 백업 버튼 4개가 좁은 칸에서 2~3줄로 쪼개지던 것을 두 개씩 두 줄로, 가이드 주제 탭처럼 칸이 좁은 탭 줄은 글자를 한 줄로 두고 좌우로 넘기게, 회의비 목록 꼬리표(원더 등)·소비 혜택 지급일 안내·캘린더 복사 설정 글이 좁은 칸에서 세로로 쪼개지던 것 정리. 계산·데이터 변경 없음', '사용 편의 1차: 12px보다 작던 글자를 12px로, 폰에서 닫기 ✕·달 넘기기·작은 버튼을 최소 40px로, "Apps Script 주소"를 "시트 연결 주소"로 바꿈(계산·데이터 변경 없음)', '오늘 화면 ☁ 백업 카드에 "🛡 세 앱 백업" 한 줄이 생겼어요. 마이라이프·머니트레일·바디가 마지막으로 백업한 때가 보이고, 3일 넘게 안 된 앱은 🟡로 알려 줘요(머니트레일·바디는 오늘 화면 요약을 연결한 기기에서만).','앱 껍데기 정리: 인터넷이 안 될 때 보여 줄 저장본을 세 앱이 같은 방식으로 관리해요. 공유하기로 받은 카드 문자 원문은 폰 저장본에 남기지 않아요. 설정 > 문제 해결에 "데이터 보존: 🔒 켜짐/보통"이 보여요.','공개 코드 정리: 앱 코드에 처음 설치용으로 들어 있던 실제 기록(의료비·연봉 등)을 지웠어요. 쓰던 폰과 구글 시트의 기록은 그대로이고, 새 폰은 시트에서 받아와요.','사진 따로 보관: 쇼핑·쿠폰 사진은 시트의 \'사진\' 탭에 한 장씩 한 번만 보관하고, 백업에는 사진 표시만 넣어요. 저장할 때 새로 생긴 사진만 올리고 다른 기기는 바뀐 사진만 받아서 백업이 훨씬 가볍고 빨라져요(앱에 보이는 사진은 그대로).','백업 끊김 알림: 폰에 시트로 못 올린 변경이 하루 넘게 쌓이거나 앱이 3일째 연결되지 않으면, 매일 저녁 자동 점검이 텔레그램으로 알려 줘요(앱 화면은 그대로).','금액 숨김: 화면 맨 위 막대의 🙈 버튼을 누르면 모든 화면의 금액이 •••로 바뀌고 입력칸은 흐려져요(눌러서 고칠 때만 보임). 👁을 누르면 원래대로, 이 기기에만 기억해요.'];   // 최근 3개만, 한 줄 요약(새 빌드 때 맨 앞에 추가)
 const APP_NAME = '마이라이프';
 const $ = id => document.getElementById(id);
 const PRICE_KEY = 'price_check_app_v2', SHOP_KEY = 'shopping_history_app_v1', MODE_KEY = 'app_mode_v1', NOTIFY_KEY = 'shopping_notify_v1';
@@ -4437,7 +4446,7 @@ function checkBenefits(){
   const due = Shop.dueBenefits(SH.items, todayStr()), b = $('sh-banner');
   if (!due.length || dismissed(shopDueKey(due))) { b.hidden = true; b.innerHTML = ''; return; }
   b.hidden = false;
-  b.innerHTML = due.map(d => '<div class="it"><span class="tg">' + esc(Shop.CATS[d.cat]) + '</span><b>' + esc(d.item) + '</b> 혜택 지급일 도래 — ' + esc(d.name) + ' ' + won(d.amount) + ' (' + esc(d.date) + ')<button type="button" class="sh-donebtn" data-sh="done" data-id="' + esc(d.id) + '" data-k="' + d.k + '">받음 완료</button></div>').join('') + '<button type="button" class="sh-bx" data-g="x" data-key="' + esc(shopDueKey(due)) + '" aria-label="알림 닫기">✕ 알림 닫기</button>';
+  b.innerHTML = due.map(d => '<div class="it"><span class="tg">' + esc(Shop.CATS[d.cat]) + '</span><span style="flex:1; min-width:0;"><b>' + esc(d.item) + '</b> 혜택 지급일 도래 — ' + esc(d.name) + ' ' + won(d.amount) + ' (' + esc(d.date) + ')</span><button type="button" class="sh-donebtn" data-sh="done" data-id="' + esc(d.id) + '" data-k="' + d.k + '">받음 완료</button></div>').join('') + '<button type="button" class="sh-bx" data-g="x" data-key="' + esc(shopDueKey(due)) + '" aria-label="알림 닫기">✕ 알림 닫기</button>';
   if (notifyOn && 'Notification' in window && Notification.permission === 'granted') {
     due.forEach(d => { const k = 'notified:' + d.id + ':' + d.name + ':' + d.date; let seen = false; try { seen = sessionStorage.getItem(k); } catch (e) { /* 무시 */ }
       if (!seen) { try { new Notification('혜택 지급일 도착', { body: d.item + ' — ' + d.name + ' ' + won(d.amount) }); sessionStorage.setItem(k, '1'); } catch (e) { /* 무시 */ } } });
@@ -8870,7 +8879,7 @@ function agConnCard(){
     '<p class="td-note">이 설정과 키는 <b>이 기기에만</b> 저장되고 백업·동기화에는 들어가지 않아요. 기기마다 한 번씩 입력해 주세요.</p>' +
     '<label class="td-ag-l"><input type="checkbox" data-ag="calOn"' + (c.calOn ? ' checked' : '') + '> 구글 캘린더 일정을 “할 일 · 일정”에 함께 보기</label>' +
     (c.calOn ? (hasUrl ? '<div class="td-ag-sub"><button type="button" class="pc-btn small" data-ag="loadcals">캘린더 목록 불러오기</button>' + (cs.length ? cs.map(k => '<label class="td-ag-l"><input type="checkbox" data-ag="cal" value="' + esc(k.id) + '"' + (sel.indexOf(k.id) >= 0 ? ' checked' : '') + '> ' + esc(k.name) + '</label>').join('') : '<p class="td-note">“캘린더 목록 불러오기”를 눌러 볼 캘린더를 고르세요.</p>') + '</div>' : '<p class="td-note td-warn">먼저 ⚙ 설정에서 시트 연결 주소를 입력해 주세요.</p>') : '') +
-    '<label class="td-ag-l"><input type="checkbox" data-ag="mirror"' + (c.mirror === true ? ' checked' : '') + '> 날짜 있는 앱 항목(알림·정기결제·혜택 지급일 등)을 캘린더에도 알림으로 복사 <span class="td-note">(당일 오전 8시 + 전날 오후 6시 알림)</span></label>' +
+    '<label class="td-ag-l"><input type="checkbox" data-ag="mirror"' + (c.mirror === true ? ' checked' : '') + '><span>날짜 있는 앱 항목(알림·정기결제·혜택 지급일 등)을 캘린더에도 알림으로 복사 <span class="td-note">(당일 오전 8시 + 전날 오후 6시 알림)</span></span></label>' +
     '<div class="td-ag-f"><span>머니트레일 서버 주소</span><input type="url" data-ag="moneyUrl" value="' + esc(c.moneyUrl || '') + '" placeholder="https://script.google.com/macros/s/.../exec"></div>' +
     '<div class="td-ag-f"><span>머니트레일 키(SYNC_KEY)</span><input type="password" data-ag="moneyKey" value="' + esc(c.moneyKey || '') + '" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false"></div>' +
     '<div class="td-ag-f"><span>바디 서버 주소</span><input type="url" data-ag="bodyUrl" value="' + esc(c.bodyUrl || '') + '" placeholder="https://script.google.com/macros/s/.../exec"></div>' +
