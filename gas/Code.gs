@@ -10,6 +10,11 @@
  *  3) 동시에 두 기기가 저장해도 섞이지 않도록 잠금(LockService) 사용
  *  4) 읽기 쉬운 표 정리에 문제가 생겨도 원본(RAW_JSON) 저장은 먼저 끝내고, 경고만 돌려줍니다.
  *
+ * v32 변경점 (2026-12-05)
+ *  1) 가벼운 확인 보강: 저장할 때 B1 저장 시각을 C5에도 숫자로 적고, ?action=meta는 B1과 C5가 다르면(= 옛 웹앱 주소의
+ *     옛 서버 코드가 저장 번호 C3를 안 바꾸고 저장한 것) 번호를 비워 보내 앱이 전체 받기를 하게 합니다.
+ *     (2026-12-05 폰이 옛 배포 주소(v28)를 쓰고 있던 것 발견 — 그 주소로 저장하면 다른 기기가 "변경 없음"으로 놓칠 수 있었음)
+ *
  * v31 변경점 (2026-12-04)
  *  1) 사진 따로 보관(N4 B안): 시트에 '사진' 탭을 만들어 쇼핑·쿠폰 사진을 지문(fp)별로 한 번만 보관합니다.
  *     앱(2026-12-04-a 이상)은 원본(RAW_JSON)에 사진 대신 "ph:지문" 표시만 넣고, 서버에 없는 사진만 올리고(doPost {_photoPut}),
@@ -131,7 +136,7 @@
  * priceCheck(가격), shopping(쇼핑), golf(골프장), subs(구독·결제), people(인맥) 항목이 같이 들어 있습니다.
  */
 
-var CODE_VERSION = 'v31 (2026-12-04)';
+var CODE_VERSION = 'v32 (2026-12-05)';
 var RAW_SHEET = 'RAW_JSON';
 var CHUNK_SIZE = 40000;   // 시트 한 칸 한도(50,000자)보다 작게
 var HIST_SHEET = 'RAW_HISTORY';
@@ -250,11 +255,12 @@ function saveRaw_(ss, text) {
   var last = Math.max(sh.getLastRow(), chunks.length);
   sh.getRange(1, 1, last, 1).clearContent();                 // 이전 조각·옛 안내문 정리
   sh.getRange(1, 1, chunks.length, 1).setValues(chunks);
-  sh.getRange('B1').setValue(new Date());
+  var savedAt = new Date();
+  sh.getRange('B1').setValue(savedAt);
   sh.getRange('C1').setValue('← A열 위에서부터 전체 데이터(JSON)가 조각으로 저장됩니다. 직접 수정하지 마세요.');
   sh.getRange('C2').setValue(chunks.length);                 // 조각 수
   var ver = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  sh.getRange('C3:C4').setValues([[ver], [text.length]]);    // 저장 번호(저장할 때마다 바뀜, 앱의 가벼운 확인용) · 글자 수
+  sh.getRange('C3:C5').setValues([[ver], [text.length], [savedAt.getTime()]]);    // 저장 번호(저장할 때마다 바뀜, 앱의 가벼운 확인용) · 글자 수 · 저장 시각(v32, B1과 짝)
   return { chunks: chunks.length, ver: ver };
 }
 
@@ -271,6 +277,9 @@ function metaInfo_(ss, sh) {
   var inboxSig = '';
   try { var ib = readInbox_(ss); if (ib.length) inboxSig = ib.length + ':' + strHash_(JSON.stringify(ib)); } catch (x) { inboxSig = 'err'; }
   var at = sh.getRange('B1').getValue();
+  // [v32] B1(모든 서버가 저장마다 씀)과 C5(이 버전 saveRaw_만 씀)가 다르면 옛 서버 코드가 번호를 안 바꾸고 저장한 것 → 번호를 비워 앱이 전체 받기
+  var stamp = Number(sh.getRange('C5').getValue()) || 0, atMs = (at instanceof Date) ? at.getTime() : 0;
+  if (!stamp || !atMs || Math.abs(atMs - stamp) > 2000) ver = '';
   return { ok: true, meta: true, ver: ver, len: len, inbox: inboxSig, savedAt: at ? new Date(at).toISOString() : '', codeVersion: CODE_VERSION };
 }
 
