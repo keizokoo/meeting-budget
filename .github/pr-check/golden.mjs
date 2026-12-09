@@ -191,24 +191,23 @@ try {
       const pa = A.sync(); await got;                                  // A의 받기 요청이 서버에 닿은 것을 확인한 뒤(시간 기다리기 아님)
       await B.sync(); release(); await pa;
       await B.sync(); await B.sync();                                   // B의 다음 자동 백업 두 번
-      results.push({ name: '알려진 문제(고칠 예정): 동시 저장 뒤에도 B 기기에만 있던 항목이 시트에 올라감', ok: srv.ids('expenses').includes('eB'), soft: true,
+      results.push({ name: '동시 저장 뒤에도 B 기기에만 있던 항목이 시트에 올라감', ok: srv.ids('expenses').includes('eB'),
         expected: '시트에 eB 있음', actual: { 시트: srv.ids('expenses'), B기기: await B.local('meeting_budget_app_v1') } });
       allErrs.push(...A.errs, ...B.errs); await A.ctx.close(); await B.ctx.close();
     }
     // ② 등록대기: 시트 '등록대기'에 적힌 줄을 앱이 가져온 뒤 시트 원본에도 올리는지(소비·가이드·쿠폰)
     const inboxCases = [
-      ['shop', { id: 'sh_golden1', cat: 'fashion', item: '가짜 셔츠', purchaseDate: '2027-01-08', u: '2027-01-08T01:00:00.000Z' }, 'shopping', true],
-      ['guide', { id: 'gd_golden1', title: '가짜 가이드', lines: ['가짜 줄'], u: '2027-01-08T01:00:00.000Z' }, 'guide', true],
-      ['coupon', { id: 'cp_golden1', name: '가짜 쿠폰', exp: '2027-02-28', amt: '', u: '2027-01-08T01:00:00.000Z' }, 'coupons', false]];
-    for (const [kind, item, key, known] of inboxCases) {
+      ['shop', { id: 'sh_golden1', cat: 'fashion', item: '가짜 셔츠', purchaseDate: '2027-01-08', u: '2027-01-08T01:00:00.000Z' }, 'shopping'],
+      ['guide', { id: 'gd_golden1', title: '가짜 가이드', lines: ['가짜 줄'], u: '2027-01-08T01:00:00.000Z' }, 'guide'],
+      ['coupon', { id: 'cp_golden1', name: '가짜 쿠폰', exp: '2027-02-28', amt: '', u: '2027-01-08T01:00:00.000Z' }, 'coupons']];
+    for (const [kind, item, key] of inboxCases) {
       const srv = fakeServer(Object.assign(baseData(), { _rev: 'r0' }));
       const D = await device(browser, srv, 'D', baseData());
       await D.sync(); await D.sync();                                   // 정리 백업(처음 켤 때 생긴 변경을 올림)
       srv.inbox = [{ kind, item }];
       await D.sync(); await D.sync();
-      const r = { name: (known ? '알려진 문제(고칠 예정): ' : '') + `등록대기 ${kind} 줄이 앱에 들어온 뒤 시트 원본에도 올라감`, ok: srv.ids(key).includes(item.id),
+      const r = { name: `등록대기 ${kind} 줄이 앱에 들어온 뒤 시트 원본에도 올라감`, ok: srv.ids(key).includes(item.id),
         expected: '시트 원본에 ' + item.id + ' 있음', actual: { 시트원본: srv.ids(key).includes(item.id), 기기: (await D.page.evaluate(k => localStorage.getItem(k) || '', { shop: 'shopping_history_app_v1', guide: 'guide_v1', coupon: 'coupons_app_v1' }[kind])).includes(item.id) } };
-      if (known) r.soft = true;
       results.push(r); allErrs.push(...D.errs); await D.ctx.close();
     }
     { // ③ 바뀐 게 없으면 보내지 않음(고칠 때 "계속 보내기"가 생기지 않게 지키는 시험)
@@ -218,6 +217,10 @@ try {
       const before = srv.posts.length;
       await D.sync(); await D.sync(); await D.sync();
       add('동기화: 바뀐 게 없으면 세 번 백업해도 보내지 않음', 0, srv.posts.length - before);
+      // 위 시험이 "화면용 칸이 달라도 안 보냄"까지 지키는지: 처음 설치 쿠폰은 시트엔 calPending=true, 기기는 백업 뒤 false
+      const cpSrv = ((JSON.parse(srv.raw).coupons || {}).items || []).filter(x => x.calPending === true).length;
+      const cpDev = await D.page.evaluate(() => ((JSON.parse(localStorage.getItem('coupons_app_v1') || '{}')).items || []).filter(x => x.calPending === true).length);
+      add('동기화: 쿠폰 캘린더 표시(calPending)가 기기·시트에서 달라도 보내지 않음(시험 조건 확인)', true, cpSrv > 0 && cpDev === 0);
       allErrs.push(...D.errs); await D.ctx.close();
     }
     add('동기화 시험 중 화면 오류 없음', [], allErrs);
