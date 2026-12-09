@@ -229,4 +229,130 @@ try {
   results.push({ name: '동기화 시험 실행', ok: false, expected: '실행됨', actual: String(e && e.message || e).slice(0, 300) });
 }
 
+/* ===== [2026-12-10] 카드 실적 — 공통 알림 파서 사본(NP_parseCard) + CARDCALC(실적·혜택 제외 판정). 가짜 카드·가짜 문자만 =====
+   카드 설정 값(구간·제외 단어·혜택 규칙)은 실제 앱에선 데이터로 들어옴 — 여기 값은 시험용 가짜 예시. */
+{
+  const cc = { console: { log() {}, warn() {}, error() {} } };
+  vm.createContext(cc);
+  const npb = (() => { const a = html.indexOf('/* <NOTIF-PARSER>'), b = html.indexOf('/* </NOTIF-PARSER> */'); return a >= 0 && b > a ? html.slice(a, b) : ''; })();
+  vm.runInContext(npb + '\n;\n' + blk('CARDCALC') + '\n;globalThis.__c = { P: typeof NP_parseCard !== "undefined" ? NP_parseCard : null, C: typeof CardCalc !== "undefined" ? CardCalc : null };', cc);
+  const { P, C } = cc.__c;
+  add('카드 구간(NOTIF-PARSER 사본·CARDCALC)을 찾음', [true, true], [!!P, !!C]);
+  const R = '2026-12-10T03:00:00.000Z';   // 받은 시각(가짜)
+  /* 손계산 — 승인 문자: 하나 + 가린 번호 1*1* / 일시불 앞 12,000원(누적 금액은 무시) / 12/10 12:30 / 시각 다음 줄 = 가맹점 */
+  const ap = P('[Web발신]\n하나(1*1*)승인\n홍*동\n12,000원 일시불\n12/10 12:30\n가짜국밥\n누적***원', R);
+  add('카드 문자: 승인 읽기(카드·금액·날짜·시각·가맹점 모두 확실)', ['하나|1*1*', 12000, '2026-12-10', '12:30', '가짜국밥', false, true],
+    [ap.key, ap.amt, ap.date, ap.time, ap.merch, ap.cancel, ap.sure.card && ap.sure.amt && ap.sure.date && ap.sure.merch]);
+  const cp1 = P('[Web발신]\nKB국민카드2*2*취소\n홍*동님\n86,000원\n12/10 21:03\n가짜한우', R);
+  add('카드 문자: 취소 읽기', ['KB국민|2*2*', 86000, true, '가짜한우'], [cp1.key, cp1.amt, cp1.cancel, cp1.merch]);
+  const sh = P('신한카드(4*4*)승인 홍*동 38,000원(일시불)12/10 12:31 가짜약국 누적***원', R);
+  add('카드 문자: 한 줄 문자(괄호 일시불)', ['신한|4*4*', 38000, '12:31', '가짜약국'], [sh.key, sh.amt, sh.time, sh.merch]);
+  add('카드 문자: 1월 1일에 받은 12/31 문자 = 작년', '2026-12-31', P('[Web발신]\n하나(1*1*)승인\n9,900원 일시불\n12/31 23:50\n가짜몰', '2027-01-01T00:30:00.000Z').date);
+  add('카드 문자: 승인 거절은 결제 아님', true, P('[Web발신]\n하나(1*1*)승인거절 한도초과 12,000원 12/10 12:30 가짜', R).reject);
+  /* 가짜 카드 3장(값은 시험용) */
+  const MG = { id: 'mg', tiers: [300000, 600000, 1000000], basis: 'month', excl: ['관리비', '국세', '상품권', '충전'], pats: ['하나|1*1*'] };
+  const BIZ = { id: 'bz', tiers: [300000, 400000, 800000], basis: 'month', excl: ['관리비'], pats: ['KB국민|2*2*'],
+    rule: { label: 'Biz Favorite', minPrev: 400000, minTx: 10000, tiers: [400000, 800000], areas: [
+      { name: '주유', cats: ['gas_skgs'], cap: 'spend', caps: [200000, 300000] },
+      { name: '할인점', cats: ['mart'], rate: 15, cap: 'won', caps: [15000, 20000] },
+      { name: '인터넷쇼핑몰', cats: ['online6'], rate: 15, cap: 'won', caps: [15000, 20000] }] } };
+  const WD = { id: 'wd', tiers: [400000, 800000, 1200000], basis: 'month', excl: ['관리비'], pats: ['하나|3*3*'],
+    rule: { label: '원더 할인', minPrev: 400000, tiers: [400000, 800000, 1200000], areas: [
+      { name: '음식점 DAY', cats: ['food_day'], rate: 5, caps: [4000, 6000, 10000] }, { name: '음식점 NIGHT', cats: ['food_night'], rate: 5, caps: [4000, 6000, 10000] },
+      { name: '딜리버리', cats: ['deliv'], rate: 5, caps: [4000, 6000, 10000] }, { name: '편의점', cats: ['cvs'], rate: 5, caps: [4000, 8000, 12000] },
+      { name: '네이버쇼핑', cats: ['naver'], rate: 5, caps: [4000, 6000, 10000] }, { name: '병원/약국', cats: ['hosp'], rate: 10, caps: [4000, 6000, 10000] },
+      { name: '간편결제', cats: ['easy'], rate: 5, caps: [4000, 6000, 10000] }] } };
+  let n = 0; const tx = (card, date, time, amt, merch, o) => Object.assign({ id: 't' + (++n), card, st: 'ok', date, time, amt, merch }, o || {});
+  const rows = p => p.rows.map(r => [r.inc, r.area, r.ben]);
+  add('카드 찾기: 처음 보는 끝번호는 못 찾음(→ 대기함)', ['mg', ''], [C.resolve([MG, BIZ, WD], '하나|1*1*'), C.resolve([MG, BIZ, WD], '하나|9*9*')]);
+  /* 손계산 — 관리비 제외: 가짜아파트관리비 200,000(제외) + 가짜식당 100,000 ⇒ 실적 100,000 */
+  const pm = C.perf(MG, [tx('mg', '2027-02-03', '09:00', 200000, '가짜아파트관리비'), tx('mg', '2027-02-04', '12:00', 100000, '가짜식당')], [], '2027-02');
+  add('실적: 관리비는 자동 제외', [100000, '실적 제외 항목: 관리비'], [pm.sum, pm.rows[0].why]);
+  /* 손계산 — 취소: 50,000 승인 + 같은 금액 취소 ⇒ 원 결제를 찾아 둘 다 실적에서 빠짐 ⇒ 30,000만 남음 */
+  { const a1 = tx('mg', '2027-02-05', '19:00', 50000, '가짜한우'), a2 = tx('mg', '2027-02-06', '12:00', 30000, '가짜분식'), c1 = tx('mg', '2027-02-05', '21:00', 50000, '가짜한우', { cancel: true });
+    const oid = C.findCancel([a1, a2, c1], c1); a1.link = c1.id; c1.link = a1.id;
+    add('취소: 같은 결제를 찾아 실적에서 뺌', [a1.id, 30000], [oid, C.perf(MG, [a1, a2, c1], [], '2027-02').sum]); }
+  add('구독: 가맹점이 구독 이름과 맞으면 그 구독', 's1', C.subMatch([{ id: 's0', name: '가짜뮤직', active: true }, { id: 's1', name: '가짜플릭스', active: true }], { merch: '가짜플릭스' }));
+  add('회의비 강조: 평일 식당·카페만(주말·주유는 아님)', [true, true, false, false], [C.mtHint({ date: '2027-02-04', merch: '가짜국밥' }), C.mtHint({ date: '2027-02-04', merch: '가짜커피' }), C.mtHint({ date: '2027-02-06', merch: '가짜국밥' }), C.mtHint({ date: '2027-02-04', merch: 'SK가짜주유소' })]);
+  /* 손계산 — Biz: 1월 일반 결제 39만/41만 → 2월 이마트 가짜점 50,000
+     39만 = 전월 40만 미만 → 적립 없음 → 실적 포함(50,000) / 41만 → 15% 적립 7,500(한도 1.5만 안) → 실적 제외(0) */
+  const bizPrev = a => tx('bz', '2027-01-10', '12:00', a, '가짜백화점');
+  add('Biz: 전월 39만 → 적립 없음(실적 포함) / 41만 → 적립 받은 결제 제외', [50000, 0],
+    [C.perf(BIZ, [bizPrev(390000), tx('bz', '2027-02-02', '12:00', 50000, '이마트 가짜점')], [], '2027-02').sum, C.perf(BIZ, [bizPrev(410000), tx('bz', '2027-02-02', '12:00', 50000, '이마트 가짜점')], [], '2027-02').sum]);
+  /* 손계산 — 건당 1만원 이상만 적립: 9,000 → 포함 / 10,000 → 1,500 적립 → 제외 ⇒ 실적 9,000 */
+  const pb2 = C.perf(BIZ, [bizPrev(410000), tx('bz', '2027-02-02', '12:00', 9000, '홈플러스 가짜점'), tx('bz', '2027-02-03', '12:00', 10000, '홈플러스 가짜점')], [], '2027-02');
+  add('Biz: 건당 9천원은 포함·1만원은 적립(제외)', [9000, [true, false]], [pb2.sum, pb2.rows.map(r => r.inc)]);
+  /* 손계산 — 한도 1.5만점: 80,000×15% = 12,000(제외) → 30,000×15% = 4,500 중 남은 3,000(제외, 한도 다 씀) → 20,000 포함 ⇒ 실적 20,000 */
+  const pb3 = C.perf(BIZ, [bizPrev(410000), tx('bz', '2027-02-02', '10:00', 80000, '롯데마트 가짜점'), tx('bz', '2027-02-03', '10:00', 30000, '롯데마트 가짜점'), tx('bz', '2027-02-04', '10:00', 20000, '롯데마트 가짜점')], [], '2027-02');
+  add('Biz: 할인점 한도 소진 전 제외·소진 후 포함', [20000, [[false, '할인점', 12000], [false, '할인점', 3000], [true, '할인점', 0]]], [pb3.sum, rows(pb3)]);
+  /* 손계산 — 전월 81만(80만 이상 구간) → 한도 2만점: 120,000×15% = 18,000 → 20,000×15% = 3,000 중 남은 2,000 → 10,000 포함 ⇒ 실적 10,000 */
+  const pb4 = C.perf(BIZ, [bizPrev(810000), tx('bz', '2027-02-02', '10:00', 120000, '이마트 가짜점'), tx('bz', '2027-02-03', '10:00', 20000, '이마트 가짜점'), tx('bz', '2027-02-04', '10:00', 10000, '이마트 가짜점')], [], '2027-02');
+  add('Biz: 80만 이상 구간은 한도 2만점', [10000, [12000 + 6000, 2000, 0]], [pb4.sum, pb4.rows.map(r => r.ben)]);
+  /* 손계산 — 할인점 온라인몰(이마트몰)은 적립 제외 → 실적 포함 50,000 / SK 주유 월 20만원까지: 150,000(제외) + 100,000(남은 50,000 → 제외) + 30,000(포함) ⇒ 50,000 + 30,000 = 80,000 */
+  const pb5 = C.perf(BIZ, [bizPrev(410000), tx('bz', '2027-02-02', '10:00', 50000, '이마트몰'), tx('bz', '2027-02-03', '10:00', 150000, 'SK에너지 가짜주유소'), tx('bz', '2027-02-04', '10:00', 100000, 'SK에너지 가짜주유소'), tx('bz', '2027-02-05', '10:00', 30000, 'SK에너지 가짜주유소')], [], '2027-02');
+  add('Biz: 할인점 온라인몰은 실적 포함 · 주유는 월 20만원 결제분까지 제외', [80000, [true, false, false, true]], [pb5.sum, pb5.rows.map(r => r.inc)]);
+  /* 손계산 — 원더(전월 41만 → 구간 40만): 편의점 한도 4,000
+     CU 50,000 → 2,500(제외) · GS25 40,000 → 2,000 중 남은 1,500(제외, 한도 다 씀) · 세븐일레븐 10,000 → 포함
+     국밥 16:59 = 음식점 DAY 1,000(제외) · 17:00 = 음식점 NIGHT 1,000(제외)
+     네이버페이로 CU 30,000 = 편의점 영역(개별 영역 우선, 간편결제 아님) → 편의점 한도 다 씀 → 포함 ⇒ 실적 10,000 + 30,000 = 40,000 */
+  const wPrev = a => tx('wd', '2027-01-10', '12:00', a, '가짜백화점');
+  const pw = C.perf(WD, [wPrev(410000), tx('wd', '2027-02-01', '10:00', 50000, 'CU 가짜점'), tx('wd', '2027-02-02', '10:00', 40000, 'GS25 가짜점'), tx('wd', '2027-02-03', '10:00', 10000, '세븐일레븐 가짜점'),
+    tx('wd', '2027-02-04', '16:59', 20000, '가짜국밥'), tx('wd', '2027-02-04', '17:00', 20000, '가짜국밥'), tx('wd', '2027-02-05', '12:00', 30000, 'CU 가짜역점', { pay: '네이버페이' })], [], '2027-02');
+  add('원더: 편의점 한도 소진 전·후', [[false, '편의점', 2500], [false, '편의점', 1500], [true, '편의점', 0]], rows(pw).slice(0, 3));
+  add('원더: 17:00 경계(16:59 = DAY, 17:00 = NIGHT)', ['음식점 DAY', '음식점 NIGHT'], [pw.rows[3].area, pw.rows[4].area]);
+  add('원더: 네이버페이로 편의점 결제 = 편의점 영역(개별 영역 우선)', ['편의점', true], [pw.rows[5].area, pw.rows[5].inc]);
+  add('원더: 실적 합계·편의점 한도 표시', [40000, 4000, 4000], [pw.sum, pw.areas.find(a => a.name === '편의점').used, pw.areas.find(a => a.name === '편의점').cap]);
+  /* 손계산 — 원더 전월 39만 → 혜택 없음 → CU 50,000·국밥 20,000 모두 포함 ⇒ 70,000 */
+  add('원더: 전월 39만이면 혜택 없음(전부 실적 포함)', 70000, C.perf(WD, [wPrev(390000), tx('wd', '2027-02-01', '10:00', 50000, 'CU 가짜점'), tx('wd', '2027-02-04', '12:00', 20000, '가짜국밥')], [], '2027-02').sum);
+  /* 손계산 — 카드사 확인값(전월 말일 기준 39만)이 앱 추정(41만)보다 우선 → 혜택 없음 → 50,000 포함 */
+  add('원더: 카드사 확인값이 전월 실적 추정보다 우선', 50000, C.perf(WD, [wPrev(410000), tx('wd', '2027-02-01', '10:00', 50000, 'CU 가짜점')], [{ card: 'wd', month: '2027-01', amt: 390000, asOf: '2027-01-31' }], '2027-02').sum);
+  /* 손계산 — 칩으로 직접 정함: 자동 제외(관리비)를 '포함'으로 ⇒ 200,000 */
+  add('칩으로 직접 정한 값이 자동 판정보다 우선', 200000, C.perf(MG, [tx('mg', '2027-02-03', '09:00', 200000, '가짜아파트관리비', { inPerf: true })], [], '2027-02').sum);
+  /* 손계산 — 3개월 평균: 12월 30만·1월 0·2월 60만 ⇒ (30+0+60)/3 = 30만 */
+  add('3개월 평균 기준 카드', 300000, C.cardState({ id: 'cj', tiers: [300000], basis: 'avg3', excl: [] }, [tx('cj', '2026-12-10', '', 300000, '가짜'), tx('cj', '2027-02-10', '', 600000, '가짜')], [], '2027-02').base);
+}
+/* ===== [2026-12-10] 카드 실적 — 실제 앱에서 등록대기(카드 설정) → 문자 넣기 → 처음 보는 번호 고르기 → 회의비로 → 취소 → 구독 결제됨 ===== */
+try {
+  await withApp('index.html', async (page, errs) => {
+    const r = await page.evaluate(async () => {
+      const U = '2027-01-01T00:00:00.000Z', X = window.AppExtras, A = window.AppCardPerf, out = {};
+      X.importSync({ inbox: [
+        { kind: 'cardcfg', item: { id: 'cd_g_mg', iss: '하나', name: '가짜 MG', pats: ['하나|1*1*'], tiers: [300000, 600000], excl: ['관리비'], u: U } },
+        { kind: 'cardcfg', item: { id: 'cd_g_kb', iss: 'KB국민', name: '가짜 KB', pats: [], tiers: [300000], excl: [], u: U } },
+        { kind: 'cardref', item: { card: '가짜 MG', month: '2026-12', amt: 123000, asOf: '2026-12-15', u: U } }],
+        subs: { items: [{ id: 'sb_g1', name: '가짜플릭스', day: 10, amount: 9900, cat: '구독', u: U }], pays: [], cfg: {}, del: {} } });
+      const R = '2026-12-10T03:00:00.000Z';
+      out.r1 = A.ingest([
+        { id: 'g1', recv: R, text: '[Web발신]\n하나(1*1*)승인\n홍*동\n86,000원 일시불\n12/10 12:30\n가짜국밥\n누적***원' },
+        { id: 'g2', recv: R, text: '[Web발신]\n하나(1*1*)승인\n홍*동\n9,900원 일시불\n12/10 08:05\n가짜플릭스' },
+        { id: 'g3', recv: R, text: '[Web발신]\n하나(1*1*)승인\n홍*동\n200,000원 일시불\n12/10 09:10\n가짜아파트관리비' },
+        { id: 'g4', recv: R, text: '[Web발신]\nKB국민카드2*2*승인\n홍*동님\n38,000원 일시불\n12/10 13:05\n가짜초밥' },
+        { id: 'g1', recv: R, text: '(같은 id 다시)' }]);
+      const S = () => A.state(), T = id => S().txs.find(t => t.id === 'ct_' + id);
+      out.st = ['g1', 'g2', 'g3', 'g4'].map(i => T(i).st);
+      A.pick('ct_g4', 'cd_g_kb');
+      out.picked = [T('g4').st, S().cards.find(c => c.id === 'cd_g_kb').pats];
+      A.toMeeting('ct_g1');
+      const mtId = T('g1').mt; out.mtIn = window.AppMeeting.list().some(e => e.id === mtId && e.amount === 86000);
+      out.r2 = A.ingest([{ id: 'g5', recv: R, text: '[Web발신]\n하나(1*1*)취소\n홍*동\n86,000원\n12/10 21:03\n가짜국밥' }]);
+      out.mtGone = !window.AppMeeting.list().some(e => e.id === mtId);
+      out.link = [T('g1').link, T('g5').link];
+      out.sum = A.perf('cd_g_mg', '2026-12').sum;
+      out.sub = ((X.exportSync().subs || {}).pays || []).filter(p => p.itemId === 'sb_g1' && p.month === '2026-12' && p.done).length;
+      out.ref = S().refs.map(x => [x.card, x.month, x.amt]);
+      out.sync = Object.keys(X.exportSync().cards || {}).sort();
+      return out;
+    });
+    /* 손계산 — g1 국밥 86,000·g2 구독 9,900·g3 관리비(제외)는 자동 등록, g4는 처음 보는 KB 번호 → 대기 → 고르면 등록·번호 기억.
+       g1을 회의비로 → 취소 문자 g5 → g1과 연결되고 회의비에서도 빠짐. MG 12월 실적 = 9,900(구독)만 */
+    add('카드 실적 앱 시험: 자동 등록·대기함', [{ ok: 3, wait: 1, cancel: 0, dup: 1, skip: 0 }, ['ok', 'ok', 'ok', 'wait']], [r.r1, r.st]);
+    add('카드 실적 앱 시험: 처음 보는 번호를 고르면 등록·기억', ['ok', ['KB국민|2*2*']], r.picked);
+    add('카드 실적 앱 시험: 회의비로 → 취소 문자면 실적·회의비 모두에서 빠짐', [true, { ok: 0, wait: 0, cancel: 1, dup: 0, skip: 0 }, true, ['ct_g5', 'ct_g1'], 9900], [r.mtIn, r.r2, r.mtGone, r.link, r.sum]);
+    add('카드 실적 앱 시험: 구독 결제됨·카드사 확인값·동기화 묶음', [1, [['cd_g_mg', '2026-12', 123000]], ['cards', 'del', 'refs', 'txs']], [r.sub, r.ref, r.sync]);
+    add('카드 실적 앱 시험 중 화면 오류 없음', [], errs);
+  }, { waitMs: 800 });
+} catch (e) {
+  results.push({ name: '카드 실적 앱 시험 실행', ok: false, expected: '실행됨', actual: String(e && e.message || e).slice(0, 300) });
+}
+
 report(results);
