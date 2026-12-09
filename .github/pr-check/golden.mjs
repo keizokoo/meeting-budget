@@ -95,9 +95,14 @@ add('합치기: 양쪽에만 있는 항목은 모두 남음(id 순서 무관)', 
   const R = { cardTypes: ['MG'], expenses: [{ id: 'e2', amount: 2, u: T(1) }], del: {}, budgets: { '2027-01': 200 }, bu: { '2027-01': T(2) } };
   const m = JSON.parse(JSON.stringify(MergeM.merge(L, R)));
   add('회의비 합치기: 지출 합집합·예산은 늦게 고친 쪽·이 기기 설정 유지', [['e1', 'e2'], { '2027-01': 200, '2027-02': 50 }, { k: 'L' }], [m.expenses.map(x => x.id).sort(), m.budgets, m.settings]);
-  // 알려진 문제: 카드 종류는 삭제 기록 없이 합집합 → 지운 카드가 다른 기기 사본에서 되살아남(index.html MergeM.merge). 고칠 때 soft를 뗀다.
-  const k = JSON.parse(JSON.stringify(MergeM.merge({ cardTypes: ['MG', '원더'], expenses: [], del: {}, budgets: {} }, { cardTypes: ['MG', '원더', '토스'], expenses: [], del: {}, budgets: {} })));
-  results.push({ name: '알려진 문제(고칠 예정): 이 기기에서 지운 카드 종류가 합칠 때 되살아나지 않음', ok: same(['MG', '원더'], k.cardTypes), soft: true, expected: ['MG', '원더'], actual: k.cardTypes });
+  // 카드 종류(앱 2026-12-09-b): 지우면 stamp가 cdel에, 더하면 cu에 시각을 남기고 합칠 때 '지운 시각 ≥ 더한 시각'이면 뺌
+  const base = () => ({ cardTypes: ['MG', '원더', '토스'], expenses: [], del: {}, budgets: {} });
+  const LC = base(), snapC = MergeM.snapOf(LC); LC.cardTypes = ['MG', '원더']; MergeM.stamp(LC, snapC, T(5));
+  add('카드 종류: 이 기기에서 지운 종류가 다른 기기 사본과 합칠 때 되살아나지 않음', ['MG', '원더'], MergeM.merge(LC, base()).cardTypes);
+  add('카드 종류: 지운 뒤 다른 기기에서 더 늦게 다시 더하면 살아남', ['MG', '원더', '토스'], MergeM.merge(LC, Object.assign(base(), { cu: { '토스': T(6) } })).cardTypes);
+  add('카드 종류: 받은 쪽이 지운 기록을 그대로 이어받음(세 번째 기기)', ['MG', '원더'], MergeM.merge(base(), MergeM.merge(LC, base())).cardTypes);
+  const old = base(); MergeM.stamp(old, { e: {}, b: {} }, T(5));
+  add('카드 종류: 옛 스냅샷(카드 목록 없음)이면 기록 없이 목록만 기억', [undefined, undefined, ['MG', '원더', '토스']], [old.cu, old.cdel, MergeM.snapOf(old).c]);
 }
 
 /* ===== [2026-12-09] 의료비 지급일 경계(손계산: 1~10일 → 같은 달 25일 / 11~25일 → 다음 달 10일 / 26일~ → 다음 달 25일, 주말·공휴일이면 앞 평일)
@@ -121,9 +126,9 @@ add('합치기: 양쪽에만 있는 항목은 모두 남음(id 순서 무관)', 
   const claims = [{ id: 'c1', t: 'co', ids: ['i1', 'i2'], st: 'paid', paid: 30000 }, { id: 'c2', t: 'ins', ids: ['i4', 'i5'], st: 'req', exp: 10000 }];
   const pick = o => { const r = {}; Object.keys(o).sort().forEach(k => { const { co, ins, oop, sure } = o[k]; r[k] = { co, ins, oop, sure }; }); return r; };
   add('앱·서버 본인부담 계산 같음(청구·묶음 포함 가짜 예시)', pick(G.medOop_(items, claims, {})), pick(Med.oop(items, claims, {})));
-  // 알려진 문제: 서버 표에 2026-07-17·2027-07-17·2027-07-19가 빠져 있음(지급일 결과엔 영향 없음 — 위 전체 날짜 비교 참고). 고칠 때 soft를 뗀다.
+  // 서버 표 = 기준표 공휴일(code.gs v33에서 2026-07-17·2027-07-17·2027-07-19 보충)
   const srvHol = (readFileSync('gas/Code.gs', 'utf8').match(/var MED_HOL_ = \[([^\]]*)\]/) || [])[1] || '';
-  results.push(Object.assign(holidayListResult('알려진 문제(고칠 예정): 서버 의료비 공휴일 MED_HOL_ = 기준표 공휴일', srvHol.match(/\d{4}-\d{2}-\d{2}/g) || [], holidayFlat(ref.public)), { soft: true }));
+  results.push(holidayListResult('서버 의료비 공휴일 MED_HOL_ = 기준표 공휴일', srvHol.match(/\d{4}-\d{2}-\d{2}/g) || [], holidayFlat(ref.public)));
 }
 
 /* ===== [2026-12-09] 동기화 시험 — 실제 앱(index.html)을 기기 여러 대로 열고, 시트 대신 가짜 서버(Code.gs v32처럼 답함)에 붙여
