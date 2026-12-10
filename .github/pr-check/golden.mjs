@@ -131,6 +131,21 @@ add('합치기: 양쪽에만 있는 항목은 모두 남음(id 순서 무관)', 
   results.push(holidayListResult('서버 의료비 공휴일 MED_HOL_ = 기준표 공휴일', srvHol.match(/\d{4}-\d{2}-\d{2}/g) || [], holidayFlat(ref.public)));
 }
 
+/* ===== [2026-12-10] 연차 예정 알림(서버 leaveAlertPlans_) — 가짜 연차 =====
+   손계산: 오늘 2027-01-08. 2027-01-01이 금요일 → 2027-03-15 월요일, 2027-01-09 토요일.
+   기본 N=1: 03-15 연차 → 알림 03-14 · 01-09 반차 → 알림 01-08(오늘, 포함) · 01-08(오늘=사용)·삭제 기록·날짜 형식 틀림은 제외
+   N=3: 03-15 → 03-12 · 01-09 → 01-06(오늘 전이라 제외) / N=0 → 알림 없음 */
+{
+  const G = loadGas('gas/Code.gs');
+  const lv = al => ({ cfg: al == null ? { u: '' } : { u: '', al }, del: { lv_d: '2027-01-01T00:00:00Z' }, items: [
+    { id: 'lv_a', date: '2027-03-15', days: 1, memo: '가짜 여행' }, { id: 'lv_b', date: '2027-01-08', days: 1, memo: '' },
+    { id: 'lv_c', date: '2027-01-09', days: 0.5, memo: '' }, { id: 'lv_d', date: '2027-02-01', days: 1, memo: '' }, { id: 'lv_e', date: '2027-2-3', days: 1 }] });
+  const sh = ps => ps.map(p => [p.k, p.date, p.title]);
+  add('연차 알림: 기본 1일 전(오늘·삭제·형식 틀림 제외)', [['lv:lv_a', '2027-03-14', '🏖 [내일 연차] 3/15(월) 가짜 여행'], ['lv:lv_c', '2027-01-08', '🏖 [내일 반차] 1/9(토)']], sh(G.leaveAlertPlans_(lv(), '2027-01-08')));
+  add('연차 알림: 3일 전(알림일이 지난 건 제외)', [['lv:lv_a', '2027-03-12', '🏖 [3일 뒤 연차] 3/15(월) 가짜 여행']], sh(G.leaveAlertPlans_(lv(3), '2027-01-08')));
+  add('연차 알림: 끄기(0)', [], sh(G.leaveAlertPlans_(lv(0), '2027-01-08')));
+}
+
 /* ===== [2026-12-09] 동기화 시험 — 실제 앱(index.html)을 기기 여러 대로 열고, 시트 대신 가짜 서버(Code.gs v32처럼 답함)에 붙여
    받기·합치기·보내기를 끝까지 돌린다. 외부 주소는 모두 막아 실제 시트·서버에 닿지 않는다. 데이터는 가짜 예시. */
 const GAS = 'https://script.google.com/macros/s/GOLDEN_FAKE/exec';
