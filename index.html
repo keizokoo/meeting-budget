@@ -4162,9 +4162,9 @@ document.addEventListener('click', e => {   // 메모: 2줄로 줄여 보이다�
   const m = e.target.closest && e.target.closest('.mx'); if (!m) return;
   if (m.classList.contains('open') || m.scrollHeight > m.clientHeight + 1) { m.classList.toggle('open'); e.stopPropagation(); e.preventDefault(); }
 }, true);
-const APP_BUILD_VERSION = '2026-12-10-c (🏖 연차 나 탭으로 · 계획 보관 · 연차 알림 · 오늘 화면 연차 / Code.gs v34와 짝)';
+const APP_BUILD_VERSION = '2026-12-10-d (🏖 연차 연도 3월~다음 해 2월 / Code.gs v34 그대로)';
 window.APP_BUILD_VERSION = APP_BUILD_VERSION;
-const APP_RECENT = ['🏖 연차: 🙂 나 › 「연차」로 옮겼어요. 달력에서 고른 계획(검정)이 앱을 닫으면 사라지던 것을 고쳐 이 기기에 남겨 두고(기록하기를 눌러야 저장), 예정 연차는 N일 전(기본 전날) 오전 9시에 구글 캘린더 알림이 와요. 오늘 화면에 오늘 연차·다가오는 연차 D-day 카드 추가.', '💳 카드 실적: 💰 돈 › 「카드」 탭이 생겼어요. 카드 결제 문자가 오면 카드별 이번 달 실적에 자동으로 쌓이고(불확실하면 대기함), 관리비·세금 같은 제외 항목과 혜택 받은 결제는 자동으로 \'제외\' 표시(칩으로 바꾸기). 회의비는 [회의비로]를 누른 결제만 들어가고, 취소 문자가 오면 실적·회의비에서 함께 빠져요. 구독 결제는 구독 탭에도 결제됨 표시.', '회의비 목록(태블릿): 👥 버튼이 결제금액 끝자리를 가리던 것을 고쳤어요(버튼 칸을 넓힘, 금액·데이터 변경 없음).'];   // 최근 3개만, 한 줄 요약(새 빌드 때 맨 앞에 추가)
+const APP_RECENT = ['🏖 연차 계산 기간을 3월 1일 ~ 다음 해 2월 말일로 바꿨어요. 연차 화면 위에 "2026년도 (2026.3~2027.2)"처럼 보이고, 총 일수·사용·예정·잔여·사용 내역이 그 기간 기준이에요(기록·알림은 그대로).', '🏖 연차: 🙂 나 › 「연차」로 옮겼어요. 달력에서 고른 계획(검정)이 앱을 닫으면 사라지던 것을 고쳐 이 기기에 남겨 두고(기록하기를 눌러야 저장), 예정 연차는 N일 전(기본 전날) 오전 9시에 구글 캘린더 알림이 와요. 오늘 화면에 오늘 연차·다가오는 연차 D-day 카드 추가.', '💳 카드 실적: 💰 돈 › 「카드」 탭이 생겼어요. 카드 결제 문자가 오면 카드별 이번 달 실적에 자동으로 쌓이고(불확실하면 대기함), 관리비·세금 같은 제외 항목과 혜택 받은 결제는 자동으로 \'제외\' 표시(칩으로 바꾸기). 회의비는 [회의비로]를 누른 결제만 들어가고, 취소 문자가 오면 실적·회의비에서 함께 빠져요. 구독 결제는 구독 탭에도 결제됨 표시.'];   // 최근 3개만, 한 줄 요약(새 빌드 때 맨 앞에 추가)
 const APP_NAME = '마이라이프';
 const $ = id => document.getElementById(id);
 const PRICE_KEY = 'price_check_app_v2', SHOP_KEY = 'shopping_history_app_v1', MODE_KEY = 'app_mode_v1', NOTIFY_KEY = 'shopping_notify_v1';
@@ -5483,18 +5483,28 @@ function lvTips(){
   }
   return Object.keys(out).map(k => out[k]).sort((a, b) => a.from.localeCompare(b.from)).slice(0, 5);
 }
-function lvUsedYear(y){ return LV.items.filter(r => r.date.slice(0, 4) === String(y) && !lvIsSched(r.date)).reduce((a, r) => a + r.days, 0); }
-function lvSchedYear(y){ return LV.items.filter(r => r.date.slice(0, 4) === String(y) && lvIsSched(r.date)).reduce((a, r) => a + r.days, 0); }
+// <LVCALC> 연차 연도(2026-12-10-d, 정희님 기준): 연차 1년 = 3월 1일 ~ 다음 해 2월 말일. 'Y년도' = Y-03-01 ~ (Y+1)-02-말일.
+// 총 일수 설정 LV.cfg.tot[Y]도 이 연차 연도 기준. 예정/사용은 날짜로 판정(오늘보다 뒤 = 예정). 검사 golden.mjs가 이 구간을 떼어 직접 부름.
+const LvCalc = {
+  yearOf: d => { const y = Number(String(d).slice(0, 4)), m = Number(String(d).slice(5, 7)); return m >= 3 ? y : y - 1; },
+  range: y => ({ from: y + '-03-01', to: (y + 1) + '-02-' + (((y + 1) % 4 === 0 && (y + 1) % 100 !== 0) || (y + 1) % 400 === 0 ? '29' : '28') }),
+  sum: (items, y, today) => { const o = { used: 0, sched: 0 }; (items || []).forEach(r => { if (LvCalc.yearOf(r.date) !== y) return; if (r.date > today) o.sched += r.days; else o.used += r.days; }); return o; }
+};
+// </LVCALC>
+const lvLY = () => LvCalc.yearOf(lvY + '-' + String(lvM).padStart(2, '0') + '-01');   // 지금 보는 달이 속한 연차 연도
+const lvLYLabel = y => y + '년도 (' + y + '.3~' + (y + 1) + '.2)';
+function lvUsedYear(y){ return LvCalc.sum(LV.items, y, todayStr()).used; }
+function lvSchedYear(y){ return LvCalc.sum(LV.items, y, todayStr()).sched; }
 function lvRender(){
   const box = $('lv-body'); if (!box) return;
-  const t = todayStr(), tot = lvTotal(lvY), used = lvUsedYear(lvY), sched = lvSchedYear(lvY), plan = lvPlan.filter(d => d.slice(0, 4) === String(lvY)).length, remain = tot - used - sched, remainShow = remain - plan;
-  const isSet = LV.cfg.tot[String(lvY)] != null;
+  const t = todayStr(), ly = lvLY(), tot = lvTotal(ly), used = lvUsedYear(ly), sched = lvSchedYear(ly), plan = lvPlan.filter(d => LvCalc.yearOf(d) === ly).length, remain = tot - used - sched, remainShow = remain - plan;
+  const isSet = LV.cfg.tot[String(ly)] != null;
   const usedPct = tot > 0 ? Math.min(100, used / tot * 100) : 0, schedPct = tot > 0 ? Math.min(Math.max(0, 100 - usedPct), sched / tot * 100) : 0, planPct = tot > 0 ? Math.min(Math.max(0, 100 - usedPct - schedPct), plan / tot * 100) : 0;
-  let h = '<div class="nf-ybar"><button type="button" class="toolbtn" data-lv="yprev" aria-label="이전 해">‹</button><b>' + lvY + '년</b><button type="button" class="toolbtn" data-lv="ynext" aria-label="다음 해">›</button></div>';
+  let h = '<div class="nf-ybar"><button type="button" class="toolbtn" data-lv="yprev" aria-label="이전 연차 연도">‹</button><b>' + lvLYLabel(ly) + '</b><button type="button" class="toolbtn" data-lv="ynext" aria-label="다음 해">›</button></div>';
   h += '<div class="pc-card"><div class="nf-two"><div><small>' + (plan ? '계획 반영 후 잔여' : '잔여 연차') + '</small><b class="nf-big' + ((plan ? remainShow : remain) < 0 ? ' neg' : '') + '">' + (plan ? remainShow : remain) + '일</b></div><div style="text-align:right"><small>총 ' + tot + '일 · 사용 ' + used + '일 · 예정 ' + sched + '일' + (plan ? ' · 계획 ' + plan + '일' : '') + '</small></div></div>' +
     '<div class="nf-bar"><i style="width:' + usedPct + '%"></i><i class="s" style="width:' + schedPct + '%"></i><i class="p" style="width:' + planPct + '%"></i></div>' +
     (remain < 0 ? '<p class="pc-hint" style="color:var(--warn)">총 연차보다 ' + (-remain) + '일 많아요.</p>' : '') +
-    '<label class="pc-f" style="margin-top:10px">' + lvY + '년 총 연차 일수 (이월·추가 포함)<input id="lv-total" type="number" min="0" step="0.5" inputmode="decimal" value="' + tot + '"></label>' +
+    '<label class="pc-f" style="margin-top:10px">' + ly + '년도 총 연차 일수 (이월·추가 포함)<input id="lv-total" type="number" min="0" step="0.5" inputmode="decimal" value="' + tot + '"></label>' +
     (isSet ? '' : '<p class="pc-hint" style="margin:4px 0 0">아직 정하지 않아 임시값 ' + LV_DEFAULT_TOTAL + '일로 계산 중이에요. 회사 기준 일수를 입력해 주세요.</p>') +
     (() => { const n = lvAlertN(), opts = [[0, '끄기'], [1, '1일 전 (전날)'], [2, '2일 전'], [3, '3일 전'], [5, '5일 전'], [7, '7일 전']]; if (!opts.some(o => o[0] === n)) opts.push([n, n + '일 전']);
       return '<label class="pc-f" style="margin-top:10px">🔔 예정 연차 알림 (구글 캘린더)<select id="lv-alert">' + opts.map(o => '<option value="' + o[0] + '"' + (o[0] === n ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label>' +
@@ -5519,13 +5529,13 @@ function lvRender(){
   const tips = lvTips();
   h += '<div class="pc-card"><b>💡 연휴 만들기 추천 <small style="font-weight:500;color:var(--ink2)">(앞으로 6개월)</small></b>' + (tips.length ? tips.map(x => '<div class="nf-tip"><span>' + nfMd(x.from) + '(' + nfWdK(x.from) + ')~' + nfMd(x.to) + '(' + nfWdK(x.to) + ') <b>' + x.len + '일 연휴</b><small>연차 ' + x.need + '일 · ' + x.ds.map(nfMd).join(', ') + '</small></span><button type="button" class="pc-btn small" data-lv="tip" data-ds="' + x.ds.join(',') + '">계획에 추가</button></div>').join('') : '<p class="pc-hint" style="margin:6px 0 0">연차 1~2일로 4일 이상 쉴 수 있는 날이 아직 없어요.</p>') + '</div>';
   // 내역
-  const yearRows = LV.items.filter(r => r.date.slice(0, 4) === String(lvY));
+  const yearRows = LV.items.filter(r => LvCalc.yearOf(r.date) === ly);
   const schedRows = yearRows.filter(r => lvIsSched(r.date)).sort((a, b) => a.date.localeCompare(b.date));
   const usedRows = yearRows.filter(r => !lvIsSched(r.date)).sort((a, b) => b.date.localeCompare(a.date));
   const rows = lvHistFilter === 'sched' ? schedRows : lvHistFilter === 'used' ? usedRows : schedRows.concat(usedRows);
   h += '<div class="pc-card"><div class="pc-headrow"><h3>사용 내역</h3><button type="button" class="pc-btn small primary" data-lv="add">+ 연차 기록</button></div>' +
     '<div class="lv-chips"><button type="button" class="lv-chip' + (lvHistFilter === 'all' ? ' on' : '') + '" data-lvf="all">전체 ' + yearRows.length + '</button><button type="button" class="lv-chip' + (lvHistFilter === 'sched' ? ' on' : '') + '" data-lvf="sched">예정 ' + schedRows.length + '</button><button type="button" class="lv-chip' + (lvHistFilter === 'used' ? ' on' : '') + '" data-lvf="used">사용 완료 ' + usedRows.length + '</button></div>' +
-    (rows.length ? rows.map(r => { const sch = lvIsSched(r.date); return '<button type="button" class="nf-row" data-lv="edit" data-id="' + esc(r.id) + '"><span>' + esc(r.date) + ' (' + nfWdK(r.date) + ')' + (r.memo ? ' · ' + esc(r.memo) : '') + '</span><b><span class="nf-tag ' + (sch ? 'sched' : 'used') + '" style="margin-right:6px">' + (sch ? '예정' : '사용') + '</span>' + (r.days < 1 ? '반차' : '1일') + '</b></button>'; }).join('') : '<p class="pc-hint" style="margin:0">' + (lvHistFilter === 'all' ? lvY + '년 기록이 없어요.' : lvHistFilter === 'sched' ? '예정된 연차가 없어요.' : '사용 완료한 연차가 없어요.') + '</p>') + '</div>';
+    (rows.length ? rows.map(r => { const sch = lvIsSched(r.date); return '<button type="button" class="nf-row" data-lv="edit" data-id="' + esc(r.id) + '"><span>' + esc(r.date) + ' (' + nfWdK(r.date) + ')' + (r.memo ? ' · ' + esc(r.memo) : '') + '</span><b><span class="nf-tag ' + (sch ? 'sched' : 'used') + '" style="margin-right:6px">' + (sch ? '예정' : '사용') + '</span>' + (r.days < 1 ? '반차' : '1일') + '</b></button>'; }).join('') : '<p class="pc-hint" style="margin:0">' + (lvHistFilter === 'all' ? ly + '년도 기록이 없어요.' : lvHistFilter === 'sched' ? '예정된 연차가 없어요.' : '사용 완료한 연차가 없어요.') + '</p>') + '</div>';
   h += '<div class="toolbar" style="margin:10px 0"><button class="toolbtn" data-lv="backup">☁ 지금 백업</button></div>';
   box.innerHTML = h;
 }
@@ -5572,7 +5582,7 @@ $('leaveView').addEventListener('change', e => {
   if (e.target.id === 'lv-alert') { const n = Number(e.target.value); LV.cfg.al = n >= 0 && n <= 30 ? n : 1; LV.cfg.u = nowIso(); lvSave(); changed(); lvRender(); toast(n ? '예정 연차 알림을 ' + n + '일 전으로 바꿨어요(다음 백업 때 캘린더 반영).' : '연차 알림을 껐어요(다음 백업 때 캘린더 정리).'); return; }
   if (e.target.id !== 'lv-total') return; const n = Number(e.target.value);
   if (!(n >= 0)) { toast('0 이상의 숫자를 입력해 주세요.'); lvRender(); return; }
-  LV.cfg.tot[String(lvY)] = n; LV.cfg.u = nowIso(); lvSave(); changed(); lvRender();
+  LV.cfg.tot[String(lvLY())] = n; LV.cfg.u = nowIso(); lvSave(); changed(); lvRender();
 });
 $('lv-dlg').addEventListener('click', e => { const el = e.target.closest('[data-lv]'); if (!el) return; const a = el.dataset.lv; if (a === 'cancel') $('lv-dlg').close(); else if (a === 'save') lvSaveRec(); else if (a === 'del') lvDelRec(); });
 
@@ -9283,7 +9293,7 @@ function dataChecks(){
     if (i.cat === 'electronics' && i.status !== 'sold' && (i.actualPrice === '' || i.actualPrice == null) && ((Number(i.b1amount) || 0) + (Number(i.b2amount) || 0) + (Number(i.points) || 0)) > 0) add(2, '소비', nm + ' — 혜택·적립금이 있는데 실구매금액이 비어 있어요', g);
   });
   { const y = Number(t.slice(0, 4)), lastHol = Number(LV_HOL[LV_HOL.length - 1].slice(0, 4));
-    if (LV.cfg.tot[String(y)] == null) add(2, '연차', y + '년 연차 총 일수를 아직 입력하지 않았어요 (임시 ' + LV_DEFAULT_TOTAL + '일로 계산 중)', ['leave']);
+    { const ly = LvCalc.yearOf(t); if (LV.cfg.tot[String(ly)] == null) add(2, '연차', ly + '년도(' + ly + '.3~' + (ly + 1) + '.2) 연차 총 일수를 아직 입력하지 않았어요 (임시 ' + LV_DEFAULT_TOTAL + '일로 계산 중)', ['leave']); }
     if (y > lastHol) add(1, '연차', '공휴일 표가 ' + lastHol + '년까지라 ' + y + '년 휴일이 반영되지 않아요 — 업데이트가 필요해요', ['leave']);
     else if (y === lastHol && Number(t.slice(5, 7)) >= 10) add(3, '연차', '공휴일 표가 올해(' + lastHol + '년)까지예요 — 내년 휴일 추가가 필요해요', ['leave']); }
   { const ex = window.AppMeeting ? window.AppMeeting.list() : [], byId = {}; ex.forEach(e => { byId[e.id] = e; });
