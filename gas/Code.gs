@@ -10,6 +10,12 @@
  *  3) 동시에 두 기기가 저장해도 섞이지 않도록 잠금(LockService) 사용
  *  4) 읽기 쉬운 표 정리에 문제가 생겨도 원본(RAW_JSON) 저장은 먼저 끝내고, 경고만 돌려줍니다.
  *
+ * v34 변경점 (2026-12-10) — 앱 2026-12-10-c와 짝 (연차 알림)
+ *  1) 연차 예정 알림: 앱 '연차' 탭에 저장한 앞으로의 연차(예정)마다, 연차일 N일 전(기본 1일, 앱 연차 화면에서 바꿈 = leave.cfg.al, 0이면 끔)
+ *     오전 9시 캘린더 일정 1개(팝업 알림)를 만듭니다(syncLeaveCalendar_, 시트 '연차_캘린더맵'). 쿠폰 만료 알림과 같은 구조.
+ *     연차를 고치면 일정도 고쳐지고, 지우거나 날짜가 지나면(= 사용) 일정이 정리됩니다. 원본(RAW_JSON)은 건드리지 않음(saveRaw_ 무관).
+ *  2) ?action=agenda(오늘 화면 캘린더)는 이 알림 일정을 빼고 돌려줍니다(앱이 연차를 직접 보여 줘서 중복 방지).
+ *
  * v32 변경점 (2026-12-05)
  *  1) 가벼운 확인 보강: 저장할 때 B1 저장 시각을 C5에도 숫자로 적고, ?action=meta는 B1과 C5가 다르면(= 옛 웹앱 주소의
  *     옛 서버 코드가 저장 번호 C3를 안 바꾸고 저장한 것) 번호를 비워 보내 앱이 전체 받기를 하게 합니다.
@@ -136,7 +142,8 @@
  * priceCheck(가격), shopping(쇼핑), golf(골프장), subs(구독·결제), people(인맥) 항목이 같이 들어 있습니다.
  */
 
-var CODE_VERSION = 'v33 (2026-12-09)';   // v33: 의료비 공휴일 MED_HOL_에 2026-07-17·2027-07-17·2027-07-19(제헌절·대체) 추가(앱 2026-12-09-b와 짝)
+var CODE_VERSION = 'v34 (2026-12-10)';   // v34: 연차 예정 알림 → 캘린더(syncLeaveCalendar_, 앱 2026-12-10-c와 짝)
+// (이전) v33 (2026-12-09)   // v33: 의료비 공휴일 MED_HOL_에 2026-07-17·2027-07-17·2027-07-19(제헌절·대체) 추가(앱 2026-12-09-b와 짝)
 var RAW_SHEET = 'RAW_JSON';
 var CHUNK_SIZE = 40000;   // 시트 한 칸 한도(50,000자)보다 작게
 var HIST_SHEET = 'RAW_HISTORY';
@@ -172,6 +179,7 @@ function doPost(e) {
     try { var mw = syncMedCalendar_(ss, payload.medical); if (mw) warnings.push(mw); } catch (err) { warnings.push('의료비 캘린더 동기화 실패: ' + String(err)); }
     try { var aw = syncAgendaCalendar_(ss, payload._agenda); if (aw) warnings.push(aw); } catch (err) { warnings.push('할 일 캘린더 동기화 실패: ' + String(err)); }
     try { var kw = syncCouponCalendar_(ss, payload.coupons); if (kw) warnings.push(kw); } catch (err) { warnings.push('쿠폰 캘린더 동기화 실패: ' + String(err)); }
+    try { var lw = syncLeaveCalendar_(ss, payload.leave); if (lw) warnings.push(lw); } catch (err) { warnings.push('연차 캘린더 동기화 실패: ' + String(err)); }
 
     return json_({ ok: true, savedAt: new Date().toISOString(), chunks: info.chunks, length: text.length, ver: info.ver, warnings: warnings, rev: String(payload._rev || ''), codeVersion: CODE_VERSION, serverMs: Date.now() - t0_ });
   } catch (err) {
@@ -907,6 +915,67 @@ function syncCouponCalendar_(ss, cp) {
   return fail ? ('쿠폰 캘린더 일부 실패 ' + fail + '건') : '';
 }
 
+/* ---------- [v34] 연차 예정 알림 → 구글캘린더 (앱의 '연차' 탭, 쿠폰 만료 알림과 같은 구조) ---------- */
+var LEAVE_CAL_SHEET = '연차_캘린더맵';
+function readLeaveCalMap_(ss) {
+  var sh = ss.getSheetByName(LEAVE_CAL_SHEET), map = {};
+  if (!sh || sh.getLastRow() < 2) return map;
+  sh.getRange(2, 1, sh.getLastRow() - 1, 4).getValues().forEach(function (r) { if (r[0]) map[String(r[0])] = { ev: String(r[1] || ''), sig: String(r[2] || ''), lid: String(r[3] || '') }; });
+  return map;
+}
+function writeLeaveCalMap_(ss, map) {
+  var sh = ss.getSheetByName(LEAVE_CAL_SHEET) || ss.insertSheet(LEAVE_CAL_SHEET);
+  var rows = [['키(lv:연차ID)', '캘린더 일정 ID', '내용 서명(변경 감지용)', '연차 ID']];
+  Object.keys(map).forEach(function (k) { var x = map[k]; rows.push([k, x.ev, x.sig, x.lid]); });
+  sh.clearContents(); sh.getRange(1, 1, rows.length, 4).setValues(rows);
+}
+// 순수 계산(검사 golden.mjs가 Node에서 직접 부름): 어떤 연차에 어느 날 알림을 만들지. today = 'yyyy-MM-dd'(서울).
+// 대상 = 삭제 안 됨 + 연차일이 오늘보다 뒤(= 앱의 '예정', 오늘·지난 날은 '사용') + 알림일(연차일 − N일)이 오늘 이후. N = cfg.al(없으면 1, 0이면 끔)
+function leaveAlertPlans_(lv, today) {
+  if (!lv || typeof lv !== 'object') return [];
+  var cfg = lv.cfg || {}, del = lv.del || {}, n = cfg.al == null || cfg.al === '' ? 1 : Number(cfg.al);
+  if (!(n >= 1) || n > 30) return [];
+  n = Math.floor(n);
+  var wk = ['일', '월', '화', '수', '목', '금', '토'], out = [];
+  (lv.items || []).forEach(function (r) {
+    if (!r || !r.id || del[r.id] || !/^\d{4}-\d{2}-\d{2}$/.test(String(r.date)) || String(r.date) <= today) return;
+    var a = String(r.date).split('-').map(Number), d0 = new Date(Date.UTC(a[0], a[1] - 1, a[2])), al = new Date(d0.getTime() - n * 86400000);
+    var date = al.toISOString().slice(0, 10);
+    if (date < today) return;
+    var half = Number(r.days) === 0.5, memo = String(r.memo || '');
+    var title = '🏖 [' + (n === 1 ? '내일' : n + '일 뒤') + ' ' + (half ? '반차' : '연차') + '] ' + Number(a[1]) + '/' + Number(a[2]) + '(' + wk[d0.getUTCDay()] + ')' + (memo ? ' ' + memo.slice(0, 40) : '');
+    var desc = '연차일: ' + r.date + '(' + wk[d0.getUTCDay()] + ') · ' + (half ? '반차(0.5일)' : '종일(1일)') + (memo ? '\n메모: ' + memo : '') + '\n\n— 마이라이프 연차 알림. 앱에서 연차를 고치거나 지우면 이 일정도 같이 바뀌어요.';
+    out.push({ k: 'lv:' + r.id, lid: String(r.id), date: date, title: title, desc: desc });
+  });
+  return out;
+}
+// lv = { items: [{ id, date, days, memo }], cfg: { al }, del: {} } — 앱이 백업할 때 보냄(leave 가지). 없으면(옛 앱) 아무것도 하지 않음.
+function syncLeaveCalendar_(ss, lv) {
+  if (!lv || typeof lv !== 'object') return '';
+  var today = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
+  var plans = leaveAlertPlans_(lv, today), map = readLeaveCalMap_(ss), out = {}, fail = 0, cal = null;
+  if (!plans.length && !Object.keys(map).length) return '';
+  cal = getCal_();
+  plans.forEach(function (p) {
+    var sig = [p.title, p.date, p.desc].join('|'), prev = map[p.k];
+    if (prev && prev.sig === sig && prev.ev) { out[p.k] = prev; return; }
+    try {
+      if (prev && prev.ev) delEvent_(cal, prev.ev);
+      var st = Utilities.parseDate(p.date + ' 09:00', 'Asia/Seoul', 'yyyy-MM-dd HH:mm');
+      var ev = cal.createEvent(p.title, st, new Date(st.getTime() + 30 * 60 * 1000), { description: p.desc });
+      try { ev.removeAllReminders(); ev.addPopupReminder(0); } catch (x) { /* 알림 설정 실패는 무시 */ }
+      out[p.k] = { ev: ev.getId(), sig: sig, lid: p.lid };
+    } catch (err) { fail++; if (prev) out[p.k] = prev; }
+  });
+  // 삭제·날짜 지남(사용)·알림 끔 연차의 일정 정리
+  Object.keys(map).forEach(function (k) {
+    if (out[k]) return;
+    try { delEvent_(cal, map[k].ev); } catch (err) { fail++; out[k] = map[k]; }
+  });
+  writeLeaveCalMap_(ss, out);
+  return fail ? ('연차 캘린더 일부 실패 ' + fail + '건') : '';
+}
+
 function calsList_() {
   try {
     return { ok: true, cals: CalendarApp.getAllCalendars().map(function (c) { return { id: c.getId(), name: c.getName(), color: c.getColor(), mine: c.isMyPrimaryCalendar() }; }) };
@@ -916,7 +985,7 @@ function agendaList_(calIds, days) {
   try {
     var ss = SpreadsheetApp.getActiveSpreadsheet(), tz = 'Asia/Seoul';
     var n = Math.max(1, Math.min(14, Number(days) || 7)), skip = {};
-    [readCalMap_(ss), readMedCalMap_(ss), readAgendaMap_(ss), readCouponCalMap_(ss)].forEach(function (m) { Object.keys(m).forEach(function (k) { if (m[k].ev) skip[m[k].ev] = 1; }); });
+    [readCalMap_(ss), readMedCalMap_(ss), readAgendaMap_(ss), readCouponCalMap_(ss), readLeaveCalMap_(ss)].forEach(function (m) { Object.keys(m).forEach(function (k) { if (m[k].ev) skip[m[k].ev] = 1; }); });
     var start = Utilities.parseDate(Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd') + ' 00:00', tz, 'yyyy-MM-dd HH:mm'), end = new Date(start.getTime() + n * 86400000);
     var ids = String(calIds || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 8), out = [];
     ids.forEach(function (id) {
