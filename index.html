@@ -4162,9 +4162,9 @@ document.addEventListener('click', e => {   // 메모: 2줄로 줄여 보이다�
   const m = e.target.closest && e.target.closest('.mx'); if (!m) return;
   if (m.classList.contains('open') || m.scrollHeight > m.clientHeight + 1) { m.classList.toggle('open'); e.stopPropagation(); e.preventDefault(); }
 }, true);
-const APP_BUILD_VERSION = '2026-12-11-a (📅 2027-05-03 노동절 대체공휴일을 연차·의료비 공휴일 표에 추가 / Code.gs v35와 짝)';
+const APP_BUILD_VERSION = '2026-12-11-b (🔧 앱 3종 점검: 쿠폰도 이 기기 복원 지점에 포함 / Code.gs v35와 짝)';
 window.APP_BUILD_VERSION = APP_BUILD_VERSION;
-const APP_RECENT = ['📅 2027-05-03(노동절 대체공휴일)을 연차 달력·의료비 지급일 공휴일 표에 넣었어요(2027 월력요항 기준). 그날은 연차 일수에서 빠지고 의료비 지급일 계산에서도 쉬는 날로 봐요.','🏖 연차 계산 기간을 3월 1일 ~ 다음 해 2월 말일로 바꿨어요. 연차 화면 위에 "2026년도 (2026.3~2027.2)"처럼 보이고, 총 일수·사용·예정·잔여·사용 내역이 그 기간 기준이에요(기록·알림은 그대로).', '🏖 연차: 🙂 나 › 「연차」로 옮겼어요. 달력에서 고른 계획(검정)이 앱을 닫으면 사라지던 것을 고쳐 이 기기에 남겨 두고(기록하기를 눌러야 저장), 예정 연차는 N일 전(기본 전날) 오전 9시에 구글 캘린더 알림이 와요. 오늘 화면에 오늘 연차·다가오는 연차 D-day 카드 추가.', '💳 카드 실적: 💰 돈 › 「카드」 탭이 생겼어요. 카드 결제 문자가 오면 카드별 이번 달 실적에 자동으로 쌓이고(불확실하면 대기함), 관리비·세금 같은 제외 항목과 혜택 받은 결제는 자동으로 \'제외\' 표시(칩으로 바꾸기). 회의비는 [회의비로]를 누른 결제만 들어가고, 취소 문자가 오면 실적·회의비에서 함께 빠져요. 구독 결제는 구독 탭에도 결제됨 표시.'];   // 최근 3개만, 한 줄 요약(새 빌드 때 맨 앞에 추가)
+const APP_RECENT = ['🛟 이 기기 복원 지점(설정 › 문제 해결)에 쿠폰도 함께 남겨요. 실수로 지운 쿠폰을 그 시점으로 되돌릴 수 있어요(캡처 이미지는 지금 것을 그대로 붙여요).','📅 2027-05-03(노동절 대체공휴일)을 연차 달력·의료비 지급일 공휴일 표에 넣었어요(2027 월력요항 기준). 그날은 연차 일수에서 빠지고 의료비 지급일 계산에서도 쉬는 날로 봐요.','🏖 연차 계산 기간을 3월 1일 ~ 다음 해 2월 말일로 바꿨어요. 연차 화면 위에 "2026년도 (2026.3~2027.2)"처럼 보이고, 총 일수·사용·예정·잔여·사용 내역이 그 기간 기준이에요(기록·알림은 그대로).', '🏖 연차: 🙂 나 › 「연차」로 옮겼어요. 달력에서 고른 계획(검정)이 앱을 닫으면 사라지던 것을 고쳐 이 기기에 남겨 두고(기록하기를 눌러야 저장), 예정 연차는 N일 전(기본 전날) 오전 9시에 구글 캘린더 알림이 와요. 오늘 화면에 오늘 연차·다가오는 연차 D-day 카드 추가.', '💳 카드 실적: 💰 돈 › 「카드」 탭이 생겼어요. 카드 결제 문자가 오면 카드별 이번 달 실적에 자동으로 쌓이고(불확실하면 대기함), 관리비·세금 같은 제외 항목과 혜택 받은 결제는 자동으로 \'제외\' 표시(칩으로 바꾸기). 회의비는 [회의비로]를 누른 결제만 들어가고, 취소 문자가 오면 실적·회의비에서 함께 빠져요. 구독 결제는 구독 탭에도 결제됨 표시.'];   // 최근 3개만, 한 줄 요약(새 빌드 때 맨 앞에 추가)
 const APP_NAME = '마이라이프';
 const $ = id => document.getElementById(id);
 const PRICE_KEY = 'price_check_app_v2', SHOP_KEY = 'shopping_history_app_v1', MODE_KEY = 'app_mode_v1', NOTIFY_KEY = 'shopping_notify_v1';
@@ -9190,7 +9190,7 @@ window.AppLife = {
 
 if (window.AppMeeting) window.AppMeeting.refresh();   // 회의비 목록에 인맥 연결 이름 반영
 /* ---- 저장공간 · 백업 ---- */
-const STORE_NAMES = { shopping_history_app_v1: '소비(사진 포함)', meeting_budget_app_v1: '회의비', price_check_app_v2: '가격체크', people_v1: '인맥', skin_care_v1: '피부관리', manual_care_v1: '도수치료', gift_ledger_v1: '경조사', leave_v1: '연차', medical_exp_v1: '의료비', subscriptions_v1: '구독·보험', car_mgmt_v1: '내 차', golf_history_v1: '골프', size_chart_v1: '치수표', guide_v1: '가이드', salary_hist_v1: '연봉', reminders_v1: '알림', card_perf_v1: '카드 실적', meeting_snap_v1: '회의비 동기화용 사본' };
+const STORE_NAMES = { shopping_history_app_v1: '소비(사진 포함)', meeting_budget_app_v1: '회의비', price_check_app_v2: '가격체크', people_v1: '인맥', skin_care_v1: '피부관리', manual_care_v1: '도수치료', gift_ledger_v1: '경조사', leave_v1: '연차', medical_exp_v1: '의료비', subscriptions_v1: '구독·보험', car_mgmt_v1: '내 차', golf_history_v1: '골프', size_chart_v1: '치수표', guide_v1: '가이드', salary_hist_v1: '연봉', reminders_v1: '알림', coupons_app_v1: '쿠폰', card_perf_v1: '카드 실적', meeting_snap_v1: '회의비 동기화용 사본' };
 const OTHER_APPS = { brc_backuphistory_v1: '바디리컴포지션 백업이력(다른 앱)', travel_budget_app_v1: '여행경비(다른 앱)' };
 const otherApp = k => !STORE_NAMES[k] && (OTHER_APPS[k] || /^(brc_|travel_|moneytrail|mt_|codebox)/.test(k));
 function storageInfo(){
@@ -9212,6 +9212,7 @@ const rpHash = str => { let h = 5381; for (let i = 0; i < str.length; i++) h = (
 function rpCollect(){
   const o = {}; Object.keys(STORE_NAMES).forEach(k => { if (k === RP_KEY || RP_SKIP[k]) return; const raw = localStorage.getItem(k); if (raw != null) o[k] = raw; });
   if (o[SHOP_KEY]) { try { const j = JSON.parse(o[SHOP_KEY]); (j.items || []).forEach(i => { if (i && i.photo) i.photo = ''; }); o[SHOP_KEY] = JSON.stringify(j); } catch (e) { /* 그대로 */ } }   // 사진은 용량이 커서 제외 (되돌릴 때 현재 사진을 다시 붙여요)
+  if (o.coupons_app_v1) { try { const j = JSON.parse(o.coupons_app_v1); (j.items || []).forEach(i => { if (i && i.img) i.img = ''; }); o.coupons_app_v1 = JSON.stringify(j); } catch (e) { /* 그대로 */ } }   // 2026-12-11 점검: 쿠폰도 복원 지점에 포함(캡처는 소비 사진처럼 빼고 되돌릴 때 다시 붙임)
   return o;
 }
 function rpTake(why, force){
@@ -9232,7 +9233,7 @@ function rpDiff(p){   // 지금과 다른 저장소만 골라서 (지금 N건 �
   const out = []; Object.keys(p.keys).forEach(k => {
     let a = null, b = null; try { a = JSON.parse(localStorage.getItem(k) || 'null'); b = JSON.parse(p.keys[k]); } catch (e) { return; }
     if (!b || typeof b !== 'object' || Array.isArray(b)) return;
-    const norm = x => JSON.stringify(x, (kk, v) => (kk === 'photo' ? undefined : v));
+    const norm = x => JSON.stringify(x, (kk, v) => (kk === 'photo' || kk === 'img' ? undefined : v));
     if (norm(a) === norm(b)) return;
     const ia = rpArrs(a), ib = rpArrs(b), sb = {}; ib.forEach(id => { sb[id] = 1; }); const sa = {}; ia.forEach(id => { sa[id] = 1; });
     out.push({ k, name: STORE_NAMES[k] || k, now: ia.length, then: ib.length, gone: ia.filter(id => !sb[id]).length, back: ib.filter(id => !sa[id]).length });
@@ -9248,6 +9249,7 @@ function rpRestore(pid, key){
   rpTake('되돌리기 직전 (' + (STORE_NAMES[key] || key) + ')', true);
   const now = nowIso(), keep = {}; rpArrs(j).forEach(id => { keep[id] = 1; });
   if (key === SHOP_KEY && cur) { const ph = {}; (cur.items || []).forEach(i => { if (i && i.photo) ph[i.id] = i.photo; }); (j.items || []).forEach(i => { if (i && !i.photo && ph[i.id]) i.photo = ph[i.id]; }); }
+  if (key === 'coupons_app_v1' && cur) { const ph = {}; (cur.items || []).forEach(i => { if (i && i.img) ph[i.id] = i.img; }); (j.items || []).forEach(i => { if (i && !i.img && ph[i.id]) i.img = ph[i.id]; }); }
   Object.keys(j).forEach(k => { if (Array.isArray(j[k])) j[k].forEach(x => { if (x && typeof x === 'object' && x.id) x.u = now; }); else if (j[k] && typeof j[k] === 'object' && 'u' in j[k]) j[k].u = now; });   // 시트·다른 기기와 합쳐질 때 이 상태가 이기도록 수정 시각을 갱신
   j.del = j.del && typeof j.del === 'object' ? j.del : {}; Object.keys(keep).forEach(id => { delete j.del[id]; });
   rpArrs(cur).forEach(id => { if (!keep[id]) j.del[id] = now; });
@@ -9721,7 +9723,7 @@ function agIbTable(b){
   return h + (notes.length ? '<p class="td-note">' + notes.join(' ') + '</p>' : '') + '<p class="td-note">초록 = 좋은 방향(체중·지방은 감소, 골격근은 증가). 서버가 이전·평균값을 주지 않으면 이 기기가 본 기록으로 계산해요.</p>';
 }
 /* 시장이 닫힌 날/시간이면 이유를 돌려줘요(아니면 ''). 한국 거래소 휴장일은 아래 목록에 추가하세요(YYYY-MM-DD). */
-/* [2026-11-14] 머니트레일 KRX_HOLIDAYS와 같은 목록(2027년까지). 바꿀 때는 머니트레일 앱·서버, 아래 의료비 HOL도 함께 맞출 것. 5/3은 확인 필요(달력 기준), 7/19 제헌절 대체는 2027 월력요항으로 확정(2026-12-03).
+/* [2026-11-14] 머니트레일 KRX_HOLIDAYS와 같은 목록(2027년까지). 바꿀 때는 머니트레일 앱·서버, 아래 의료비 HOL도 함께 맞출 것. 5/3 노동절 대체·7/19 제헌절 대체 모두 2027 월력요항으로 확정(2026-12-11).
    [2026-12-03] 세 곳이 어긋나면 PR 자동 검사(.github/pr-check/golden.mjs · holidays.json)가 병합을 막는다 — 표를 바꾸면 holidays.json도 같이 고칠 것. */
 const AG_HOLIDAYS = ['2026-12-25', '2026-12-31', '2027-01-01', '2027-02-08', '2027-02-09', '2027-03-01', '2027-05-03', '2027-05-05', '2027-05-13', '2027-07-19', '2027-08-16', '2027-09-14', '2027-09-15', '2027-09-16', '2027-10-04', '2027-10-11', '2027-12-27', '2027-12-31'];
 const HOLIDAY_LAST_YEAR = 2027;   // 공휴일·휴장일 표가 들어 있는 마지막 해(의료비 지급일 HOL도 2027년까지)
