@@ -4162,9 +4162,9 @@ document.addEventListener('click', e => {   // 메모: 2줄로 줄여 보이다�
   const m = e.target.closest && e.target.closest('.mx'); if (!m) return;
   if (m.classList.contains('open') || m.scrollHeight > m.clientHeight + 1) { m.classList.toggle('open'); e.stopPropagation(); e.preventDefault(); }
 }, true);
-const APP_BUILD_VERSION = '2026-12-11-c (💳 카드 거래내역 등록대기(cardtx) + 가맹점 분류 보강 / Code.gs v35 그대로)';
+const APP_BUILD_VERSION = '2026-12-11-d (💳 카드 설정이 나중에 들어와도 대기함의 거래내역이 풀려요 / Code.gs v35 그대로)';
 window.APP_BUILD_VERSION = APP_BUILD_VERSION;
-const APP_RECENT = ['💳 카드사 거래내역(CSV)을 등록대기로 받아 카드 실적에 넣어요(문자와 겹치면 한 번만, 취소는 원 결제와 연결). 잘린 가맹점 이름(…정형외·한의원)은 병원으로, 쿠페이는 간편결제로 보고, 시각 없는 음식점은 칩으로 DAY/NIGHT를 골라요.','🛟 이 기기 복원 지점(설정 › 문제 해결)에 쿠폰도 함께 남겨요. 실수로 지운 쿠폰을 그 시점으로 되돌릴 수 있어요(캡처 이미지는 지금 것을 그대로 붙여요).','📅 2027-05-03(노동절 대체공휴일)을 연차 달력·의료비 지급일 공휴일 표에 넣었어요(2027 월력요항 기준). 그날은 연차 일수에서 빠지고 의료비 지급일 계산에서도 쉬는 날로 봐요.','🏖 연차 계산 기간을 3월 1일 ~ 다음 해 2월 말일로 바꿨어요. 연차 화면 위에 "2026년도 (2026.3~2027.2)"처럼 보이고, 총 일수·사용·예정·잔여·사용 내역이 그 기간 기준이에요(기록·알림은 그대로).', '🏖 연차: 🙂 나 › 「연차」로 옮겼어요. 달력에서 고른 계획(검정)이 앱을 닫으면 사라지던 것을 고쳐 이 기기에 남겨 두고(기록하기를 눌러야 저장), 예정 연차는 N일 전(기본 전날) 오전 9시에 구글 캘린더 알림이 와요. 오늘 화면에 오늘 연차·다가오는 연차 D-day 카드 추가.', '💳 카드 실적: 💰 돈 › 「카드」 탭이 생겼어요. 카드 결제 문자가 오면 카드별 이번 달 실적에 자동으로 쌓이고(불확실하면 대기함), 관리비·세금 같은 제외 항목과 혜택 받은 결제는 자동으로 \'제외\' 표시(칩으로 바꾸기). 회의비는 [회의비로]를 누른 결제만 들어가고, 취소 문자가 오면 실적·회의비에서 함께 빠져요. 구독 결제는 구독 탭에도 결제됨 표시.'];   // 최근 3개만, 한 줄 요약(새 빌드 때 맨 앞에 추가)
+const APP_RECENT = ['💳 카드 거래내역(cardtx)이 카드 설정보다 먼저 들어와 대기함에 있어도, 카드 설정이 들어오면 자동으로 카드를 찾아 등록해요(문자로 이미 들어온 같은 결제는 겹치지 않게 지움). 대기함에서 카드를 한 번 고르면 같은 끝번호 결제가 함께 풀려요.','💳 카드사 거래내역(CSV)을 등록대기로 받아 카드 실적에 넣어요(문자와 겹치면 한 번만, 취소는 원 결제와 연결). 잘린 가맹점 이름(…정형외·한의원)은 병원으로, 쿠페이는 간편결제로 보고, 시각 없는 음식점은 칩으로 DAY/NIGHT를 골라요.','🛟 이 기기 복원 지점(설정 › 문제 해결)에 쿠폰도 함께 남겨요. 실수로 지운 쿠폰을 그 시점으로 되돌릴 수 있어요(캡처 이미지는 지금 것을 그대로 붙여요).','📅 2027-05-03(노동절 대체공휴일)을 연차 달력·의료비 지급일 공휴일 표에 넣었어요(2027 월력요항 기준). 그날은 연차 일수에서 빠지고 의료비 지급일 계산에서도 쉬는 날로 봐요.','🏖 연차 계산 기간을 3월 1일 ~ 다음 해 2월 말일로 바꿨어요. 연차 화면 위에 "2026년도 (2026.3~2027.2)"처럼 보이고, 총 일수·사용·예정·잔여·사용 내역이 그 기간 기준이에요(기록·알림은 그대로).', '🏖 연차: 🙂 나 › 「연차」로 옮겼어요. 달력에서 고른 계획(검정)이 앱을 닫으면 사라지던 것을 고쳐 이 기기에 남겨 두고(기록하기를 눌러야 저장), 예정 연차는 N일 전(기본 전날) 오전 9시에 구글 캘린더 알림이 와요. 오늘 화면에 오늘 연차·다가오는 연차 D-day 카드 추가.', '💳 카드 실적: 💰 돈 › 「카드」 탭이 생겼어요. 카드 결제 문자가 오면 카드별 이번 달 실적에 자동으로 쌓이고(불확실하면 대기함), 관리비·세금 같은 제외 항목과 혜택 받은 결제는 자동으로 \'제외\' 표시(칩으로 바꾸기). 회의비는 [회의비로]를 누른 결제만 들어가고, 취소 문자가 오면 실적·회의비에서 함께 빠져요. 구독 결제는 구독 탭에도 결제됨 표시.'];   // 최근 3개만, 한 줄 요약(새 빌드 때 맨 앞에 추가)
 const APP_NAME = '마이라이프';
 const $ = id => document.getElementById(id);
 const PRICE_KEY = 'price_check_app_v2', SHOP_KEY = 'shopping_history_app_v1', MODE_KEY = 'app_mode_v1', NOTIFY_KEY = 'shopping_notify_v1';
@@ -8809,6 +8809,14 @@ function cdImportTx(list){
       const ex = CD.txs.find(t => t.id === r.id);
       if (ex) {
         used[ex.id] = 1;
+        if (!ex.card && card && ex.st === 'wait' && ex.cancel === r.cancel && /처음 보는 카드 번호/.test(ex.why)) {   /* 카드 설정이 나중에 들어온 경우: 대기함에 있던 같은 줄을 이제 찾은 카드로 등록(u와 상관없이, 문자로 이미 들어온 같은 결제가 있으면 이 줄을 지움) */
+          const dupOf = CD.txs.find(t => t.id !== ex.id && !used[t.id] && t.card === card.id && t.date === ex.date && !!t.cancel === ex.cancel && Number(t.amt) === ex.amt && (!t.time || !ex.time || t.time === ex.time)
+            && (cdN(t.merch) === cdN(ex.merch) || (cdN(ex.merch).length >= 2 && cdN(t.merch).length >= 2 && (cdN(t.merch).indexOf(cdN(ex.merch)) === 0 || cdN(ex.merch).indexOf(cdN(t.merch)) === 0))));
+          if (dupOf) { used[dupOf.id] = 1; CD.txs = CD.txs.filter(t => t.id !== ex.id); CD.del[ex.id] = now; res.dup++; return; }
+          ex.card = card.id; ex.iss = card.iss; ex.why = ''; ex.st = 'ok'; ex.u = now;
+          if (area) ex.area = area; if (inPerf !== null) ex.inPerf = inPerf;
+          cdAfterOk(ex, res); if (ex.cancel && ex.st === 'wait') ex.why = '취소 — 원 결제 없음(실적에는 영향 없음)'; return;
+        }
         if (String(ex.u || '') >= r.uu || ex.cancel !== r.cancel) { res.dup++; return; }
         Object.assign(ex, { date: r.date, time: r.time || ex.time, amt: r.amt, merch: r.merch, pay: String(o.pay || ex.pay || ''), u: r.uu });
         if (area) ex.area = area; if (inPerf !== null) ex.inPerf = inPerf;
@@ -8818,7 +8826,7 @@ function cdImportTx(list){
       const same = CD.txs.find(t => !used[t.id] && t.card === (card ? card.id : '') && t.date === r.date && !!t.cancel === r.cancel && Number(t.amt) === r.amt
         && (!t.time || !r.time || t.time === r.time) && (cdN(t.merch) === cdN(r.merch) || (cdN(r.merch).length >= 2 && cdN(t.merch).length >= 2 && (cdN(t.merch).indexOf(cdN(r.merch)) === 0 || cdN(r.merch).indexOf(cdN(t.merch)) === 0))));
       if (same) { used[same.id] = 1; res.dup++; return; }
-      const tx = { id: r.id, card: card ? card.id : '', key: '', iss: card ? card.iss : '', date: r.date, time: r.time, amt: r.amt, merch: r.merch, pay: String(o.pay || ''), raw: '', src: String(o.src || '카드사 거래내역').slice(0, 40),
+      const tx = { id: r.id, card: card ? card.id : '', key: /\|/.test(String(o.key || '')) ? String(o.key).trim().slice(0, 30) : '', iss: card ? card.iss : '', date: r.date, time: r.time, amt: r.amt, merch: r.merch, pay: String(o.pay || ''), raw: '', src: String(o.src || '카드사 거래내역').slice(0, 40),
         st: 'wait', why: '', cancel: r.cancel, link: '', inPerf, area, mt: '', sub: '', foreign: false, recv: now, u: r.uu };
       used[tx.id] = 1; CD.txs.push(tx);
       if (!card) { tx.why = '처음 보는 카드 번호(' + String(o.card || o.key || o.last || '없음').replace(/[()]/g, '').slice(0, 20) + ')'; res.wait++; return; }

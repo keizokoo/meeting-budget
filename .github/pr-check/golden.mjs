@@ -465,4 +465,29 @@ try {
   results.push({ name: 'cardtx 앱 시험 실행', ok: false, expected: '실행됨', actual: String(e && e.message || e).slice(0, 300) });
 }
 
+/* ===== [2026-12-11-d] 카드 설정보다 먼저 들어와 대기함에 있던 거래내역 → 카드 설정이 들어오면 카드를 찾아 등록 (가짜 카드·가짜 가맹점) ===== */
+try {
+  await withApp('index.html', async (page, errs) => {
+    const r = await page.evaluate(async () => {
+      const U1 = '2027-03-01T00:00:00.000Z', X = window.AppExtras, A = window.AppCardPerf, out = {};
+      const row = (id, o) => ({ kind: 'cardtx', item: Object.assign({ id, card: '가짜 신규', key: '하나|5*5*', date: '2027-02-10', src: '가짜', u: U1 }, o) });
+      const rows = [row('w1', { merch: '가짜식당', amt: 12000 }), row('w2', { merch: '가짜카페', amt: 5000 }), row('w3', { merch: '가짜식당', amt: 12000, date: '2027-02-11' })];
+      X.importSync({ inbox: rows });
+      const S = () => A.state(), T = id => S().txs.find(t => t.id === 'cx_' + id);
+      out.before = ['w1', 'w2', 'w3'].map(i => T(i).st);
+      out.key = T('w1').key;
+      X.importSync({ inbox: [{ kind: 'cardcfg', item: { id: 'cd_x9', iss: '하나', name: '가짜 신규', pats: [], tiers: [100000], basis: 'month', excl: [], u: U1 } }].concat(rows) });
+      out.after = ['w1', 'w2', 'w3'].map(i => [T(i).st, T(i).card]);
+      out.sum = A.perf('cd_x9', '2027-02').sum;
+      return out;
+    });
+    add('cardtx: 카드 설정보다 먼저 온 거래내역은 대기함(끝번호는 기억)', [['wait', 'wait', 'wait'], '하나|5*5*'], [r.before, r.key]);
+    /* 손계산 — 12,000 + 5,000 + 12,000 = 29,000(혜택 규칙 없는 카드라 전부 포함) */
+    add('cardtx: 카드 설정이 들어오면 대기함 거래내역이 카드를 찾아 등록(실적 합계도 반영)', [[['ok', 'cd_x9'], ['ok', 'cd_x9'], ['ok', 'cd_x9']], 29000], [r.after, r.sum]);
+    add('cardtx 대기함 풀기 시험 중 화면 오류 없음', [], errs);
+  }, { waitMs: 800 });
+} catch (e) {
+  results.push({ name: 'cardtx 대기함 풀기 시험 실행', ok: false, expected: '실행됨', actual: String(e && e.message || e).slice(0, 300) });
+}
+
 report(results);
