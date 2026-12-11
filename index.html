@@ -4162,9 +4162,9 @@ document.addEventListener('click', e => {   // 메모: 2줄로 줄여 보이다�
   const m = e.target.closest && e.target.closest('.mx'); if (!m) return;
   if (m.classList.contains('open') || m.scrollHeight > m.clientHeight + 1) { m.classList.toggle('open'); e.stopPropagation(); e.preventDefault(); }
 }, true);
-const APP_BUILD_VERSION = '2026-12-11-b (🔧 앱 3종 점검: 쿠폰도 이 기기 복원 지점에 포함 / Code.gs v35와 짝)';
+const APP_BUILD_VERSION = '2026-12-11-c (💳 카드 거래내역 등록대기(cardtx) + 가맹점 분류 보강 / Code.gs v35 그대로)';
 window.APP_BUILD_VERSION = APP_BUILD_VERSION;
-const APP_RECENT = ['🛟 이 기기 복원 지점(설정 › 문제 해결)에 쿠폰도 함께 남겨요. 실수로 지운 쿠폰을 그 시점으로 되돌릴 수 있어요(캡처 이미지는 지금 것을 그대로 붙여요).','📅 2027-05-03(노동절 대체공휴일)을 연차 달력·의료비 지급일 공휴일 표에 넣었어요(2027 월력요항 기준). 그날은 연차 일수에서 빠지고 의료비 지급일 계산에서도 쉬는 날로 봐요.','🏖 연차 계산 기간을 3월 1일 ~ 다음 해 2월 말일로 바꿨어요. 연차 화면 위에 "2026년도 (2026.3~2027.2)"처럼 보이고, 총 일수·사용·예정·잔여·사용 내역이 그 기간 기준이에요(기록·알림은 그대로).', '🏖 연차: 🙂 나 › 「연차」로 옮겼어요. 달력에서 고른 계획(검정)이 앱을 닫으면 사라지던 것을 고쳐 이 기기에 남겨 두고(기록하기를 눌러야 저장), 예정 연차는 N일 전(기본 전날) 오전 9시에 구글 캘린더 알림이 와요. 오늘 화면에 오늘 연차·다가오는 연차 D-day 카드 추가.', '💳 카드 실적: 💰 돈 › 「카드」 탭이 생겼어요. 카드 결제 문자가 오면 카드별 이번 달 실적에 자동으로 쌓이고(불확실하면 대기함), 관리비·세금 같은 제외 항목과 혜택 받은 결제는 자동으로 \'제외\' 표시(칩으로 바꾸기). 회의비는 [회의비로]를 누른 결제만 들어가고, 취소 문자가 오면 실적·회의비에서 함께 빠져요. 구독 결제는 구독 탭에도 결제됨 표시.'];   // 최근 3개만, 한 줄 요약(새 빌드 때 맨 앞에 추가)
+const APP_RECENT = ['💳 카드사 거래내역(CSV)을 등록대기로 받아 카드 실적에 넣어요(문자와 겹치면 한 번만, 취소는 원 결제와 연결). 잘린 가맹점 이름(…정형외·한의원)은 병원으로, 쿠페이는 간편결제로 보고, 시각 없는 음식점은 칩으로 DAY/NIGHT를 골라요.','🛟 이 기기 복원 지점(설정 › 문제 해결)에 쿠폰도 함께 남겨요. 실수로 지운 쿠폰을 그 시점으로 되돌릴 수 있어요(캡처 이미지는 지금 것을 그대로 붙여요).','📅 2027-05-03(노동절 대체공휴일)을 연차 달력·의료비 지급일 공휴일 표에 넣었어요(2027 월력요항 기준). 그날은 연차 일수에서 빠지고 의료비 지급일 계산에서도 쉬는 날로 봐요.','🏖 연차 계산 기간을 3월 1일 ~ 다음 해 2월 말일로 바꿨어요. 연차 화면 위에 "2026년도 (2026.3~2027.2)"처럼 보이고, 총 일수·사용·예정·잔여·사용 내역이 그 기간 기준이에요(기록·알림은 그대로).', '🏖 연차: 🙂 나 › 「연차」로 옮겼어요. 달력에서 고른 계획(검정)이 앱을 닫으면 사라지던 것을 고쳐 이 기기에 남겨 두고(기록하기를 눌러야 저장), 예정 연차는 N일 전(기본 전날) 오전 9시에 구글 캘린더 알림이 와요. 오늘 화면에 오늘 연차·다가오는 연차 D-day 카드 추가.', '💳 카드 실적: 💰 돈 › 「카드」 탭이 생겼어요. 카드 결제 문자가 오면 카드별 이번 달 실적에 자동으로 쌓이고(불확실하면 대기함), 관리비·세금 같은 제외 항목과 혜택 받은 결제는 자동으로 \'제외\' 표시(칩으로 바꾸기). 회의비는 [회의비로]를 누른 결제만 들어가고, 취소 문자가 오면 실적·회의비에서 함께 빠져요. 구독 결제는 구독 탭에도 결제됨 표시.'];   // 최근 3개만, 한 줄 요약(새 빌드 때 맨 앞에 추가)
 const APP_NAME = '마이라이프';
 const $ = id => document.getElementById(id);
 const PRICE_KEY = 'price_check_app_v2', SHOP_KEY = 'shopping_history_app_v1', MODE_KEY = 'app_mode_v1', NOTIFY_KEY = 'shopping_notify_v1';
@@ -8113,6 +8113,14 @@ window.AppExtras = {
       if (cc || rc) { CD = cdNorm(CD); cdSave(); ch = true; try { changed(); } catch (e) { /* 무시 */ }
         try { toast('💳 ' + [cc ? '카드 설정 ' + cc + '건' : '', rc ? '카드사 실적 ' + rc + '건' : ''].filter(Boolean).join(' · ') + '이 등록대기에서 들어왔어요.'); } catch (e) { /* 무시 */ } }
     }
+    if (Array.isArray(json && json.inbox)) {   /* [2026-12-11] 등록대기 'cardtx'(카드사 거래내역 CSV) — 카드 설정(cardcfg)이 같은 묶음에 있어도 먼저 반영된 뒤 처리. 들어오면 changed()로 바로 백업 */
+      const items = json.inbox.filter(r => r && r.kind === 'cardtx' && r.item).map(r => r.item);
+      if (items.length) {
+        const r = cdImportTx(items);
+        if (r.ok || r.wait || r.cancel || r.upd) { CD = cdNorm(CD); cdSave(); ch = true; try { changed(); } catch (e) { /* 무시 */ }
+          try { toast('💳 카드 거래내역: ' + cdResText(r) + ' (등록대기)'); } catch (e) { /* 무시 */ } }
+      }
+    }
     if (ok('pay') && !pyNoSync()) {
       const r = json.pay, m = Shop.mergeById(PY.items, r.items, PY.del, cleanDel(r.del));
       PY = pyNorm({ items: m.items, del: m.del }); pySave(); ch = true;
@@ -8515,14 +8523,14 @@ const CardCalc = (function () {
     deliv: /배달의민족|배민|요기요|쿠팡이츠|땡겨요/i,
     cvs: /(^|[^a-z])cu([^a-z]|$)|씨유|gs25|지에스25|세븐일레븐|7-?eleven|코리아세븐/i,
     naver: /네이버\s*쇼핑|스마트스토어|naver\s*shopping/i,
-    hosp: /병원|의원|치과|약국|메디컬|클리닉|의료원|내과|외과|소아과|이비인후과|피부과|안과|산부인과|비뇨기과|재활의학/,
+    hosp: /병원|의원|치과|약국|메디컬|클리닉|의료원|내과|외과|소아과|이비인후과|피부과|안과|산부인과|비뇨기과|재활의학|정형|한의|한방/,   /* 정형·한의·한방: 카드사 거래내역은 가맹점명이 잘려 와서('…정형외') */
     cafe: /카페|커피|스타벅스|투썸|이디야|메가커피|메가mgc|빽다방|컴포즈|폴바셋|할리스|탐앤탐스|커피빈|블루보틀|파스쿠찌|엔제리너스|베이커리|제과|파리바게|뚜레쥬르|디저트|cafe|coffee/i,
     food: /식당|한식|중식|일식|양식|분식|고기|갈비|한우|삼겹|치킨|피자|버거|국밥|국수|냉면|면옥|횟집|회센터|스시|초밥|김밥|족발|보쌈|곱창|막창|대창|찌개|칼국수|돈까스|돈가스|쌀국수|마라|샤브|뷔페|주점|포차|호프|이자카야|오마카세|해장국|설렁탕|감자탕|닭갈비|순대|떡볶이|반점|짬뽕|우동|라멘|비스트로|키친|다이닝|그릴|숯불|bbq|비비큐|맥도날드|롯데리아|버거킹|kfc|서브웨이|맘스터치|아웃백|빕스|애슐리|명가|가든|본가|밥상|정식|식육|레스토랑/i,
     gas: /sk|에스케이|gs\s*칼텍스|지에스\s*칼텍스/i, gas2: /주유|충전|에너지|칼텍스|오일|셀프/,
     mart: /이마트(?!\s*24|\s*에브리데이)|홈플러스|롯데마트|하나로\s*식자재|하나로\s*마트/i,
     martOn: /몰|mall|온라인|\.com|닷컴|ssg|쓱|인터넷|모바일/i,
     online6: /g마켓|지마켓|gmarket|옥션|auction|11번가|인터파크|interpark|롯데닷컴|롯데on|롯데온|신세계몰|ssg\.com|에스에스지닷컴/i,
-    easy: /하나페이|삼성페이|네이버페이|npay|카카오페이|페이코|payco|ssg\s*pay|ssg페이|토스페이|애플페이|apple\s*pay|kb\s*pay|kb페이|신한페이|엘페이|스마일페이/i
+    easy: /하나페이|삼성페이|네이버페이|npay|카카오페이|페이코|payco|ssg\s*pay|ssg페이|토스페이|애플페이|apple\s*pay|kb\s*pay|kb페이|신한페이|엘페이|스마일페이|쿠페이|쿠팡페이/i
   };
   function cats(tx) {
     const m = String(tx && tx.merch || ''), out = [];
@@ -8538,6 +8546,15 @@ const CardCalc = (function () {
     if (RE.online6.test(m)) out.push('online6');
     if ((tx && tx.pay) || RE.easy.test(m)) out.push('easy');
     return out;
+  }
+  /* 시각 없는 음식점 결제(카드사 거래내역)는 DAY/NIGHT를 알 수 없다 → 영역을 안 정했고 이 카드 규칙에 DAY/NIGHT 영역이 있으면 그 영역 이름들(칩으로 한 번 눌러 고르게). 아니면 null */
+  function needTime(card, tx) {
+    if (!card || !card.rule || !tx || tx.cancel || tx.link || tx.time || tx.area || tx.st !== 'ok') return null;
+    if (cats(tx).indexOf('food') < 0) return null;
+    const as = card.rule.areas || [];
+    if (as.some(a => (a.cats || []).indexOf('food') >= 0)) return null;
+    const hit = as.filter(a => (a.cats || []).some(c => c === 'food_day' || c === 'food_night')).map(a => a.name);
+    return hit.length ? hit : null;
   }
   /* 카드별 실적 제외 단어(데이터) 중 가맹점 이름에 든 것 */
   function exclWord(card, tx) {
@@ -8649,7 +8666,7 @@ const CardCalc = (function () {
     const kw = N(card && card.yearGoal && card.yearGoal.kw);
     return (txs || []).filter(t => t && t.card === card.id && t.st === 'ok' && !t.cancel && !t.link && String(t.date).slice(0, 4) === String(year) && (!kw || N(t.raw + ' ' + t.pay).indexOf(kw) >= 0)).reduce((s, t) => s + (Number(t.amt) || 0), 0);
   }
-  return { CATS, cats, exclWord, status, perf, cardState, findCancel, resolve, mtHint, subMatch, yearSum, monthOf, prevMonth, addMonth, lastDayOf };
+  return { CATS, cats, needTime, exclWord, status, perf, cardState, findCancel, resolve, mtHint, subMatch, yearSum, monthOf, prevMonth, addMonth, lastDayOf };
 })();
 // </CARDCALC>
 
@@ -8753,7 +8770,66 @@ function cdIngest(list){
   if (ch) { CD = cdNorm(CD); cdSave(); changed(); }
   return res;
 }
-const cdResText = r => [r.ok ? '자동 등록 ' + r.ok + '건' : '', r.cancel ? '취소 반영 ' + r.cancel + '건' : '', r.wait ? '대기함 ' + r.wait + '건' : '', r.dup ? '이미 있음 ' + r.dup + '건' : '', r.skip ? '결제 아님 ' + r.skip + '건' : ''].filter(Boolean).join(' · ') || '새 결제 없음';
+/* ---- 등록대기 'cardtx'(카드사 거래내역 CSV): item {id, card, date, amt(취소는 음수), merch, time?, area?, inPerf?, pay?, src, u}
+   카드 = 카드 id·이름·끝번호('카드사|1*2*' 전체 또는 뒤쪽 끝번호)로 찾고 못 찾으면(또는 끝번호가 여러 카드에 겹치면) 대기함.
+   중복 = 같은 id, 또는 같은 카드·날짜·금액·가맹점(앞부분만 와도 같게 봄, 시각은 둘 다 있을 때만 비교) — 문자로 먼저 들어온 결제와도 겹치지 않게. 한 줄은 기존 결제 한 건만 "소비"해서 같은 날 같은 금액을 두 번 쓴 경우는 둘 다 들어옴.
+   같은 날은 승인 먼저·취소 나중. 원 결제 없는 취소는 대기함('원 결제 없음', 실적 영향 없음). 앱에서 지운 id는 되살리지 않음. 같은 id는 u가 더 최근일 때만 고침. 회의비로는 자동으로 안 보냄 ---- */
+function cdFindCardTx(o){
+  const keys = [o.card, o.key, o.last].map(x => String(x == null ? '' : x).trim()).filter(Boolean), cards = CD.cards.filter(c => !c.off);
+  for (const k of keys) {
+    const byId = cards.find(c => c.id === k) || cards.find(c => cdN(c.iss + c.name) === cdN(k) || cdN(c.name) === cdN(k));
+    if (byId) return byId;
+    const full = cards.filter(c => c.pats.some(p => cdN(p) === cdN(k)));
+    if (full.length === 1) return full[0];
+    const tail = cards.filter(c => c.pats.some(p => cdN(p.split('|').slice(1).join('|')) === cdN(k)));
+    if (tail.length === 1) return tail[0];
+  }
+  return null;
+}
+function cdImportTx(list){
+  const res = { ok: 0, wait: 0, cancel: 0, dup: 0, skip: 0, upd: 0 }, used = {};
+  const rows = [];
+  (list || []).forEach(o => {
+    try {
+      const uu = String(o && o.u || ''), rawId = String(o && o.id || '').replace(/[^0-9a-zA-Z_]/g, '').slice(0, 40), amt = cdNum(o && o.amt), merch = String(o && o.merch || '').trim().slice(0, 60);
+      if (!o || !uu || !rawId || !amt || !merch || !/^\d{4}-\d{2}-\d{2}$/.test(String(o.date || ''))) { res.skip++; return; }
+      const tm = String(o.time || '').match(/^(\d{1,2}):(\d{2})/);
+      rows.push({ o, uu, id: 'cx_' + rawId, cancel: amt < 0, amt: Math.abs(amt), merch, date: String(o.date), time: tm ? String(tm[1]).padStart(2, '0') + ':' + tm[2] : '' });
+    } catch (e) { res.skip++; }
+  });
+  rows.sort((a, b) => a.date.localeCompare(b.date) || (a.cancel - b.cancel) || a.time.localeCompare(b.time) || a.id.localeCompare(b.id));
+  rows.forEach(r => {
+    try {
+      const o = r.o, now = nowIso();
+      if (CD.del[r.id]) { res.dup++; return; }
+      const card = cdFindCardTx(o), rule = card && card.rule;
+      let area = String(o.area || '').trim();
+      if (area && area !== '-' && !(rule && rule.areas.some(a => a.name === area))) area = '';
+      const inPerf = o.inPerf === true ? true : (o.inPerf === false ? false : null);
+      const ex = CD.txs.find(t => t.id === r.id);
+      if (ex) {
+        used[ex.id] = 1;
+        if (String(ex.u || '') >= r.uu || ex.cancel !== r.cancel) { res.dup++; return; }
+        Object.assign(ex, { date: r.date, time: r.time || ex.time, amt: r.amt, merch: r.merch, pay: String(o.pay || ex.pay || ''), u: r.uu });
+        if (area) ex.area = area; if (inPerf !== null) ex.inPerf = inPerf;
+        if (!ex.card && card) { ex.card = card.id; ex.why = ex.why.replace(/(처음 보는 카드 번호\([^)]*\)|카드를 못 알아봄)( · )?/, '').trim(); if (!ex.why) { ex.st = 'ok'; cdAfterOk(ex, res); } }
+        res.upd++; return;
+      }
+      const same = CD.txs.find(t => !used[t.id] && t.card === (card ? card.id : '') && t.date === r.date && !!t.cancel === r.cancel && Number(t.amt) === r.amt
+        && (!t.time || !r.time || t.time === r.time) && (cdN(t.merch) === cdN(r.merch) || (cdN(r.merch).length >= 2 && cdN(t.merch).length >= 2 && (cdN(t.merch).indexOf(cdN(r.merch)) === 0 || cdN(r.merch).indexOf(cdN(t.merch)) === 0))));
+      if (same) { used[same.id] = 1; res.dup++; return; }
+      const tx = { id: r.id, card: card ? card.id : '', key: '', iss: card ? card.iss : '', date: r.date, time: r.time, amt: r.amt, merch: r.merch, pay: String(o.pay || ''), raw: '', src: String(o.src || '카드사 거래내역').slice(0, 40),
+        st: 'wait', why: '', cancel: r.cancel, link: '', inPerf, area, mt: '', sub: '', foreign: false, recv: now, u: r.uu };
+      used[tx.id] = 1; CD.txs.push(tx);
+      if (!card) { tx.why = '처음 보는 카드 번호(' + String(o.card || o.key || o.last || '없음').replace(/[()]/g, '').slice(0, 20) + ')'; res.wait++; return; }
+      tx.st = 'ok';
+      if (tx.cancel) { cdAfterOk(tx, res); if (tx.st === 'wait') tx.why = '취소 — 원 결제 없음(실적에는 영향 없음)'; }
+      else cdAfterOk(tx, res);
+    } catch (e) { res.skip++; }
+  });
+  return res;
+}
+const cdResText = r => [r.upd ? '고침 ' + r.upd + '건' : '', r.ok ? '자동 등록 ' + r.ok + '건' : '', r.cancel ? '취소 반영 ' + r.cancel + '건' : '', r.wait ? '대기함 ' + r.wait + '건' : '', r.dup ? '이미 있음 ' + r.dup + '건' : '', r.skip ? (r.upd === undefined ? '결제 아님 ' : '읽지 못함 ') + r.skip + '건' : ''].filter(Boolean).join(' · ') || '새 결제 없음';
 /* 머니트레일 서버에서 마이라이프 몫 카드 알림 가져오기(요약 연결의 주소·키 그대로). 넣은 뒤에 처리 표시 → 실패해도 다음에 같은 id는 건너뜀 */
 async function cdFetch(force){
   const c = agCfg();
@@ -8790,6 +8866,7 @@ function cdToggleIncl(txId){
   const row = CardCalc.perf(card, CD.txs, CD.refs, tx.date.slice(0, 7)).rows.find(r => r.id === txId);
   tx.inPerf = row ? !row.inc : (tx.inPerf === false); tx.u = nowIso(); cdSave(); changed(); toast(tx.inPerf ? '실적에 넣었어요.' : '실적에서 뺐어요.'); renderCard();
 }
+function cdSetArea(txId, name){ const tx = CD.txs.find(t => t.id === txId); if (!tx) return; tx.area = name; tx.u = nowIso(); cdSave(); changed(); toast(name + '(으)로 정했어요.'); renderCard(); }
 function cdAutoIncl(txId){ const tx = CD.txs.find(t => t.id === txId); if (!tx) return; tx.inPerf = null; tx.u = nowIso(); cdSave(); changed(); toast('자동 판정으로 되돌렸어요.'); renderCard(); }
 /* [회의비로]: 누른 결제만 회의비 목록에 들어감(카드 실적엔 그대로). 같은 날·금액·항목이 이미 있으면 그걸 연결 */
 function cdToggleMt(txId){
@@ -8833,6 +8910,8 @@ function cdTxHtml(tx, row, hint){
       (row && !row.auto ? '<button type="button" class="cd-chip" data-cd="auto" data-id="' + esc(tx.id) + '" title="자동 판정으로 되돌리기">↺ 자동</button>' : '') +
       '<button type="button" class="cd-chip' + (tx.mt ? ' on' : (hint ? ' hint' : '')) + '" data-cd="mt" data-id="' + esc(tx.id) + '">' + (tx.mt ? '회의비 ✓' : '회의비로') + '</button>' +
       '<button type="button" class="cd-chip" data-cd="edit" data-id="' + esc(tx.id) + '" aria-label="고치기">✎</button></div>';
+    const nt = CardCalc.needTime(c, tx);   /* 시각 없는 음식점 결제: DAY/NIGHT를 한 번 눌러 고름 */
+    if (nt) chips += '<div class="cd-chips"><span class="cd-chip hint" aria-disabled="true">시각 모름 — DAY/NIGHT 확인</span>' + nt.map(n => '<button type="button" class="cd-chip" data-cd="area" data-id="' + esc(tx.id) + '" data-a="' + esc(n) + '">' + esc(n) + '</button>').join('') + '</div>';
   }
   const why = [tx.st === 'wait' ? tx.why : (row && row.why) || tx.why, row && row.ben ? '혜택 약 ' + won(row.ben) : '', hint && !tx.mt ? '평일 식당·카페 — 회의비 후보' : '', tx.sub ? '구독 결제됨 표시' : ''].filter(Boolean).join(' · ');
   return '<div class="cd-tx' + (tx.st === 'wait' ? ' wait' : '') + (tx.link && !tx.cancel ? ' gone' : '') + '"><div class="cd-tx1"><b>' + esc(tx.merch || '(가맹점 없음)') + '</b><span class="tabular' + (neg ? ' neg' : '') + '">' + (neg ? '−' : '') + won(tx.amt) + '</span></div>' +
@@ -8986,6 +9065,7 @@ $('cardView').addEventListener('click', e => {
   else if (a === 'pick') cdPick(id, el.dataset.c);
   else if (a === 'incl') cdToggleIncl(id);
   else if (a === 'auto') cdAutoIncl(id);
+  else if (a === 'area') cdSetArea(id, el.dataset.a);
   else if (a === 'mt') cdToggleMt(id);
   else if (a === 'edit') cdOpenTx(id);
   else if (a === 'add-tx') cdOpenTx(null);
@@ -9011,7 +9091,7 @@ $('cd-card-dlg').addEventListener('click', e => {
 });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(() => cdFetch(false), 1500); });
 setTimeout(() => cdFetch(false), 5000);
-window.AppCardPerf = { ingest: cdIngest, state: () => CD, perf: (cardId, m) => { const c = cdCard(cardId); return c ? CardCalc.perf(c, CD.txs, CD.refs, m) : null; }, fetch: cdFetch, toMeeting: cdToggleMt, pick: cdPick };   // 오늘 화면·PR 검사(golden.mjs 브라우저 시험)용
+window.AppCardPerf = { ingest: cdIngest, importTx: cdImportTx, chipHtml: id => { const t = CD.txs.find(x => x.id === id); return t ? cdTxHtml(t, cdRowFor(t), false) : ''; }, state: () => CD, perf: (cardId, m) => { const c = cdCard(cardId); return c ? CardCalc.perf(c, CD.txs, CD.refs, m) : null; }, fetch: cdFetch, toMeeting: cdToggleMt, pick: cdPick };   // 오늘 화면·PR 검사(golden.mjs 브라우저 시험)용
 
 /* ---------- 1회성 반영(2026-10-18-t): 피부관리 시술 기록 정리(끝남) ---------- */
 function migrateQ(){
