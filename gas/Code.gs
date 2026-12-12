@@ -10,6 +10,11 @@
  *  3) 동시에 두 기기가 저장해도 섞이지 않도록 잠금(LockService) 사용
  *  4) 읽기 쉬운 표 정리에 문제가 생겨도 원본(RAW_JSON) 저장은 먼저 끝내고, 경고만 돌려줍니다.
  *
+ * v36 변경점 (2026-12-12) — 앱 2026-12-12-f와 짝 (구독 정기결제 캘린더 일정 정리)
+ *  1) 앱이 구독 정기결제를 더 이상 '오늘 화면 일원화' 복사 목록(syncAgendaCalendar_)에 보내지 않음 → 앞으로 구독 일정은 생기지 않음.
+ *  2) ?action=subcalclean — 앱이 시작할 때 한 번 부름. 캘린더에서 제목이 '📌'로 시작하고 설명에 '정기결제'와 '마이라이프'가 모두 있는 일정만 지움
+ *     (연차 🏖·의료비 💰·쿠폰 🎟·인맥 예약·도수치료 알림은 이 조건에 안 맞아 그대로). 이미 정리됐으면 0건 삭제 — 여러 번 불러도 안전.
+ *     '할일_캘린더맵' 시트의 구독 줄(키가 sub|로 시작)도 함께 지움. 원본(RAW_JSON)은 건드리지 않음.
  * v34 변경점 (2026-12-10) — 앱 2026-12-10-c와 짝 (연차 알림)
  *  1) 연차 예정 알림: 앱 '연차' 탭에 저장한 앞으로의 연차(예정)마다, 연차일 N일 전(기본 1일, 앱 연차 화면에서 바꿈 = leave.cfg.al, 0이면 끔)
  *     오전 9시 캘린더 일정 1개(팝업 알림)를 만듭니다(syncLeaveCalendar_, 시트 '연차_캘린더맵'). 쿠폰 만료 알림과 같은 구조.
@@ -142,7 +147,7 @@
  * priceCheck(가격), shopping(쇼핑), golf(골프장), subs(구독·결제), people(인맥) 항목이 같이 들어 있습니다.
  */
 
-var CODE_VERSION = 'v35 (2026-12-11)';   // v35: 의료비 공휴일 MED_HOL_에 2027-05-03(노동절 대체) 추가(앱 2026-12-11-a와 짝) / v34: 연차 예정 알림 → 캘린더(syncLeaveCalendar_, 앱 2026-12-10-c와 짝)
+var CODE_VERSION = 'v36 (2026-12-12)';   // v36: 구독 정기결제 캘린더 일정 정리 ?action=subcalclean(앱 2026-12-12-f와 짝) / v35: 의료비 공휴일 MED_HOL_에 2027-05-03(노동절 대체) 추가(앱 2026-12-11-a와 짝) / v34: 연차 예정 알림 → 캘린더(syncLeaveCalendar_, 앱 2026-12-10-c와 짝)
 // (이전) v33 (2026-12-09)   // v33: 의료비 공휴일 MED_HOL_에 2026-07-17·2027-07-17·2027-07-19(제헌절·대체) 추가(앱 2026-12-09-b와 짝)
 var RAW_SHEET = 'RAW_JSON';
 var CHUNK_SIZE = 40000;   // 시트 한 칸 한도(50,000자)보다 작게
@@ -196,6 +201,7 @@ function doGet(e) {
     if (e && e.parameter && e.parameter.action === 'hist') return histResponse_(e.parameter.i);
     if (e && e.parameter && e.parameter.action === 'cals') return json_(calsList_());
     if (e && e.parameter && e.parameter.action === 'agenda') return json_(agendaList_(e.parameter.cals, e.parameter.days));
+    if (e && e.parameter && e.parameter.action === 'subcalclean') return json_(subCalClean_());
     if (e && e.parameter && e.parameter.action === 'phhas') return json_(photoHas_());
     if (e && e.parameter && e.parameter.action === 'photos') return json_(photoGet_(e.parameter.fps));
     var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -863,6 +869,32 @@ function syncAgendaCalendar_(ss, ag) {
   });
   writeAgendaMap_(ss, out);
   return fail ? ('할 일 캘린더 일부 실패 ' + fail + '건') : '';
+}
+
+/* ---------- 구독 정기결제 캘린더 일정 정리 (v36) ---------- */
+// 조건: 제목이 '📌'로 시작 + 설명에 '정기결제'와 '마이라이프'가 모두 있음. 없으면 아무것도 안 함(여러 번 불러도 안전).
+function subCalClean_() {
+  var cals = [getCal_()];
+  try { var lg = CalendarApp.getCalendarsByName(LEGACY_CAL_NAME); if (lg.length) cals.push(lg[0]); } catch (x) { /* 무시 */ }
+  var now = Date.now(), from = new Date(now - 400 * 86400000), to = new Date(now + 400 * 86400000), deleted = 0, failed = 0;
+  cals.forEach(function (cal) {
+    var evs = [];
+    try { evs = cal.getEvents(from, to, { search: '정기결제' }); } catch (x) { failed++; return; }
+    evs.forEach(function (ev) {
+      try {
+        var d = String(ev.getDescription() || '');
+        if (String(ev.getTitle() || '').indexOf('📌') !== 0 || d.indexOf('정기결제') < 0 || d.indexOf('마이라이프') < 0) return;
+        ev.deleteEvent(); deleted++;
+      } catch (x) { failed++; }
+    });
+  });
+  var mapDropped = 0;
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet(), map = readAgendaMap_(ss), keep = {}, any = false;
+    Object.keys(map).forEach(function (k) { if (k.indexOf('sub|') === 0) { any = true; mapDropped++; } else keep[k] = map[k]; });
+    if (any) writeAgendaMap_(ss, keep);
+  } catch (x) { /* 맵 정리 실패는 무시 — 일정은 이미 지웠고 다음 백업 때 맞춰짐 */ }
+  return { ok: true, subclean: failed === 0, deleted: deleted, failed: failed, mapDropped: mapDropped, codeVersion: CODE_VERSION };
 }
 
 /* ---------- 쿠폰 만료 알림 → 구글캘린더 (앱의 '쿠폰' 탭, 미사용 + 만료일이 앞으로인 쿠폰만, 항상 켜짐) ---------- */
