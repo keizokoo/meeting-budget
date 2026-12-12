@@ -377,9 +377,10 @@ try {
     const U = '2026-12-01T00:00:00.000Z';
     const subs = { items: [
       { id: 'sa', name: '가짜통신', day: 11, amount: 16500, cat: '통신', card: '가짜카드', u: U }, { id: 'sb', name: '가짜플릭스', day: 13, amount: 9900, cat: '구독', card: '가짜카드', u: U },
-      { id: 'sc', name: '가짜계좌납부', day: 11, amount: 16500, cat: '통신', card: '계좌이체', u: U }, { id: 'sd', name: '가짜뮤직', day: 12, amount: 5000, cat: '구독', card: '가짜카드', u: U }], pays: [], cfg: {}, del: {} };
+      { id: 'sc', name: '가짜계좌납부', day: 11, amount: 16500, cat: '통신', card: '계좌이체', u: U }, { id: 'sd', name: '가짜뮤직', day: 12, amount: 5000, cat: '구독', card: '가짜카드', u: U }, { id: 'se', name: '가짜클라우드', day: 8, amount: 2900, cat: '구독', card: '가짜카드', u: U }],
+      pays: [{ id: 'se|2026-12', itemId: 'se', month: '2026-12', amount: '', done: true, u: U }], cfg: {}, del: {} };   /* se: 예전 방식으로 이미 체크된 달 */
     const tx = (id, date, amt, merch) => ({ id, card: 'cd_x', iss: '', key: '', date, time: '', amt, merch, pay: '', raw: '', src: '', st: 'ok', why: '', cancel: false, link: '', inPerf: null, area: '', mt: '', sub: '', foreign: false, recv: U, u: U });
-    const cards = { cards: [{ id: 'cd_x', iss: '', name: '가짜카드', pats: [], tiers: [], basis: 'month', excl: [], mt: '', u: U }], txs: [tx('t1', '2026-12-11', 16500, '가짜통신-자동납부'), tx('t2', '2026-12-12', 9000, '가짜플릭스'), tx('t3', '2026-12-12', 5000, '가짜뮤직'), tx('t4', '2026-12-11', 5000, '가짜뮤직')], refs: [], del: {} };
+    const cards = { cards: [{ id: 'cd_x', iss: '', name: '가짜카드', pats: [], tiers: [], basis: 'month', excl: [], mt: '', u: U }], txs: [tx('t5', '2026-12-08', 2900, '가짜클라우드'), tx('t1', '2026-12-11', 16500, '가짜통신-자동납부'), tx('t2', '2026-12-12', 9000, '가짜플릭스'), tx('t3', '2026-12-12', 5000, '가짜뮤직'), tx('t4', '2026-12-11', 5000, '가짜뮤직')], refs: [], del: {} };
     await page.evaluate(({ subs, cards }) => { localStorage.setItem('subscriptions_v1', JSON.stringify(subs)); localStorage.setItem('card_perf_v1', JSON.stringify(cards)); }, { subs, cards });
     await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(800);
     const r = await page.evaluate(async () => {
@@ -388,6 +389,7 @@ try {
       A.subSync(); await wait();
       out.auto = [P('sa') && P('sa').done, P('sa') && P('sa').auto && P('sa').auto.tx, !!P('sc')];   /* 가짜통신 자동 · 계좌이체 항목은 제외 */
       out.ask = Object.keys(A.subAsk()).sort().map(k => k + ':' + A.subAsk()[k].why);                    /* 금액 다른 플릭스(amt) · 같은 금액 뮤직 2건(multi) */
+      out.legacy = [P('se').done, P('se').auto && P('se').auto.tx];                                       /* 이미 체크된 달: 체크 그대로 + 근거 결제 표시만 붙음 */
       A.subToggle('sa'); await wait(); A.subSync(); await wait();                                        /* 직접 해제 → 다시 안 켜짐 */
       out.off = [P('sa').done, P('sa').off, P('sa').auto];
       A.subApprove('sb', 't2'); await wait();
@@ -399,6 +401,7 @@ try {
       return out;
     });
     add('구독 자동 체크 앱 시험: 자동 체크·카드 아닌 결제수단 제외', [true, 't1', false], r.auto);
+    add('구독 자동 체크 앱 시험: 예전에 체크된 달은 체크 그대로 두고 카드 근거만 표시', [true, 't5'], r.legacy);
     add('구독 자동 체크 앱 시험: 금액 다름·후보 여럿은 확인 필요', ['sb|2026-12:amt', 'sd|2026-12:multi'], r.ask);
     add('구독 자동 체크 앱 시험: 직접 해제하면 같은 달 다시 안 켬', [false, true, null], r.off);
     add('구독 자동 체크 앱 시험: 승인하면 체크', [true, 'ok', true], r.appr);
