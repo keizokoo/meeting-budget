@@ -166,19 +166,19 @@ add('합치기: 양쪽에만 있는 항목은 모두 남음(id 순서 무관)', 
    받기·합치기·보내기를 끝까지 돌린다. 외부 주소는 모두 막아 실제 시트·서버에 닿지 않는다. 데이터는 가짜 예시. */
 const GAS = 'https://script.google.com/macros/s/GOLDEN_FAKE/exec';
 function fakeServer(init) {
-  const s = { raw: JSON.stringify(init), ver: 's0', n: 0, posts: [], inbox: [], hold: null };
+  const s = { raw: JSON.stringify(init), ver: 's0', n: 0, posts: [], inbox: [], hold: null, photos: {}, phFail: 0, phCalls: 0 };   // photos = '사진' 탭, phFail = 앞으로 실패시킬 phhas 횟수
   s.handle = async (route, who) => {
     const req = route.request(), u = new URL(req.url()), act = u.searchParams.get('action');
     const H = { 'access-control-allow-origin': '*', 'content-type': 'application/json' };
     const send = o => route.fulfill({ status: 200, headers: H, body: typeof o === 'string' ? o : JSON.stringify(o) });
     if (req.method() === 'POST') {
       const body = req.postData() || '', p = JSON.parse(body);
-      if (Array.isArray(p._photoPut)) return send({ ok: true, ph: true, saved: 0, bad: 0, codeVersion: 'v32 (golden)' });
+      if (Array.isArray(p._photoPut)) { const saved = []; p._photoPut.forEach(x => { if (x && x.fp && x.data) { s.photos[x.fp] = x.data; saved.push(x.fp); } }); return send({ ok: true, ph: true, saved, bad: 0, codeVersion: 'v32 (golden)' }); }
       s.raw = body; s.ver = 's' + (++s.n); s.posts.push(who);
       return send({ ok: true, rev: String(p._rev || ''), length: body.length, ver: s.ver, codeVersion: 'v32 (golden)' });
     }
     if (act === 'meta') return send({ ok: true, meta: true, ver: s.ver, len: s.raw.length, inbox: s.inbox.length ? s.inbox.length + ':' + JSON.stringify(s.inbox).length : '', codeVersion: 'v32 (golden)' });
-    if (act === 'phhas') return send({ ok: true, ph: true, fps: [], codeVersion: 'v32 (golden)' });
+    if (act === 'phhas') { s.phCalls++; if (s.phFail > 0) { s.phFail--; return route.fulfill({ status: 500, headers: H, body: 'fail' }); } return send({ ok: true, ph: true, fps: Object.keys(s.photos), codeVersion: 'v32 (golden)' }); }
     if (act) return send({ ok: true });
     const snap = s.raw, inbox = s.inbox.slice();
     if (s.hold && s.hold.who === who) { const h = s.hold; s.hold = null; h.arrived(); await h.wait; }   // 이 기기의 받기 응답만 잠시 붙잡아 "동시 저장"을 만든다
@@ -188,7 +188,7 @@ function fakeServer(init) {
   s.ids = (k, f = 'items') => { const o = JSON.parse(s.raw); return k === 'expenses' ? (o.expenses || []).map(x => x.id) : ((o[k] || {})[f] || []).map(x => x.id); };
   return s;
 }
-async function device(browser, srv, who, seed) {
+async function device(browser, srv, who, seed, opt = {}) {
   const root = resolve(process.cwd());
   const ctx = await browser.newContext({ serviceWorkers: 'block' });
   await ctx.route('**/*', route => {
@@ -201,11 +201,12 @@ async function device(browser, srv, who, seed) {
   });
   const page = await ctx.newPage(), errs = [];
   page.on('pageerror', e => errs.push(String(e.message || e)));
-  await page.addInitScript(([d]) => {
+  await page.addInitScript(([d, o]) => {
     if (sessionStorage.getItem('golden_seeded')) return; sessionStorage.setItem('golden_seeded', '1');
     localStorage.setItem('meeting_budget_app_v1', JSON.stringify(d));
-    localStorage.setItem('srv_info_v1', JSON.stringify({ v: 'v32 (golden)', at: Date.now(), ms: 0 }));
-  }, [seed]);
+    if (!o.noVer) localStorage.setItem('srv_info_v1', JSON.stringify({ v: 'v32 (golden)', at: Date.now(), ms: 0 }));   // noVer = 서버 버전 기록이 없는 기기(새 기기·저장공간 정리)
+    Object.keys(o.ls || {}).forEach(k => localStorage.setItem(k, JSON.stringify(o.ls[k])));
+  }, [seed, opt]);
   await page.goto('http://golden.local/index.html', { waitUntil: 'load' });
   await page.waitForTimeout(1200);
   const sync = () => page.evaluate(() => window.AppSync.up(true));
@@ -258,6 +259,25 @@ try {
       const cpDev = await D.page.evaluate(() => ((JSON.parse(localStorage.getItem('coupons_app_v1') || '{}')).items || []).filter(x => x.calPending === true).length);
       add('동기화: 쿠폰 캘린더 표시(calPending)가 기기·시트에서 달라도 보내지 않음(시험 조건 확인)', true, cpSrv > 0 && cpDev === 0);
       allErrs.push(...D.errs); await D.ctx.close();
+    }
+    { // ④ [2026-12-13] 사진 따로 보관: phhas 확인이 실패해도 한 번 더 묻고, 버전 기록 없는 기기도 서버 응답으로 판단, 끝내 못 하면 이유를 남김(가짜 사진)
+      const photo = 'data:image/png;base64,' + 'R0xGOLDEN'.repeat(300);
+      const shop = { items: [{ id: 'sh_ph1', cat: 'fashion', item: '가짜 사진 셔츠', purchaseDate: '2027-01-08', photo, u: T(1) }], del: {} };
+      const run = async (label, phFail, o) => {
+        const srv = fakeServer(Object.assign(baseData(), { _rev: 'r0' })); srv.phFail = phFail;
+        const D = await device(browser, srv, 'P', baseData(), Object.assign({ ls: { shopping_history_app_v1: shop } }, o || {}));
+        await D.sync();
+        const st = await D.page.evaluate(() => ({ log: (window.AppSync.log ? window.AppSync.log() : [])[0] || {}, warn: localStorage.getItem('ph_inline_v1'), note: (document.getElementById('phWarnNote') || {}).textContent || '', ver: localStorage.getItem('srv_info_v1') }));
+        const raw = srv.raw, r = { inline: raw.indexOf('R0xGOLDEN') >= 0, mark: /"ph:[0-9a-z]+x/.test(raw), calls: srv.phCalls, posted: srv.posts.length > 0, st };
+        allErrs.push(...D.errs); await D.ctx.close(); return r;
+      };
+      const a = await run('1회 실패', 1);
+      add('사진: phhas 1회 실패 후 성공 → 다시 물어 원본엔 표시만(사진 안 넣음)', [true, false, true, 2, null, ''], [a.posted, a.inline, a.mark, a.calls, a.st.warn, a.st.note]);
+      const b = await run('계속 실패', 99);
+      add('사진: phhas 계속 실패 → 사진을 원본에 넣되 동기화 기록·설정 화면에 이유', [true, true, 2, true, true, true],
+        [b.posted, b.inline, b.calls, /사진 1장 원본에 포함: 사진 확인 실패/.test(String(b.st.log.why || '')), JSON.parse(b.st.warn || '{}').n === 1, /사진 1장을 시트 '사진' 탭 대신 원본에/.test(b.st.note)]);
+      const c = await run('버전 기록 없음', 0, { noVer: true });
+      add('사진: 서버 버전 기록 없는 기기도 phhas 응답으로 판단해 표시만 보냄', [true, false, true, true], [c.posted, c.inline, c.mark, /v32/.test(String(c.st.ver || ''))]);
     }
     add('동기화 시험 중 화면 오류 없음', [], allErrs);
   }, { waitMs: 300 });
