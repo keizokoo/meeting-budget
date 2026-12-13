@@ -166,19 +166,19 @@ add('합치기: 양쪽에만 있는 항목은 모두 남음(id 순서 무관)', 
    받기·합치기·보내기를 끝까지 돌린다. 외부 주소는 모두 막아 실제 시트·서버에 닿지 않는다. 데이터는 가짜 예시. */
 const GAS = 'https://script.google.com/macros/s/GOLDEN_FAKE/exec';
 function fakeServer(init) {
-  const s = { raw: JSON.stringify(init), ver: 's0', n: 0, posts: [], inbox: [], hold: null };
+  const s = { raw: JSON.stringify(init), ver: 's0', n: 0, posts: [], inbox: [], hold: null, photos: {}, phFail: 0, phCalls: 0 };   // photos = '사진' 탭, phFail = 앞으로 실패시킬 phhas 횟수
   s.handle = async (route, who) => {
     const req = route.request(), u = new URL(req.url()), act = u.searchParams.get('action');
     const H = { 'access-control-allow-origin': '*', 'content-type': 'application/json' };
     const send = o => route.fulfill({ status: 200, headers: H, body: typeof o === 'string' ? o : JSON.stringify(o) });
     if (req.method() === 'POST') {
       const body = req.postData() || '', p = JSON.parse(body);
-      if (Array.isArray(p._photoPut)) return send({ ok: true, ph: true, saved: 0, bad: 0, codeVersion: 'v32 (golden)' });
+      if (Array.isArray(p._photoPut)) { const saved = []; p._photoPut.forEach(x => { if (x && x.fp && x.data) { s.photos[x.fp] = x.data; saved.push(x.fp); } }); return send({ ok: true, ph: true, saved, bad: 0, codeVersion: 'v32 (golden)' }); }
       s.raw = body; s.ver = 's' + (++s.n); s.posts.push(who);
       return send({ ok: true, rev: String(p._rev || ''), length: body.length, ver: s.ver, codeVersion: 'v32 (golden)' });
     }
     if (act === 'meta') return send({ ok: true, meta: true, ver: s.ver, len: s.raw.length, inbox: s.inbox.length ? s.inbox.length + ':' + JSON.stringify(s.inbox).length : '', codeVersion: 'v32 (golden)' });
-    if (act === 'phhas') return send({ ok: true, ph: true, fps: [], codeVersion: 'v32 (golden)' });
+    if (act === 'phhas') { s.phCalls++; if (s.phFail > 0) { s.phFail--; return route.fulfill({ status: 500, headers: H, body: 'fail' }); } return send({ ok: true, ph: true, fps: Object.keys(s.photos), codeVersion: 'v32 (golden)' }); }
     if (act) return send({ ok: true });
     const snap = s.raw, inbox = s.inbox.slice();
     if (s.hold && s.hold.who === who) { const h = s.hold; s.hold = null; h.arrived(); await h.wait; }   // 이 기기의 받기 응답만 잠시 붙잡아 "동시 저장"을 만든다
@@ -188,7 +188,7 @@ function fakeServer(init) {
   s.ids = (k, f = 'items') => { const o = JSON.parse(s.raw); return k === 'expenses' ? (o.expenses || []).map(x => x.id) : ((o[k] || {})[f] || []).map(x => x.id); };
   return s;
 }
-async function device(browser, srv, who, seed) {
+async function device(browser, srv, who, seed, opt = {}) {
   const root = resolve(process.cwd());
   const ctx = await browser.newContext({ serviceWorkers: 'block' });
   await ctx.route('**/*', route => {
@@ -201,11 +201,12 @@ async function device(browser, srv, who, seed) {
   });
   const page = await ctx.newPage(), errs = [];
   page.on('pageerror', e => errs.push(String(e.message || e)));
-  await page.addInitScript(([d]) => {
+  await page.addInitScript(([d, o]) => {
     if (sessionStorage.getItem('golden_seeded')) return; sessionStorage.setItem('golden_seeded', '1');
     localStorage.setItem('meeting_budget_app_v1', JSON.stringify(d));
-    localStorage.setItem('srv_info_v1', JSON.stringify({ v: 'v32 (golden)', at: Date.now(), ms: 0 }));
-  }, [seed]);
+    if (!o.noVer) localStorage.setItem('srv_info_v1', JSON.stringify({ v: 'v32 (golden)', at: Date.now(), ms: 0 }));   // noVer = 서버 버전 기록이 없는 기기(새 기기·저장공간 정리)
+    Object.keys(o.ls || {}).forEach(k => localStorage.setItem(k, JSON.stringify(o.ls[k])));
+  }, [seed, opt]);
   await page.goto('http://golden.local/index.html', { waitUntil: 'load' });
   await page.waitForTimeout(1200);
   const sync = () => page.evaluate(() => window.AppSync.up(true));
@@ -259,14 +260,33 @@ try {
       add('동기화: 쿠폰 캘린더 표시(calPending)가 기기·시트에서 달라도 보내지 않음(시험 조건 확인)', true, cpSrv > 0 && cpDev === 0);
       allErrs.push(...D.errs); await D.ctx.close();
     }
+    { // ④ [2026-12-13] 사진 따로 보관: phhas 확인이 실패해도 한 번 더 묻고, 버전 기록 없는 기기도 서버 응답으로 판단, 끝내 못 하면 이유를 남김(가짜 사진)
+      const photo = 'data:image/png;base64,' + 'R0xGOLDEN'.repeat(300);
+      const shop = { items: [{ id: 'sh_ph1', cat: 'fashion', item: '가짜 사진 셔츠', purchaseDate: '2027-01-08', photo, u: T(1) }], del: {} };
+      const run = async (label, phFail, o) => {
+        const srv = fakeServer(Object.assign(baseData(), { _rev: 'r0' })); srv.phFail = phFail;
+        const D = await device(browser, srv, 'P', baseData(), Object.assign({ ls: { shopping_history_app_v1: shop } }, o || {}));
+        await D.sync();
+        const st = await D.page.evaluate(() => ({ log: (window.AppSync.log ? window.AppSync.log() : [])[0] || {}, warn: localStorage.getItem('ph_inline_v1'), note: (document.getElementById('phWarnNote') || {}).textContent || '', ver: localStorage.getItem('srv_info_v1') }));
+        const raw = srv.raw, r = { inline: raw.indexOf('R0xGOLDEN') >= 0, mark: /"ph:[0-9a-z]+x/.test(raw), calls: srv.phCalls, posted: srv.posts.length > 0, st };
+        allErrs.push(...D.errs); await D.ctx.close(); return r;
+      };
+      const a = await run('1회 실패', 1);
+      add('사진: phhas 1회 실패 후 성공 → 다시 물어 원본엔 표시만(사진 안 넣음)', [true, false, true, 2, null, ''], [a.posted, a.inline, a.mark, a.calls, a.st.warn, a.st.note]);
+      const b = await run('계속 실패', 99);
+      add('사진: phhas 계속 실패 → 사진을 원본에 넣되 동기화 기록·설정 화면에 이유', [true, true, 2, true, true, true],
+        [b.posted, b.inline, b.calls, /사진 1장 원본에 포함: 사진 확인 실패/.test(String(b.st.log.why || '')), JSON.parse(b.st.warn || '{}').n === 1, /사진 1장을 시트 '사진' 탭 대신 원본에/.test(b.st.note)]);
+      const c = await run('버전 기록 없음', 0, { noVer: true });
+      add('사진: 서버 버전 기록 없는 기기도 phhas 응답으로 판단해 표시만 보냄', [true, false, true, true], [c.posted, c.inline, c.mark, /v32/.test(String(c.st.ver || ''))]);
+    }
     add('동기화 시험 중 화면 오류 없음', [], allErrs);
   }, { waitMs: 300 });
 } catch (e) {
   results.push({ name: '동기화 시험 실행', ok: false, expected: '실행됨', actual: String(e && e.message || e).slice(0, 300) });
 }
 
-/* ===== [2026-12-10] 카드 실적 — 공통 알림 파서 사본(NP_parseCard) + CARDCALC(실적·혜택 제외 판정). 가짜 카드·가짜 문자만 =====
-   카드 설정 값(구간·제외 단어·혜택 규칙)은 실제 앱에선 데이터로 들어옴 — 여기 값은 시험용 가짜 예시. */
+/* ===== [2026-12-10] 카드 결제 — 공통 알림 파서 사본(NP_parseCard) + CARDCALC(카드 찾기·취소 연결·구독 자동 매칭, 2026-12-13 실적 계산 삭제). 가짜 카드·가짜 문자만 =====
+   카드 설정 값(끝번호)은 실제 앱에선 데이터로 들어옴 — 여기 값은 시험용 가짜 예시. */
 {
   const cc = { console: { log() {}, warn() {}, error() {} } };
   vm.createContext(cc);
@@ -285,36 +305,16 @@ try {
   add('카드 문자: 한 줄 문자(괄호 일시불)', ['신한|4*4*', 38000, '12:31', '가짜약국'], [sh.key, sh.amt, sh.time, sh.merch]);
   add('카드 문자: 1월 1일에 받은 12/31 문자 = 작년', '2026-12-31', P('[Web발신]\n하나(1*1*)승인\n9,900원 일시불\n12/31 23:50\n가짜몰', '2027-01-01T00:30:00.000Z').date);
   add('카드 문자: 승인 거절은 결제 아님', true, P('[Web발신]\n하나(1*1*)승인거절 한도초과 12,000원 12/10 12:30 가짜', R).reject);
-  /* 가짜 카드 3장(값은 시험용) */
-  const MG = { id: 'mg', tiers: [300000, 600000, 1000000], basis: 'month', excl: ['관리비', '국세', '상품권', '충전'], pats: ['하나|1*1*'] };
-  const BIZ = { id: 'bz', tiers: [300000, 400000, 800000], basis: 'month', excl: ['관리비'], pats: ['KB국민|2*2*'],
-    rule: { label: 'Biz Favorite', minPrev: 400000, minTx: 10000, tiers: [400000, 800000], areas: [
-      { name: '주유', cats: ['gas_skgs'], cap: 'spend', caps: [200000, 300000] },
-      { name: '할인점', cats: ['mart'], rate: 15, cap: 'won', caps: [15000, 20000] },
-      { name: '인터넷쇼핑몰', cats: ['online6'], rate: 15, cap: 'won', caps: [15000, 20000] }] } };
-  const WD = { id: 'wd', tiers: [400000, 800000, 1200000], basis: 'month', excl: ['관리비'], pats: ['하나|3*3*'],
-    rule: { label: '원더 할인', minPrev: 400000, tiers: [400000, 800000, 1200000], areas: [
-      { name: '음식점 DAY', cats: ['food_day'], rate: 5, caps: [4000, 6000, 10000] }, { name: '음식점 NIGHT', cats: ['food_night'], rate: 5, caps: [4000, 6000, 10000] },
-      { name: '딜리버리', cats: ['deliv'], rate: 5, caps: [4000, 6000, 10000] }, { name: '편의점', cats: ['cvs'], rate: 5, caps: [4000, 8000, 12000] },
-      { name: '네이버쇼핑', cats: ['naver'], rate: 5, caps: [4000, 6000, 10000] }, { name: '병원/약국', cats: ['hosp'], rate: 10, caps: [4000, 6000, 10000] },
-      { name: '간편결제', cats: ['easy'], rate: 5, caps: [4000, 6000, 10000] }] } };
-  /* [2026-12-11] 가맹점 분류 보강(카드사 거래내역은 이름이 잘려 옴) — 가짜 가맹점만 */
-  add('분류: 잘린 병원 이름(…정형외·한의·한방)은 병원', [true, true, true], ['가짜H정형외', '가짜한의', '가짜한방'].map(m => C.cats({ merch: m }).indexOf('hosp') >= 0));
-  add('분류: 쿠페이·쿠팡페이는 간편결제', [true, true], ['가짜쿠페이몰', '가짜쿠팡페이'].map(m => C.cats({ merch: m }).indexOf('easy') >= 0));
-  add('분류: 시각 있는 음식점(문자) 판정은 그대로', [['food', 'food_day'], ['food', 'food_night'], ['food']], [C.cats({ merch: '가짜국밥', time: '12:30' }), C.cats({ merch: '가짜국밥', time: '19:00' }), C.cats({ merch: '가짜국밥' })]);
-  add('시각 모름 칩: 시각·영역 없는 음식점만, DAY/NIGHT 영역이 있는 카드만', [['음식점 DAY', '음식점 NIGHT'], null, null, null, null],
-    [C.needTime(WD, { st: 'ok', merch: '가짜국밥' }), C.needTime(WD, { st: 'ok', merch: '가짜국밥', time: '12:00' }), C.needTime(WD, { st: 'ok', merch: '가짜국밥', area: '음식점 DAY' }), C.needTime(MG, { st: 'ok', merch: '가짜국밥' }), C.needTime(WD, { st: 'ok', merch: '가짜편의점 CU' })]);
+  /* 가짜 카드(값은 시험용). 2026-12-13 카드 탭·실적 계산(구간·혜택 제외) 삭제 → 실적 시험은 뺐고, 카드 찾기·취소 연결·구독 자동 매칭만 남김 */
+  const MG = { id: 'mg', pats: ['하나|1*1*'] }, BIZ = { id: 'bz', pats: ['KB국민|2*2*'] };
   let n = 0; const tx = (card, date, time, amt, merch, o) => Object.assign({ id: 't' + (++n), card, st: 'ok', date, time, amt, merch }, o || {});
-  const rows = p => p.rows.map(r => [r.inc, r.area, r.ben]);
-  add('카드 찾기: 처음 보는 끝번호는 못 찾음(→ 대기함)', ['mg', ''], [C.resolve([MG, BIZ, WD], '하나|1*1*'), C.resolve([MG, BIZ, WD], '하나|9*9*')]);
-  /* 손계산 — 관리비 제외: 가짜아파트관리비 200,000(제외) + 가짜식당 100,000 ⇒ 실적 100,000 */
-  const pm = C.perf(MG, [tx('mg', '2027-02-03', '09:00', 200000, '가짜아파트관리비'), tx('mg', '2027-02-04', '12:00', 100000, '가짜식당')], [], '2027-02');
-  add('실적: 관리비는 자동 제외', [100000, '실적 제외 항목: 관리비'], [pm.sum, pm.rows[0].why]);
-  /* 손계산 — 취소: 50,000 승인 + 같은 금액 취소 ⇒ 원 결제를 찾아 둘 다 실적에서 빠짐 ⇒ 30,000만 남음 */
+  add('카드 찾기: 처음 보는 끝번호는 못 찾음(→ 카드 없이 기록)', ['mg', ''], [C.resolve([MG, BIZ], '하나|1*1*'), C.resolve([MG, BIZ], '하나|9*9*')]);
+  /* 취소: 50,000 승인 + 같은 금액 취소 ⇒ 같은 카드·같은 금액·비슷한 가맹점의 원 결제(a1)를 찾음 */
   { const a1 = tx('mg', '2027-02-05', '19:00', 50000, '가짜한우'), a2 = tx('mg', '2027-02-06', '12:00', 30000, '가짜분식'), c1 = tx('mg', '2027-02-05', '21:00', 50000, '가짜한우', { cancel: true });
-    const oid = C.findCancel([a1, a2, c1], c1); a1.link = c1.id; c1.link = a1.id;
-    add('취소: 같은 결제를 찾아 실적에서 뺌', [a1.id, 30000], [oid, C.perf(MG, [a1, a2, c1], [], '2027-02').sum]); }
-  add('구독: 가맹점이 구독 이름과 맞으면 그 구독', 's1', C.subMatch([{ id: 's0', name: '가짜뮤직', active: true }, { id: 's1', name: '가짜플릭스', active: true }], { merch: '가짜플릭스' }));
+    add('취소: 같은 결제를 찾음', a1.id, C.findCancel([a1, a2, c1], c1));
+    /* 카드를 못 찾은 결제끼리(card '')도 취소 연결 */
+    const u1 = tx('', '2027-02-07', '10:00', 12000, '가짜가게'), u2 = tx('', '2027-02-07', '11:00', 12000, '가짜가게', { cancel: true });
+    add('취소: 카드를 못 찾은 결제끼리도 연결', u1.id, C.findCancel([u1, u2], u2)); }
   /* [2026-12-12] 구독·보험 카드 자동 매칭 — 가짜 항목·가짜 결제만. 예정일 ±3일 · 금액(표시/실부담) · 키워드 · 한 결제는 한 항목에만 */
   { const E = (key, due, kws, amts) => ({ key, due, kws, amts, cardId: '' }), T = (id, date, amt, merch, o) => Object.assign({ id, st: 'ok', date, amt, merch, card: 'mg' }, o || {});
     const sa = (es, ts) => { const r = C.subAuto(es, ts); return { auto: r.auto.map(x => x.key + '=' + x.txId), ask: r.ask.map(x => x.key + ':' + x.why + ':' + x.txIds.join('+')) }; };
@@ -331,44 +331,10 @@ try {
     add('구독 매칭: 가맹점이 다르면 후보 아님', { auto: [], ask: [] }, sa([E('a|2027-03', '2027-03-11', ['가짜통신'], [16500])], [T('t1', '2027-03-11', 16500, '전혀다른가게')]));
     add('키워드: 이름에서 자동 + 별칭(SKT↔SK텔레콤, 넷플릭스↔NETFLIX)', [true, true, true], [C.subKw({ name: 'SKT가짜폰' }).indexOf('sk텔레콤') >= 0, C.subKw({ name: '넷플릭스(가짜)' }).indexOf('netflix') >= 0, C.subKw({ name: '가짜뮤직' }).indexOf('가짜뮤직') >= 0]);
     add('키워드: 직접 적으면 그것만', ['가짜상호', '가짜b'], C.subKw({ name: 'SKT', kw: '가짜상호, 가짜B' }));
-    add('카드 아닌 결제수단은 제외(계좌·현금·빈칸)', [true, true, true, false], ['계좌이체', '현금', '', 'MG'].map(c => C.subNonCard(c))); }
-  add('회의비 강조: 평일 식당·카페만(주말·주유는 아님)', [true, true, false, false], [C.mtHint({ date: '2027-02-04', merch: '가짜국밥' }), C.mtHint({ date: '2027-02-04', merch: '가짜커피' }), C.mtHint({ date: '2027-02-06', merch: '가짜국밥' }), C.mtHint({ date: '2027-02-04', merch: 'SK가짜주유소' })]);
-  /* 손계산 — Biz: 1월 일반 결제 39만/41만 → 2월 이마트 가짜점 50,000
-     39만 = 전월 40만 미만 → 적립 없음 → 실적 포함(50,000) / 41만 → 15% 적립 7,500(한도 1.5만 안) → 실적 제외(0) */
-  const bizPrev = a => tx('bz', '2027-01-10', '12:00', a, '가짜백화점');
-  add('Biz: 전월 39만 → 적립 없음(실적 포함) / 41만 → 적립 받은 결제 제외', [50000, 0],
-    [C.perf(BIZ, [bizPrev(390000), tx('bz', '2027-02-02', '12:00', 50000, '이마트 가짜점')], [], '2027-02').sum, C.perf(BIZ, [bizPrev(410000), tx('bz', '2027-02-02', '12:00', 50000, '이마트 가짜점')], [], '2027-02').sum]);
-  /* 손계산 — 건당 1만원 이상만 적립: 9,000 → 포함 / 10,000 → 1,500 적립 → 제외 ⇒ 실적 9,000 */
-  const pb2 = C.perf(BIZ, [bizPrev(410000), tx('bz', '2027-02-02', '12:00', 9000, '홈플러스 가짜점'), tx('bz', '2027-02-03', '12:00', 10000, '홈플러스 가짜점')], [], '2027-02');
-  add('Biz: 건당 9천원은 포함·1만원은 적립(제외)', [9000, [true, false]], [pb2.sum, pb2.rows.map(r => r.inc)]);
-  /* 손계산 — 한도 1.5만점: 80,000×15% = 12,000(제외) → 30,000×15% = 4,500 중 남은 3,000(제외, 한도 다 씀) → 20,000 포함 ⇒ 실적 20,000 */
-  const pb3 = C.perf(BIZ, [bizPrev(410000), tx('bz', '2027-02-02', '10:00', 80000, '롯데마트 가짜점'), tx('bz', '2027-02-03', '10:00', 30000, '롯데마트 가짜점'), tx('bz', '2027-02-04', '10:00', 20000, '롯데마트 가짜점')], [], '2027-02');
-  add('Biz: 할인점 한도 소진 전 제외·소진 후 포함', [20000, [[false, '할인점', 12000], [false, '할인점', 3000], [true, '할인점', 0]]], [pb3.sum, rows(pb3)]);
-  /* 손계산 — 전월 81만(80만 이상 구간) → 한도 2만점: 120,000×15% = 18,000 → 20,000×15% = 3,000 중 남은 2,000 → 10,000 포함 ⇒ 실적 10,000 */
-  const pb4 = C.perf(BIZ, [bizPrev(810000), tx('bz', '2027-02-02', '10:00', 120000, '이마트 가짜점'), tx('bz', '2027-02-03', '10:00', 20000, '이마트 가짜점'), tx('bz', '2027-02-04', '10:00', 10000, '이마트 가짜점')], [], '2027-02');
-  add('Biz: 80만 이상 구간은 한도 2만점', [10000, [12000 + 6000, 2000, 0]], [pb4.sum, pb4.rows.map(r => r.ben)]);
-  /* 손계산 — 할인점 온라인몰(이마트몰)은 적립 제외 → 실적 포함 50,000 / SK 주유 월 20만원까지: 150,000(제외) + 100,000(남은 50,000 → 제외) + 30,000(포함) ⇒ 50,000 + 30,000 = 80,000 */
-  const pb5 = C.perf(BIZ, [bizPrev(410000), tx('bz', '2027-02-02', '10:00', 50000, '이마트몰'), tx('bz', '2027-02-03', '10:00', 150000, 'SK에너지 가짜주유소'), tx('bz', '2027-02-04', '10:00', 100000, 'SK에너지 가짜주유소'), tx('bz', '2027-02-05', '10:00', 30000, 'SK에너지 가짜주유소')], [], '2027-02');
-  add('Biz: 할인점 온라인몰은 실적 포함 · 주유는 월 20만원 결제분까지 제외', [80000, [true, false, false, true]], [pb5.sum, pb5.rows.map(r => r.inc)]);
-  /* 손계산 — 원더(전월 41만 → 구간 40만): 편의점 한도 4,000
-     CU 50,000 → 2,500(제외) · GS25 40,000 → 2,000 중 남은 1,500(제외, 한도 다 씀) · 세븐일레븐 10,000 → 포함
-     국밥 16:59 = 음식점 DAY 1,000(제외) · 17:00 = 음식점 NIGHT 1,000(제외)
-     네이버페이로 CU 30,000 = 편의점 영역(개별 영역 우선, 간편결제 아님) → 편의점 한도 다 씀 → 포함 ⇒ 실적 10,000 + 30,000 = 40,000 */
-  const wPrev = a => tx('wd', '2027-01-10', '12:00', a, '가짜백화점');
-  const pw = C.perf(WD, [wPrev(410000), tx('wd', '2027-02-01', '10:00', 50000, 'CU 가짜점'), tx('wd', '2027-02-02', '10:00', 40000, 'GS25 가짜점'), tx('wd', '2027-02-03', '10:00', 10000, '세븐일레븐 가짜점'),
-    tx('wd', '2027-02-04', '16:59', 20000, '가짜국밥'), tx('wd', '2027-02-04', '17:00', 20000, '가짜국밥'), tx('wd', '2027-02-05', '12:00', 30000, 'CU 가짜역점', { pay: '네이버페이' })], [], '2027-02');
-  add('원더: 편의점 한도 소진 전·후', [[false, '편의점', 2500], [false, '편의점', 1500], [true, '편의점', 0]], rows(pw).slice(0, 3));
-  add('원더: 17:00 경계(16:59 = DAY, 17:00 = NIGHT)', ['음식점 DAY', '음식점 NIGHT'], [pw.rows[3].area, pw.rows[4].area]);
-  add('원더: 네이버페이로 편의점 결제 = 편의점 영역(개별 영역 우선)', ['편의점', true], [pw.rows[5].area, pw.rows[5].inc]);
-  add('원더: 실적 합계·편의점 한도 표시', [40000, 4000, 4000], [pw.sum, pw.areas.find(a => a.name === '편의점').used, pw.areas.find(a => a.name === '편의점').cap]);
-  /* 손계산 — 원더 전월 39만 → 혜택 없음 → CU 50,000·국밥 20,000 모두 포함 ⇒ 70,000 */
-  add('원더: 전월 39만이면 혜택 없음(전부 실적 포함)', 70000, C.perf(WD, [wPrev(390000), tx('wd', '2027-02-01', '10:00', 50000, 'CU 가짜점'), tx('wd', '2027-02-04', '12:00', 20000, '가짜국밥')], [], '2027-02').sum);
-  /* 손계산 — 카드사 확인값(전월 말일 기준 39만)이 앱 추정(41만)보다 우선 → 혜택 없음 → 50,000 포함 */
-  add('원더: 카드사 확인값이 전월 실적 추정보다 우선', 50000, C.perf(WD, [wPrev(410000), tx('wd', '2027-02-01', '10:00', 50000, 'CU 가짜점')], [{ card: 'wd', month: '2027-01', amt: 390000, asOf: '2027-01-31' }], '2027-02').sum);
-  /* 손계산 — 칩으로 직접 정함: 자동 제외(관리비)를 '포함'으로 ⇒ 200,000 */
-  add('칩으로 직접 정한 값이 자동 판정보다 우선', 200000, C.perf(MG, [tx('mg', '2027-02-03', '09:00', 200000, '가짜아파트관리비', { inPerf: true })], [], '2027-02').sum);
-  /* 손계산 — 3개월 평균: 12월 30만·1월 0·2월 60만 ⇒ (30+0+60)/3 = 30만 */
-  add('3개월 평균 기준 카드', 300000, C.cardState({ id: 'cj', tiers: [300000], basis: 'avg3', excl: [] }, [tx('cj', '2026-12-10', '', 300000, '가짜'), tx('cj', '2027-02-10', '', 600000, '가짜')], [], '2027-02').base);
+    add('카드 아닌 결제수단은 제외(계좌·현금·빈칸)', [true, true, true, false], ['계좌이체', '현금', '', 'MG'].map(c => C.subNonCard(c)));
+    /* 2026-12-13: 카드를 못 찾은 결제(card '')도 항목의 카드와 상관없이 후보 — 처음 보는 끝번호로 온 문자도 구독 자동 체크에 씀 */
+    add('구독 매칭: 카드를 못 찾은 결제도 자동(항목 카드가 정해져 있어도)', { auto: ['a|2027-03=t1'], ask: [] }, sa([{ key: 'a|2027-03', due: '2027-03-11', kws: ['가짜통신'], amts: [16500], cardId: 'mg' }], [T('t1', '2027-03-11', 16500, '가짜통신', { card: '' })]));
+    add('구독 매칭: 다른 카드로 찾은 결제는 후보 아님', { auto: [], ask: [] }, sa([{ key: 'a|2027-03', due: '2027-03-11', kws: ['가짜통신'], amts: [16500], cardId: 'mg' }], [T('t1', '2027-03-11', 16500, '가짜통신', { card: 'bz' })])); }
 }
 /* ===== [2026-12-12] 구독·보험 카드 자동 체크 — 실제 앱에서(가짜 항목·가짜 결제): 자동 체크 → 직접 해제는 같은 달 다시 안 켬 → 승인 → 취소된 결제는 체크 풀림 ===== */
 try {
@@ -410,7 +376,8 @@ try {
     if (errs.length) add('구독 자동 체크 앱 시험: 화면 오류 없음', [], errs);
   });
 } catch (e) { add('구독 자동 체크 앱 시험 실행', 'ok', String(e && e.message || e).slice(0, 160)); }
-/* ===== [2026-12-10] 카드 실적 — 실제 앱에서 등록대기(카드 설정) → 문자 넣기 → 처음 보는 번호 고르기 → 회의비로 → 취소 → 구독 결제됨 ===== */
+/* ===== [2026-12-10 → 2026-12-13] 카드 결제 기록 — 실제 앱에서 등록대기(카드 설정) → 문자 넣기 → 처음 보는 번호(카드 없이 기록) → 취소 연결 → 구독 자동 체크 =====
+   2026-12-13 카드 탭·실적·[회의비로]·카드사 확인 실적(cardref) 삭제 → 화면 없이 구독·보험 자동 체크용 기록만 남음. */
 try {
   await withApp('index.html', async (page, errs) => {
     await page.clock.setFixedTime(new Date('2026-12-12T03:00:00Z'));   /* 구독 자동 체크는 오늘 기준 이번·지난달만 보므로 시험 날짜를 고정 */
@@ -418,63 +385,74 @@ try {
       const U = '2027-01-01T00:00:00.000Z', X = window.AppExtras, A = window.AppCardPerf, out = {};
       X.importSync({ inbox: [
         { kind: 'cardcfg', item: { id: 'cd_g_mg', iss: '하나', name: '가짜 MG', pats: ['하나|1*1*'], tiers: [300000, 600000], excl: ['관리비'], u: U } },
-        { kind: 'cardcfg', item: { id: 'cd_g_kb', iss: 'KB국민', name: '가짜 KB', pats: [], tiers: [300000], excl: [], u: U } },
         { kind: 'cardref', item: { card: '가짜 MG', month: '2026-12', amt: 123000, asOf: '2026-12-15', u: U } }],
-        subs: { items: [{ id: 'sb_g1', name: '가짜플릭스', day: 10, amount: 9900, cat: '구독', card: '가짜 MG', u: U }], pays: [], cfg: {}, del: {} } });
+        subs: { items: [{ id: 'sb_g1', name: '가짜플릭스', day: 10, amount: 9900, cat: '구독', card: '가짜 MG', u: U },
+          { id: 'sb_g2', name: '가짜통신', day: 10, amount: 38000, cat: '통신', card: '가짜 MG', u: U }], pays: [], cfg: {}, del: {} } });
       const R = '2026-12-10T03:00:00.000Z';
       out.r1 = A.ingest([
         { id: 'g1', recv: R, text: '[Web발신]\n하나(1*1*)승인\n홍*동\n86,000원 일시불\n12/10 12:30\n가짜국밥\n누적***원' },
         { id: 'g2', recv: R, text: '[Web발신]\n하나(1*1*)승인\n홍*동\n9,900원 일시불\n12/10 08:05\n가짜플릭스' },
-        { id: 'g3', recv: R, text: '[Web발신]\n하나(1*1*)승인\n홍*동\n200,000원 일시불\n12/10 09:10\n가짜아파트관리비' },
-        { id: 'g4', recv: R, text: '[Web발신]\nKB국민카드2*2*승인\n홍*동님\n38,000원 일시불\n12/10 13:05\n가짜초밥' },
+        { id: 'g4', recv: R, text: '[Web발신]\nKB국민카드2*2*승인\n홍*동님\n38,000원 일시불\n12/10 13:05\n가짜통신' },
         { id: 'g1', recv: R, text: '(같은 id 다시)' }]);
       const S = () => A.state(), T = id => S().txs.find(t => t.id === 'ct_' + id);
-      out.st = ['g1', 'g2', 'g3', 'g4'].map(i => T(i).st);
-      A.pick('ct_g4', 'cd_g_kb');
-      out.picked = [T('g4').st, S().cards.find(c => c.id === 'cd_g_kb').pats];
-      A.toMeeting('ct_g1');
-      const mtId = T('g1').mt; out.mtIn = window.AppMeeting.list().some(e => e.id === mtId && e.amount === 86000);
+      out.st = ['g1', 'g2', 'g4'].map(i => [T(i).st, T(i).card]);
       out.r2 = A.ingest([{ id: 'g5', recv: R, text: '[Web발신]\n하나(1*1*)취소\n홍*동\n86,000원\n12/10 21:03\n가짜국밥' }]);
-      out.mtGone = !window.AppMeeting.list().some(e => e.id === mtId);
       out.link = [T('g1').link, T('g5').link];
-      out.sum = A.perf('cd_g_mg', '2026-12').sum;
       await new Promise(res => setTimeout(res, 400));   /* 자동 체크는 문자 처리 직후 한 번 따로 돌아요 */
-      out.sub = ((X.exportSync().subs || {}).pays || []).filter(p => p.itemId === 'sb_g1' && p.month === '2026-12' && p.done).length;
-      out.ref = S().refs.map(x => [x.card, x.month, x.amt]);
+      const pays = (X.exportSync().subs || {}).pays || [], P = id => pays.find(p => p.itemId === id && p.month === '2026-12');
+      out.sub = [P('sb_g1') && P('sb_g1').done, P('sb_g1') && P('sb_g1').auto && P('sb_g1').auto.tx, P('sb_g2') && P('sb_g2').done, P('sb_g2') && P('sb_g2').auto && P('sb_g2').auto.tx];
+      out.ref = S().refs.length;
       out.sync = Object.keys(X.exportSync().cards || {}).sort();
+      out.ui = [!!document.getElementById('cardView'), !!document.querySelector('[data-mode="card"]'), typeof window.renderCard];
       return out;
     });
-    /* 손계산 — g1 국밥 86,000·g2 구독 9,900·g3 관리비(제외)는 자동 등록, g4는 처음 보는 KB 번호 → 대기 → 고르면 등록·번호 기억.
-       g1을 회의비로 → 취소 문자 g5 → g1과 연결되고 회의비에서도 빠짐. MG 12월 실적 = 9,900(구독)만 */
-    add('카드 실적 앱 시험: 자동 등록·대기함', [{ ok: 3, wait: 1, cancel: 0, dup: 1, skip: 0 }, ['ok', 'ok', 'ok', 'wait']], [r.r1, r.st]);
-    add('카드 실적 앱 시험: 처음 보는 번호를 고르면 등록·기억', ['ok', ['KB국민|2*2*']], r.picked);
-    add('카드 실적 앱 시험: 회의비로 → 취소 문자면 실적·회의비 모두에서 빠짐', [true, { ok: 0, wait: 0, cancel: 1, dup: 0, skip: 0 }, true, ['ct_g5', 'ct_g1'], 9900], [r.mtIn, r.r2, r.mtGone, r.link, r.sum]);
-    add('카드 실적 앱 시험: 구독 결제됨·카드사 확인값·동기화 묶음', [1, [['cd_g_mg', '2026-12', 123000]], ['cards', 'del', 'refs', 'txs']], [r.sub, r.ref, r.sync]);
-    add('카드 실적 앱 시험 중 화면 오류 없음', [], errs);
+    /* 손계산 — g1 국밥·g2 플릭스는 MG로 기록, g4는 처음 보는 KB 번호 → 카드 없이 기록(대기함 아님). g5 취소 → g1과 서로 연결.
+       구독: 가짜플릭스 9,900(12/10) ← g2 / 가짜통신 38,000(12/10, 항목 카드 = MG) ← g4(카드 없음이라 후보) → 둘 다 자동 체크 */
+    add('카드 결제 앱 시험: 문자 기록(처음 보는 카드도 카드 없이 기록)', [{ ok: 3, wait: 0, cancel: 0, dup: 1, skip: 0 }, [['ok', 'cd_g_mg'], ['ok', 'cd_g_mg'], ['ok', '']]], [r.r1, r.st]);
+    add('카드 결제 앱 시험: 취소 문자는 원 결제와 서로 연결', [{ ok: 0, wait: 0, cancel: 1, dup: 0, skip: 0 }, ['ct_g5', 'ct_g1']], [r.r2, r.link]);
+    add('카드 결제 앱 시험: 구독 자동 체크(카드를 못 찾은 결제 포함)', [true, 'ct_g2', true, 'ct_g4'], r.sub);
+    add('카드 결제 앱 시험: 카드사 실적(cardref)은 더 받지 않음 · 동기화 묶음은 그대로', [0, ['cards', 'del', 'refs', 'txs']], [r.ref, r.sync]);
+    add('카드 결제 앱 시험: 카드 탭 화면·메뉴 없음', [false, false, 'undefined'], r.ui);
+    add('카드 결제 앱 시험 중 화면 오류 없음', [], errs);
   }, { waitMs: 800 });
 } catch (e) {
-  results.push({ name: '카드 실적 앱 시험 실행', ok: false, expected: '실행됨', actual: String(e && e.message || e).slice(0, 300) });
+  results.push({ name: '카드 결제 앱 시험 실행', ok: false, expected: '실행됨', actual: String(e && e.message || e).slice(0, 300) });
 }
 
-/* ===== [2026-12-11] 카드 거래내역 등록대기(cardtx) — 가짜 카드·가짜 가맹점·가짜 금액만 ===== */
+/* ===== [2026-12-13] 예전 대기함(카드만 못 찾은 결제)은 카드 없이 기록으로 풀려 구독 자동 체크에 쓰임 (가짜 결제) ===== */
+try {
+  await withApp('index.html', async (page, errs) => {
+    await page.clock.setFixedTime(new Date('2026-12-12T03:00:00Z'));
+    const U = '2027-01-01T00:00:00.000Z';
+    const cards = { cards: [], refs: [], del: {}, txs: [
+      { id: 'ct_old1', card: '', key: '하나|8*8*', date: '2026-12-05', time: '09:00', amt: 16500, merch: '가짜통신', st: 'wait', why: '처음 보는 카드 번호(하나 8*8*) 확인 필요', u: U },
+      { id: 'ct_old2', card: '', key: '하나|8*8*', date: '2026-12-05', time: '', amt: 7000, merch: '가짜가게', st: 'wait', why: '처음 보는 카드 번호(하나 8*8*) · 날짜·시각 확인 필요', u: U }] };
+    const subs = { items: [{ id: 'sa', name: '가짜통신', day: 5, amount: 16500, cat: '통신', card: '가짜카드', u: U }], pays: [], cfg: {}, del: {} };
+    await page.evaluate(({ subs, cards }) => { localStorage.setItem('subscriptions_v1', JSON.stringify(subs)); localStorage.setItem('card_perf_v1', JSON.stringify(cards)); }, { subs, cards });
+    await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(800);
+    const r = await page.evaluate(async () => {
+      const A = window.AppCardPerf; A.subSync(); await new Promise(res => setTimeout(res, 300));
+      const T = id => A.state().txs.find(t => t.id === id), p = A.subState().pays.find(x => x.id === 'sa|2026-12');
+      return { st: [T('ct_old1').st, T('ct_old2').st], sub: [p && p.done, p && p.auto && p.auto.tx] };
+    });
+    add('예전 대기함: 카드만 못 찾은 결제는 풀리고, 날짜도 불확실한 결제는 그대로', ['ok', 'wait'], r.st);
+    add('예전 대기함: 풀린 결제로 구독 자동 체크', [true, 'ct_old1'], r.sub);
+    add('예전 대기함 풀기 시험 중 화면 오류 없음', [], errs);
+  });
+} catch (e) { add('예전 대기함 풀기 시험 실행', 'ok', String(e && e.message || e).slice(0, 160)); }
+
+/* ===== [2026-12-11] 카드 거래내역 등록대기(cardtx) — 가짜 카드·가짜 가맹점·가짜 금액만. 2026-12-13 실적 시험은 뺐고 기록·중복·취소 연결만 ===== */
 try {
   await withApp('index.html', async (page, errs) => {
     const r = await page.evaluate(async () => {
       const U1 = '2027-03-01T00:00:00.000Z', U2 = '2027-03-02T00:00:00.000Z', X = window.AppExtras, A = window.AppCardPerf, out = {};
-      const rule = { label: '가짜혜택', minPrev: 400000, tiers: [400000], areas: [
-        { name: '음식점 DAY', cats: ['food_day'], rate: 5, caps: [10000] }, { name: '음식점 NIGHT', cats: ['food_night'], rate: 5, caps: [10000] },
-        { name: '병원/약국', cats: ['hosp'], rate: 10, caps: [10000] }, { name: '간편결제', cats: ['easy'], rate: 5, caps: [10000] }] };
-      const cfg = { kind: 'cardcfg', item: { id: 'cd_x1', iss: '하나', name: '가짜 원더', pats: ['하나|7*7*'], tiers: [400000], basis: 'month', excl: [], rule, u: U1 } };
-      const ref = { kind: 'cardref', item: { card: '가짜 원더', month: '2027-01', amt: 500000, asOf: '2027-01-31', u: U1 } };
+      const cfg = { kind: 'cardcfg', item: { id: 'cd_x1', iss: '하나', name: '가짜 원더', pats: ['하나|7*7*'], tiers: [400000], basis: 'month', excl: [], u: U1 } };
       const R = '2027-02-12T03:00:00.000Z';
-      X.importSync({ inbox: [cfg, ref] });
+      X.importSync({ inbox: [cfg] });
       A.ingest([{ id: 'sx1', recv: R, text: '[Web발신]\n하나(7*7*)승인\n홍*동\n31,000원 일시불\n02/08 12:30\n가짜식당\n누적***원' }]);   // 문자로 먼저 들어온 결제(카드 설정 뒤)
       const tx = (id, o) => ({ kind: 'cardtx', item: Object.assign({ id, card: 'cd_x1', date: '2027-02-10', src: '가짜 거래내역', u: U1 }, o) });
       X.importSync({ inbox: [
         tx('t1', { merch: '가짜H정형외', amt: 50000 }),
-        tx('t2', { merch: '쿠페이-가짜몰', amt: 30000 }),
-        tx('t3', { merch: '가짜식당 국밥', amt: 40000 }),
-        tx('t4', { merch: '가짜식당 갈비', amt: 60000, area: '음식점 DAY' }),
         tx('t5', { merch: '가짜카페일', amt: 20000 }),
         tx('t6', { merch: '가짜카페일', amt: -20000 }),
         tx('t7', { merch: '가짜없는곳', amt: -7000 }),
@@ -483,70 +461,39 @@ try {
         tx('t10', { merch: '가짜식당', amt: 31000, date: '2027-02-08' }),
         tx('t11', { merch: '가짜카페이', amt: 5000, card: '7*7*' })] });
       const S = () => A.state(), T = id => S().txs.find(t => t.id === 'cx_' + id);
-      out.st = ['t1', 't2', 't3', 't4', 't5', 't6', 't7', 't8', 't11'].map(i => T(i) && T(i).st);
+      out.st = ['t1', 't5', 't6', 't7', 't8', 't11'].map(i => T(i) && T(i).st);
       out.cancel = [T('t6').cancel, T('t6').amt, T('t6').link === 'cx_t5', T('t5').link === 'cx_t6'];
       out.t7 = [T('t7').st, /원 결제 없음/.test(T('t7').why)];
       out.t8 = [T('t8').st, T('t8').card];
-      const P = A.perf('cd_x1', '2027-02'), row = id => P.rows.find(x => x.id === 'cx_' + id);
-      out.areas = [row('t1').area, row('t2').area, row('t3').area, row('t4').area];
-      out.sum = P.sum;
-      out.chip = [/시각 모름 — DAY\/NIGHT 확인/.test(A.chipHtml('cx_t3')), /시각 모름/.test(A.chipHtml('cx_t4')), /시각 모름/.test(A.chipHtml('cx_t1'))];
+      out.t11 = T('t11').card;
       out.sms = [S().txs.filter(t => t.date === '2027-02-08').length, S().txs.find(t => t.id === 'ct_sx1').st, [T('t9'), T('t10')].filter(Boolean).length];
       out.mt = S().txs.filter(t => t.mt).length;
       const n0 = S().txs.length;
       out.again = [A.importTx([tx('t1', { merch: '가짜H정형외', amt: 50000 }).item]), A.importTx([tx('t99', { merch: '가짜H정형외', amt: 50000 }).item])];
       out.n = S().txs.length - n0;
-      S().del['cx_t2'] = U2; S().txs.splice(S().txs.findIndex(t => t.id === 'cx_t2'), 1);
-      out.del = [A.importTx([tx('t2', { merch: '쿠페이-가짜몰', amt: 30000, u: '2027-03-09T00:00:00.000Z' }).item]).dup, !T('t2')];
-      out.upd = [A.importTx([tx('t3', { merch: '가짜식당 국밥', amt: 41000, u: U2 }).item]).upd, T('t3').amt, A.importTx([tx('t3', { merch: '가짜식당 국밥', amt: 99000, u: U1 }).item]).dup, T('t3').amt];
+      S().del['cx_t1'] = U2; S().txs.splice(S().txs.findIndex(t => t.id === 'cx_t1'), 1);
+      out.del = [A.importTx([tx('t1', { merch: '가짜H정형외', amt: 50000, u: '2027-03-09T00:00:00.000Z' }).item]).dup, !T('t1')];
+      out.upd = [A.importTx([tx('t11', { merch: '가짜카페이', amt: 5500, card: '7*7*', u: U2 }).item]).upd, T('t11').amt, A.importTx([tx('t11', { merch: '가짜카페이', amt: 99000, card: '7*7*', u: U1 }).item]).dup, T('t11').amt];
       out.bad = A.importTx([{ id: 'z', card: 'cd_x1', date: '2027-02-10', amt: 1000, merch: '가짜' }, { id: 'z2', card: 'cd_x1', date: '02/10', amt: 1000, merch: '가짜', u: U1 }]).skip;
       return out;
     });
-    /* 같은 날 같은 금액·가맹점 줄이 두 번 오면(t9 = 문자와 같은 결제, t10 = 같은 날 또 한 번 결제한 것) 기존 결제 한 건당 한 줄만 "같은 결제"로 보므로 둘 중 한 줄만 건너뛰고 한 줄은 들어옴.
-       손계산 — 전월 확인값 50만(≥40만)이라 혜택 켜짐. t1 병원 5만→혜택 5,000(추정)·t2 쿠페이 3만→간편결제 1,500 → 둘 다 실적 제외, t3 시각 없는 음식점 4만 → 음식점 일반이라 영역 없음 → 실적 포함,
-       t4 area 지정 음식점 DAY 6만 → 혜택 3,000 → 제외, t5·t6 승인·취소 쌍 → 둘 다 빠짐, t7 원 결제 없는 취소·t8 모르는 카드 → 대기함(실적 영향 없음). t10 시각 없는 음식점 3.1만 → 음식점 일반이라 포함, t9는 문자(12:30 DAY, 혜택 제외 추정)와 같은 결제라 건너뜀. 합계 = t3 40,000 + t10 31,000 + t11(끝번호 7*7*로 찾은 카페) 5,000 = 76,000 */
-    add('cardtx: 자동 등록·대기함(알 수 없는 카드 → 대기함, 끝번호로 카드 찾기)', ['ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'wait', 'wait', 'ok'], r.st);
+    /* 같은 날 같은 금액·가맹점 줄이 두 번 오면(t9 = 문자와 같은 결제, t10 = 같은 날 또 한 번 결제한 것) 기존 결제 한 건당 한 줄만 "같은 결제"로 보므로 한 줄만 건너뛰고 한 줄은 들어옴.
+       t7 원 결제 없는 취소 → 'wait'(쓰지 않음). t8 모르는 카드 → 카드 없이 'ok'(구독 매칭용). t11 끝번호 7*7* → cd_x1 */
+    add('cardtx: 기록(모르는 카드도 카드 없이 기록, 원 결제 없는 취소만 대기)', ['ok', 'ok', 'ok', 'wait', 'ok', 'ok'], r.st);
     add('cardtx: 승인 후 취소 쌍은 서로 연결', [true, 20000, true, true], r.cancel);
-    add('cardtx: 원 결제 없는 취소는 "원 결제 없음"으로 대기함', ['wait', true], r.t7);
-    add('cardtx: 알 수 없는 카드는 카드 없이 대기함', ['wait', ''], r.t8);
-    add('cardtx: 잘린 병원·쿠페이 분류, 음식점은 시각 없으면 일반, area 지정은 그대로', ['병원/약국', '간편결제', '', '음식점 DAY'], r.areas);
-    add('cardtx: 실적 합계(혜택·취소 쌍 제외)', 76000, r.sum);
-    add('cardtx: 시각 모름 칩은 시각·영역 없는 음식점에만', [true, false, false], r.chip);
+    add('cardtx: 원 결제 없는 취소는 "원 결제 없음"으로 대기', ['wait', true], r.t7);
+    add('cardtx: 알 수 없는 카드는 카드 없이 기록', ['ok', ''], r.t8);
+    add('cardtx: 끝번호로 카드 찾기', 'cd_x1', r.t11);
     add('cardtx: 문자로 먼저 들어온 같은 결제와 겹치지 않음(가맹점 앞부분만 와도), 같은 날 또 한 번 결제한 줄은 들어옴', [2, 'ok', 1], r.sms);
     add('cardtx: 회의비로 자동 전송 안 함', 0, r.mt);
     add('cardtx: 다시 넣어도·id만 달라도 중복', [[1, 1], 0], [r.again.map(x => x.dup), r.n]);
     add('cardtx: 앱에서 지운 거래는 되살리지 않음', [1, true], r.del);
-    add('cardtx: 같은 id는 u가 더 최근일 때만 갱신', [1, 41000, 1, 41000], r.upd);
+    add('cardtx: 같은 id는 u가 더 최근일 때만 갱신', [1, 5500, 1, 5500], r.upd);
     add('cardtx: u·날짜 형식이 틀린 줄은 읽지 않음', 2, r.bad);
     add('cardtx 앱 시험 중 화면 오류 없음', [], errs);
   }, { waitMs: 800 });
 } catch (e) {
   results.push({ name: 'cardtx 앱 시험 실행', ok: false, expected: '실행됨', actual: String(e && e.message || e).slice(0, 300) });
-}
-
-/* ===== [2026-12-11-d] 카드 설정보다 먼저 들어와 대기함에 있던 거래내역 → 카드 설정이 들어오면 카드를 찾아 등록 (가짜 카드·가짜 가맹점) ===== */
-try {
-  await withApp('index.html', async (page, errs) => {
-    const r = await page.evaluate(async () => {
-      const U1 = '2027-03-01T00:00:00.000Z', X = window.AppExtras, A = window.AppCardPerf, out = {};
-      const row = (id, o) => ({ kind: 'cardtx', item: Object.assign({ id, card: '가짜 신규', key: '하나|5*5*', date: '2027-02-10', src: '가짜', u: U1 }, o) });
-      const rows = [row('w1', { merch: '가짜식당', amt: 12000 }), row('w2', { merch: '가짜카페', amt: 5000 }), row('w3', { merch: '가짜식당', amt: 12000, date: '2027-02-11' })];
-      X.importSync({ inbox: rows });
-      const S = () => A.state(), T = id => S().txs.find(t => t.id === 'cx_' + id);
-      out.before = ['w1', 'w2', 'w3'].map(i => T(i).st);
-      out.key = T('w1').key;
-      X.importSync({ inbox: [{ kind: 'cardcfg', item: { id: 'cd_x9', iss: '하나', name: '가짜 신규', pats: [], tiers: [100000], basis: 'month', excl: [], u: U1 } }].concat(rows) });
-      out.after = ['w1', 'w2', 'w3'].map(i => [T(i).st, T(i).card]);
-      out.sum = A.perf('cd_x9', '2027-02').sum;
-      return out;
-    });
-    add('cardtx: 카드 설정보다 먼저 온 거래내역은 대기함(끝번호는 기억)', [['wait', 'wait', 'wait'], '하나|5*5*'], [r.before, r.key]);
-    /* 손계산 — 12,000 + 5,000 + 12,000 = 29,000(혜택 규칙 없는 카드라 전부 포함) */
-    add('cardtx: 카드 설정이 들어오면 대기함 거래내역이 카드를 찾아 등록(실적 합계도 반영)', [[['ok', 'cd_x9'], ['ok', 'cd_x9'], ['ok', 'cd_x9']], 29000], [r.after, r.sum]);
-    add('cardtx 대기함 풀기 시험 중 화면 오류 없음', [], errs);
-  }, { waitMs: 800 });
-} catch (e) {
-  results.push({ name: 'cardtx 대기함 풀기 시험 실행', ok: false, expected: '실행됨', actual: String(e && e.message || e).slice(0, 300) });
 }
 
 report(results);
