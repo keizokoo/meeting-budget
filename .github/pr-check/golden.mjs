@@ -54,6 +54,20 @@ add('실비 예상(묶음별 공제)', 43000, Med.insExp([
 [['2027-01-15', '2027-02-10'], ['2027-01-28', '2027-02-25'], ['2027-09-01', '2027-09-24'], ['2026-09-12', '2026-10-08'], ['2027-12-28', '2028-01-25']]
   .forEach(([c, e]) => add(`회사 지급일 ${c} 신청`, e, Med.dueFor(c)));
 
+/* 손계산 — 피부관리 멤버십 적립금(가짜 예시): 결제 1,000,000 → 적립 1,100,000(추가 적립 100,000), 사용 250,000 + 100,000 = 350,000
+   잔액 = 1,100,000 − 350,000 = 750,000 / 다른 멤버십(m2)의 사용 999,000은 섞이지 않음 / 마지막 사용일은 가장 늦은 날짜 */
+const skinBlock = (html.match(/\/\/ <SKINCALC>([\s\S]*?)\/\/ <\/SKINCALC>/) || [])[1] || '';
+vm.runInContext(skinBlock + '\n;globalThis.__skin = typeof Skin !== "undefined" ? Skin : null;', ctx);
+const SkinC = ctx.__skin;
+add('피부관리 계산 구간(<SKINCALC>)을 찾음', true, !!SkinC && typeof SkinC.memStats === 'function');
+if (SkinC && SkinC.memStats) {
+  const uses = [{ memId: 'm1', amt: 250000, date: '2027-01-05' }, { memId: 'm1', amt: 100000, date: '2027-02-01' }, { memId: 'm2', amt: 999000, date: '2027-03-01' }];
+  const ms = SkinC.memStats({ id: 'm1', paid: 1000000, credit: 1100000 }, uses);
+  add('멤버십 적립금(사용 합계·잔액·추가 적립·마지막 사용일)', [350000, 750000, 100000, 2, '2027-02-01'], [ms.used, ms.balance, ms.bonus, ms.count, ms.last]);
+  const sum = SkinC.memSummarize([{ id: 'm1', paid: 1000000, credit: 1100000 }, { id: 'm2', paid: 500000, credit: 500000 }], uses);
+  add('멤버십 합계 잔액(750,000 + (500,000 − 999,000) = 251,000)', 251000, sum.balance);
+}
+
 // 공휴일·휴장일 표(N3)
 const ref = loadHolidayRef();
 holidayRefResults(ref).forEach(r => results.push(r));

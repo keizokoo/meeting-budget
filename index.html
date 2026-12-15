@@ -487,6 +487,9 @@ try{ var __st = localStorage.getItem('mylife_style_v1'); var __mv = { blue:'ocea
   .sk-row2{ display:flex; justify-content:space-between; align-items:flex-end; gap:8px; margin-top:8px; } .sk-today{ flex:none; }
   .sk-calc{ font-size:12px; color:var(--ink2); margin:2px 0 4px; }
   .sk-sess{ display:flex; align-items:center; gap:8px; padding:6px 2px; border-bottom:1px solid var(--line); font-size:13px; } .sk-sess .n{ font-weight:800; color:var(--accent-ink); width:34px; } .sk-sess .d{ flex:1; } .sk-sess button{ background:none; border:none; color:var(--ink3); font-size:15px; cursor:pointer; }
+  .skm-add{ display:grid; grid-template-columns:1fr 1.3fr 1fr; gap:6px; margin-top:8px; } .skm-add input{ min-width:0; font:inherit; font-size:14px; border:1px solid var(--line2); border-radius:8px; padding:8px; background:var(--surface); color:var(--ink); }
+  .sk-mem .skm-bal{ font-size:22px; font-weight:800; margin-top:6px; } .sk-mem .skm-bal.neg{ color:var(--loss); } .sk-mem .skm-bal small{ font-size:12px; font-weight:600; color:var(--ink2); margin-left:6px; }
+  .skm-hist{ margin-top:8px; font-size:13px; } .skm-hist summary{ cursor:pointer; color:var(--accent-ink); font-weight:700; padding:4px 0; } .skm-row{ display:flex; gap:8px; padding:5px 0; border-bottom:1px solid var(--line); } .skm-row .d{ width:74px; flex:none; color:var(--ink2); } .skm-row .m{ flex:1; min-width:0; overflow-wrap:anywhere; } .skm-row .a{ flex:none; font-variant-numeric:tabular-nums; }
   .sk-addsess{ display:flex; gap:8px; margin-top:8px; align-items:center; } .sk-addsess input{ flex:1; font:inherit; font-size:14px; border:1px solid var(--line2); border-radius:8px; padding:8px; background:var(--surface); color:var(--ink); }
   .sh-hbtns{ display:flex; gap:6px; }
   .sz-fields{ grid-template-columns:1fr 1fr; } .sz-fields .pc-f{ margin-top:0; }
@@ -1247,6 +1250,8 @@ try{ var __st = localStorage.getItem('mylife_style_v1'); var __mv = { blue:'ocea
   <div class="pc-tabs" id="sk-tabs" style="display:none"><button type="button" class="on" data-sk="tab" data-t="skin">✨ 피부관리</button><button type="button" data-sk="tab" data-t="manual">🦵 도수치료</button></div>
   <div id="sk-skin">
   <div class="strip" id="sk-summary"></div>
+  <div class="sectionhead"><h3>💳 멤버십 적립금</h3><span class="sh-hbtns"><button class="pc-btn small primary" data-sk="mem-add">+ 멤버십 추가</button></span></div>
+  <div id="sk-mem-list"></div>
   <div class="sectionhead"><h3>피부관리 패키지</h3><span class="sh-hbtns"><button class="pc-btn small" data-fold="sk" id="fold-sk">▾ 접기</button><button class="pc-btn small primary" data-sk="add">+ 관리 추가</button></span></div>
   <div id="sk-fold">
   <div class="sk-filters">
@@ -1603,6 +1608,7 @@ try{ var __st = localStorage.getItem('mylife_style_v1'); var __mv = { blue:'ocea
     <label class="pc-f">총 횟수<input id="sk-f-total" type="number" inputmode="numeric" min="1" step="1"></label>
   </div>
   <label class="sh-donechk"><input type="checkbox" id="sk-f-open"> 횟수 제한 없이, 받을 때마다 체크해서 추가 (예: 보톡스) — 위 금액은 1회 기본 가격이고 시술마다 다른 가격도 입력할 수 있어요</label>
+  <label class="sh-donechk"><input type="checkbox" id="sk-f-free"> 결제금 없음 — 결제 혜택·서비스로 받은 것 (결제금이 비어 있다는 알림을 끔. 상당 금액은 메모에)</label>
   <label class="pc-f">이전에 받은 횟수 (날짜를 모르는 것)<input id="sk-f-pre" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label>
   <label class="pc-f">결제일<input id="sk-f-date" type="date"></label>
   <label class="pc-f">메모(선택)<textarea id="sk-f-memo" class="ml" rows="3"></textarea></label>
@@ -1612,6 +1618,27 @@ try{ var __st = localStorage.getItem('mylife_style_v1'); var __mv = { blue:'ocea
   <div class="sk-addsess"><input type="date" id="sk-f-newdate" aria-label="시술일"><input type="number" id="sk-f-newcost" inputmode="numeric" min="0" step="any" placeholder="가격(원)" aria-label="이번 가격" hidden><button type="button" class="pc-btn small" data-sk="d-addsess">+ 시술 추가</button></div>
   <div class="pc-row2" style="margin-top:14px"><button class="pc-btn" data-sk="d-cancel">취소</button><button class="pc-btn primary" data-sk="d-save">저장</button></div>
   <button id="sk-d-delete" class="pc-btn danger wide" data-sk="d-delete">이 관리 삭제 (시술 기록 포함)</button>
+</dialog>
+
+<dialog id="skm-dlg">
+  <h3 id="skm-title">멤버십 적립금</h3>
+  <div class="pc-row2">
+    <label class="pc-f">피부과명<input id="skm-clinic" type="text" list="sk-clinic-list" autocomplete="off"></label>
+    <label class="pc-f">멤버십 이름(선택)<input id="skm-name" type="text" autocomplete="off" placeholder="예: 멤버십"></label>
+  </div>
+  <div class="pc-row2">
+    <label class="pc-f">결제액(원)<input id="skm-paid" type="number" inputmode="numeric" min="0" step="any"></label>
+    <label class="pc-f">적립액(원)<input id="skm-credit" type="number" inputmode="numeric" min="0" step="any"></label>
+  </div>
+  <label class="pc-f">결제일<input id="skm-date" type="date"></label>
+  <label class="pc-f">메모(선택)<textarea id="skm-memo" class="ml" rows="2"></textarea></label>
+  <div class="sk-calc" id="skm-calc" aria-live="polite"></div>
+  <div class="grp" style="margin-top:12px">사용 내역 <span id="skm-count" class="sk-cnt"></span></div>
+  <div id="skm-uses"></div>
+  <div class="skm-add"><input type="date" id="skm-n-date" aria-label="사용일"><input type="text" id="skm-n-memo" placeholder="내용 (예: 시술명)" aria-label="사용 내용" autocomplete="off"><input type="number" id="skm-n-amt" inputmode="numeric" min="0" step="any" placeholder="금액(원)" aria-label="사용 금액"></div>
+  <button type="button" class="pc-btn small" data-skm="addUse" style="margin-top:6px">+ 사용 추가</button>
+  <div class="pc-row2" style="margin-top:14px"><button class="pc-btn" data-skm="cancel">취소</button><button class="pc-btn primary" data-skm="save">저장</button></div>
+  <button id="skm-delete" class="pc-btn danger wide" data-skm="delete">이 멤버십 삭제 (사용 내역 포함)</button>
 </dialog>
 
 <dialog id="sz-dia-dlg">
@@ -4107,9 +4134,9 @@ document.addEventListener('click', e => {   // 메모: 2줄로 줄여 보이다�
   const m = e.target.closest && e.target.closest('.mx'); if (!m) return;
   if (m.classList.contains('open') || m.scrollHeight > m.clientHeight + 1) { m.classList.toggle('open'); e.stopPropagation(); e.preventDefault(); }
 }, true);
-const APP_BUILD_VERSION = '2026-12-13-b (💳 구독·보험 자동 체크: 네이버플러스멤버십 별칭 · 이름만 다른 결제는 확인 필요로 / 서버 변경 없음)';
+const APP_BUILD_VERSION = '2026-12-15-a (✨ 피부관리 멤버십 적립금 칸 · 등록대기 skinpkg/skinmem / 서버 v37과 짝)';
 window.APP_BUILD_VERSION = APP_BUILD_VERSION;
-const APP_RECENT = ['💳 구독·보험 자동 체크가 가맹점 이름이 달라도(예: 넷플릭스 항목에 네이버플러스멤버십으로 결제) 금액·날짜·카드가 같으면 「가맹점 이름이 달라요 — 이 결제가 맞나요?」로 물어봐요. 넷플릭스 항목에는 네이버플러스멤버십 별칭도 추가했어요.','🖼 백업할 때 시트 \'사진\' 탭 확인이 한 번 실패해도 다시 물어보고, 새 기기도 서버 응답으로 사진 따로 보관을 알아봐요. 그래도 사진을 원본에 넣게 되면 설정 › 백업 아래와 동기화 기록에 이유가 남아요.','💳 💰 돈 › 「카드」 탭을 없앴어요(카드별 사용내역·실적·[회의비로]·오늘 화면 「새 카드 결제」 포함). 카드 결제 문자는 그대로 받아서 구독·보험 자동 체크에만 써요 — 처음 보는 카드 번호로 온 결제도 이제 자동 체크에 쓰여요. 예전 카드 기록은 지우지 않고 백업에 그대로 남아요.','💳 구독 정기결제는 더 이상 구글 캘린더에 일정으로 만들지 않아요. 대신 결제 예정일 +3일(설정 › 구독·보험에서 바꿈)이 지나도 체크가 안 된 구독은 오늘 화면 「결제 확인 필요」 카드로 알려 드려요([결제 확인]을 누르거나 카드 내역으로 자동 체크되면 사라져요). 예전에 만든 구독 일정은 앱을 열 때 한 번 정리해요.','💳 카드 탭 실적 현황은 이제 하나 원더·하나 MG·KB국민 탄탄대로 3장만 보이고, 나머지는 아래 「숨긴 카드 N개 보기」로 펼쳐요. 카드 설정에서 카드마다 「실적 현황에 표시」를 켜고 끌 수 있어요(계산·문자 매칭은 그대로).','💳 구독·보험에서 이미 직접 체크해 둔 항목도 카드 내역과 맞으면 「카드 내역으로 자동 체크」 줄(날짜·가맹점·금액)이 붙어요. 체크 상태는 그대로예요.','💳 구독·보험 항목이 카드 문자·거래내역과 맞으면(가맹점 키워드·예정일 ±3일·금액) 자동으로 ✓ 해요. 맞는 결제가 여럿이거나 금액이 다르면 「확인 필요」로 떠서 한 번 탭으로 승인하고, 잘못 맞았으면 「취소」(그 달은 다시 안 켜져요). 항목 수정에서 키워드·자동 체크 끄기를 바꿀 수 있어요.','💳 카드 탭 맨 위 요약 줄이 아래 안내 글자와 겹치던 것을 고치고, 카드 보이는 순서가 실제 카드 이름(토스 Wide·The LADY CLASSIC 등)에도 맞게 적용돼요.','💳 카드 탭을 한 줄씩 압축하고 카드별 사용내역(칩·행 탭으로 필터)을 보여요. 오늘 화면에 「새 카드 결제」 카드가 생겨, 최근 7일 결제를 실적·회의비·DAY/NIGHT로 바로 처리하고 「확인」하면 그 목록에서만 빠져요. 카드 순서도 정리했어요.','💳 카드 거래내역(cardtx)이 카드 설정보다 먼저 들어와 대기함에 있어도, 카드 설정이 들어오면 자동으로 카드를 찾아 등록해요(문자로 이미 들어온 같은 결제는 겹치지 않게 지움). 대기함에서 카드를 한 번 고르면 같은 끝번호 결제가 함께 풀려요.','💳 카드사 거래내역(CSV)을 등록대기로 받아 카드 실적에 넣어요(문자와 겹치면 한 번만, 취소는 원 결제와 연결). 잘린 가맹점 이름(…정형외·한의원)은 병원으로, 쿠페이는 간편결제로 보고, 시각 없는 음식점은 칩으로 DAY/NIGHT를 골라요.','🛟 이 기기 복원 지점(설정 › 문제 해결)에 쿠폰도 함께 남겨요. 실수로 지운 쿠폰을 그 시점으로 되돌릴 수 있어요(캡처 이미지는 지금 것을 그대로 붙여요).','📅 2027-05-03(노동절 대체공휴일)을 연차 달력·의료비 지급일 공휴일 표에 넣었어요(2027 월력요항 기준). 그날은 연차 일수에서 빠지고 의료비 지급일 계산에서도 쉬는 날로 봐요.','🏖 연차 계산 기간을 3월 1일 ~ 다음 해 2월 말일로 바꿨어요. 연차 화면 위에 "2026년도 (2026.3~2027.2)"처럼 보이고, 총 일수·사용·예정·잔여·사용 내역이 그 기간 기준이에요(기록·알림은 그대로).', '🏖 연차: 🙂 나 › 「연차」로 옮겼어요. 달력에서 고른 계획(검정)이 앱을 닫으면 사라지던 것을 고쳐 이 기기에 남겨 두고(기록하기를 눌러야 저장), 예정 연차는 N일 전(기본 전날) 오전 9시에 구글 캘린더 알림이 와요. 오늘 화면에 오늘 연차·다가오는 연차 D-day 카드 추가.', '💳 카드 실적: 💰 돈 › 「카드」 탭이 생겼어요. 카드 결제 문자가 오면 카드별 이번 달 실적에 자동으로 쌓이고(불확실하면 대기함), 관리비·세금 같은 제외 항목과 혜택 받은 결제는 자동으로 \'제외\' 표시(칩으로 바꾸기). 회의비는 [회의비로]를 누른 결제만 들어가고, 취소 문자가 오면 실적·회의비에서 함께 빠져요. 구독 결제는 구독 탭에도 결제됨 표시.'];   // 최근 3개만, 한 줄 요약(새 빌드 때 맨 앞에 추가)
+const APP_RECENT = ['✨ 피부관리에 「💳 멤버십 적립금」 칸을 넣었어요 — 피부과별 멤버십의 결제액·적립액·사용 내역(날짜·내용·금액)과 잔액(적립액 − 사용)이 보여요. 결제 혜택으로 받은 관리(결제금 없음)도 표시할 수 있어요.','💳 구독·보험 자동 체크가 가맹점 이름이 달라도(예: 넷플릭스 항목에 네이버플러스멤버십으로 결제) 금액·날짜·카드가 같으면 「가맹점 이름이 달라요 — 이 결제가 맞나요?」로 물어봐요. 넷플릭스 항목에는 네이버플러스멤버십 별칭도 추가했어요.','🖼 백업할 때 시트 \'사진\' 탭 확인이 한 번 실패해도 다시 물어보고, 새 기기도 서버 응답으로 사진 따로 보관을 알아봐요. 그래도 사진을 원본에 넣게 되면 설정 › 백업 아래와 동기화 기록에 이유가 남아요.','💳 💰 돈 › 「카드」 탭을 없앴어요(카드별 사용내역·실적·[회의비로]·오늘 화면 「새 카드 결제」 포함). 카드 결제 문자는 그대로 받아서 구독·보험 자동 체크에만 써요 — 처음 보는 카드 번호로 온 결제도 이제 자동 체크에 쓰여요. 예전 카드 기록은 지우지 않고 백업에 그대로 남아요.','💳 구독 정기결제는 더 이상 구글 캘린더에 일정으로 만들지 않아요. 대신 결제 예정일 +3일(설정 › 구독·보험에서 바꿈)이 지나도 체크가 안 된 구독은 오늘 화면 「결제 확인 필요」 카드로 알려 드려요([결제 확인]을 누르거나 카드 내역으로 자동 체크되면 사라져요). 예전에 만든 구독 일정은 앱을 열 때 한 번 정리해요.','💳 카드 탭 실적 현황은 이제 하나 원더·하나 MG·KB국민 탄탄대로 3장만 보이고, 나머지는 아래 「숨긴 카드 N개 보기」로 펼쳐요. 카드 설정에서 카드마다 「실적 현황에 표시」를 켜고 끌 수 있어요(계산·문자 매칭은 그대로).','💳 구독·보험에서 이미 직접 체크해 둔 항목도 카드 내역과 맞으면 「카드 내역으로 자동 체크」 줄(날짜·가맹점·금액)이 붙어요. 체크 상태는 그대로예요.','💳 구독·보험 항목이 카드 문자·거래내역과 맞으면(가맹점 키워드·예정일 ±3일·금액) 자동으로 ✓ 해요. 맞는 결제가 여럿이거나 금액이 다르면 「확인 필요」로 떠서 한 번 탭으로 승인하고, 잘못 맞았으면 「취소」(그 달은 다시 안 켜져요). 항목 수정에서 키워드·자동 체크 끄기를 바꿀 수 있어요.','💳 카드 탭 맨 위 요약 줄이 아래 안내 글자와 겹치던 것을 고치고, 카드 보이는 순서가 실제 카드 이름(토스 Wide·The LADY CLASSIC 등)에도 맞게 적용돼요.','💳 카드 탭을 한 줄씩 압축하고 카드별 사용내역(칩·행 탭으로 필터)을 보여요. 오늘 화면에 「새 카드 결제」 카드가 생겨, 최근 7일 결제를 실적·회의비·DAY/NIGHT로 바로 처리하고 「확인」하면 그 목록에서만 빠져요. 카드 순서도 정리했어요.','💳 카드 거래내역(cardtx)이 카드 설정보다 먼저 들어와 대기함에 있어도, 카드 설정이 들어오면 자동으로 카드를 찾아 등록해요(문자로 이미 들어온 같은 결제는 겹치지 않게 지움). 대기함에서 카드를 한 번 고르면 같은 끝번호 결제가 함께 풀려요.','💳 카드사 거래내역(CSV)을 등록대기로 받아 카드 실적에 넣어요(문자와 겹치면 한 번만, 취소는 원 결제와 연결). 잘린 가맹점 이름(…정형외·한의원)은 병원으로, 쿠페이는 간편결제로 보고, 시각 없는 음식점은 칩으로 DAY/NIGHT를 골라요.','🛟 이 기기 복원 지점(설정 › 문제 해결)에 쿠폰도 함께 남겨요. 실수로 지운 쿠폰을 그 시점으로 되돌릴 수 있어요(캡처 이미지는 지금 것을 그대로 붙여요).','📅 2027-05-03(노동절 대체공휴일)을 연차 달력·의료비 지급일 공휴일 표에 넣었어요(2027 월력요항 기준). 그날은 연차 일수에서 빠지고 의료비 지급일 계산에서도 쉬는 날로 봐요.','🏖 연차 계산 기간을 3월 1일 ~ 다음 해 2월 말일로 바꿨어요. 연차 화면 위에 "2026년도 (2026.3~2027.2)"처럼 보이고, 총 일수·사용·예정·잔여·사용 내역이 그 기간 기준이에요(기록·알림은 그대로).', '🏖 연차: 🙂 나 › 「연차」로 옮겼어요. 달력에서 고른 계획(검정)이 앱을 닫으면 사라지던 것을 고쳐 이 기기에 남겨 두고(기록하기를 눌러야 저장), 예정 연차는 N일 전(기본 전날) 오전 9시에 구글 캘린더 알림이 와요. 오늘 화면에 오늘 연차·다가오는 연차 D-day 카드 추가.', '💳 카드 실적: 💰 돈 › 「카드」 탭이 생겼어요. 카드 결제 문자가 오면 카드별 이번 달 실적에 자동으로 쌓이고(불확실하면 대기함), 관리비·세금 같은 제외 항목과 혜택 받은 결제는 자동으로 \'제외\' 표시(칩으로 바꾸기). 회의비는 [회의비로]를 누른 결제만 들어가고, 취소 문자가 오면 실적·회의비에서 함께 빠져요. 구독 결제는 구독 탭에도 결제됨 표시.'];   // 최근 3개만, 한 줄 요약(새 빌드 때 맨 앞에 추가)
 const APP_NAME = '마이라이프';
 const $ = id => document.getElementById(id);
 const PRICE_KEY = 'price_check_app_v2', SHOP_KEY = 'shopping_history_app_v1', MODE_KEY = 'app_mode_v1', NOTIFY_KEY = 'shopping_notify_v1';
@@ -6245,22 +6272,37 @@ const Skin = (() => {
     return { cost, used, pre, total, remain: Math.max(0, total - used), over: Math.max(0, used - total), unit: total > 0 ? Math.round(cost / total) : 0,
       usedCost, remainValue: cost - usedCost, done: total > 0 && used >= total, last: dates.length ? dates[dates.length - 1] : '' };
   }
+  // 멤버십 적립금: 잔액 = 적립액 − 사용 합계. 적립액이 결제액보다 크면 그 차이가 추가 적립(bonus)
+  function memStats(m, uses){
+    const mine = uses.filter(x => x.memId === m.id), used = mine.reduce((a, x) => a + n(x.amt), 0), credit = n(m.credit), paid = n(m.paid), ds = mine.map(x => x.date).sort();
+    return { paid, credit, bonus: credit - paid, used, balance: credit - used, count: mine.length, last: ds.length ? ds[ds.length - 1] : '' };
+  }
+  function memSummarize(mems, uses){
+    const r = { count: mems.length, paid: 0, credit: 0, used: 0, balance: 0 };
+    mems.forEach(m => { const t = memStats(m, uses); r.paid += t.paid; r.credit += t.credit; r.used += t.used; r.balance += t.balance; });
+    return r;
+  }
   function summarize(items, sess){
     const r = { count: items.length, cost: 0, active: 0, done: 0, remain: 0, usedCost: 0, remainValue: 0 };
     items.forEach(it => { const t = stats(it, sess); r.cost += t.cost; r.usedCost += t.usedCost; if (t.done) r.done++; else { r.active++; r.remain += t.remain; r.remainValue += t.remainValue; } });
     return r;
   }
-  return { FUNCS, stats, summarize };
+  return { FUNCS, stats, summarize, memStats, memSummarize };
 })();
 // </SKINCALC>
-const SKIN_KEY = 'skin_care_v1', SKIN_SEED = { items: [], sessions: [], del: {} };
+const SKIN_KEY = 'skin_care_v1', SKIN_SEED = { items: [], sessions: [], mems: [], uses: [], del: {} };
 function skNorm(o){
   o = o && typeof o === 'object' ? o : {};
   const items = (Array.isArray(o.items) ? o.items : []).filter(i => i && i.id && i.name).map(i => ({ id: String(i.id), name: String(i.name), clinic: String(i.clinic || ''), func: String(i.func || ''),
-    date: Calc.validDate(i.date) || '', cost: Number(i.cost) >= 0 && i.cost !== '' && i.cost != null ? Number(i.cost) : 0, total: Math.max(1, Math.round(Number(i.total)) || 1), pre: Math.max(0, Math.round(Number(i.pre)) || 0), open: i.open === true || i.open === 'true', memo: String(i.memo || ''), u: String(i.u || '') }));
+    date: Calc.validDate(i.date) || '', cost: Number(i.cost) >= 0 && i.cost !== '' && i.cost != null ? Number(i.cost) : 0, total: Math.max(1, Math.round(Number(i.total)) || 1), pre: Math.max(0, Math.round(Number(i.pre)) || 0), open: i.open === true || i.open === 'true', free: i.free === true || i.free === 'true', memo: String(i.memo || ''), u: String(i.u || '') }));
   const ids = Object.create(null); items.forEach(i => { ids[i.id] = true; });
   const sessions = (Array.isArray(o.sessions) ? o.sessions : []).filter(x => x && x.id && ids[x.itemId] && Calc.validDate(x.date)).map(x => ({ id: String(x.id), itemId: String(x.itemId), date: x.date, cost: x.cost === '' || x.cost == null || !(Number(x.cost) >= 0) ? '' : Number(x.cost), memo: String(x.memo || ''), u: String(x.u || '') }));
-  return { items, sessions, del: cleanDel(o.del) };
+  // 멤버십 적립금(2026-12-15): mems = 피부과별 멤버십(결제액·적립액), uses = 사용 내역(날짜·내용·금액) — 둘 다 id·u·del로 합침
+  const mems = (Array.isArray(o.mems) ? o.mems : []).filter(m => m && m.id && (String(m.clinic || '').trim() || String(m.name || '').trim())).map(m => ({ id: String(m.id), clinic: String(m.clinic || ''), name: String(m.name || ''),
+    date: Calc.validDate(m.date) || '', paid: Number(m.paid) >= 0 && m.paid !== '' && m.paid != null ? Number(m.paid) : 0, credit: Number(m.credit) >= 0 && m.credit !== '' && m.credit != null ? Number(m.credit) : 0, memo: String(m.memo || ''), u: String(m.u || '') }));
+  const mids = Object.create(null); mems.forEach(m => { mids[m.id] = true; });
+  const uses = (Array.isArray(o.uses) ? o.uses : []).filter(x => x && x.id && mids[x.memId] && Calc.validDate(x.date)).map(x => ({ id: String(x.id), memId: String(x.memId), date: x.date, memo: String(x.memo || ''), amt: Number(x.amt) >= 0 && x.amt !== '' && x.amt != null ? Number(x.amt) : 0, u: String(x.u || '') }));
+  return { items, sessions, mems, uses, del: cleanDel(o.del) };
 }
 let SK = loadK(SKIN_KEY, SKIN_SEED, skNorm), skEditing = null, skDraft = [], skFilter = (function () { try { const o = JSON.parse(localStorage.getItem('sk_filter_v1') || '{}'); return { func: o.func || 'all', stat: o.stat || 'all' }; } catch (e) { return { func: 'all', stat: 'all' }; } })();
 function skSave(){ saveK(SKIN_KEY, SK); }
@@ -6274,13 +6316,66 @@ function foldApply(){
   });
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-fold]'); if (!b) return; const k = b.dataset.fold; FOLD[k] = !FOLD[k]; try { localStorage.setItem(FOLD_KEY, JSON.stringify(FOLD)); } catch (er) { /* 무시 */ } if (k === 'mp' && FOLD.mp) mpFilter = { dz: 'all', scope: 'all', part: 'all', claim: 'all' }; foldApply(); if (k === 'mp') renderManual(); });
+function renderSkinMem(){
+  const box = $('sk-mem-list'); if (!box) return;
+  const mems = SK.mems.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  box.innerHTML = mems.length ? mems.map(m => {
+    const t = Skin.memStats(m, SK.uses), mine = SK.uses.filter(x => x.memId === m.id).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0), pct = t.credit > 0 ? Math.min(100, Math.round(t.used / t.credit * 100)) : 0;
+    return '<div class="sk-card sk-mem"><div class="sk-top"><span>' + esc(m.clinic) + (m.name ? ' · ' + esc(m.name) : '') + '</span><span class="sk-badge' + (t.balance > 0 ? ' on' : '') + '">' + (t.balance < 0 ? '적립금 초과' : t.balance === 0 ? '모두 사용' : '잔액 있음') + '</span></div>' +
+      '<div class="sk-meta">결제 ' + esc(m.date || '-') + (t.last ? ' · 마지막 사용 ' + esc(t.last) : '') + '</div>' +
+      '<div class="skm-bal tabular' + (t.balance < 0 ? ' neg' : '') + '">잔액 ' + won(t.balance) + '</div><div class="pp-prog"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="sk-meta">결제 <b>' + won(t.paid) + '</b> · 적립 <b>' + won(t.credit) + '</b>' + (t.bonus > 0 ? ' (+' + won(t.bonus) + ')' : '') + ' · 사용 <b>' + won(t.used) + '</b> (' + t.count + '건)</div>' +
+      (mine.length ? '<details class="skm-hist"><summary>사용 내역 ' + mine.length + '건 보기</summary>' + mine.map(x => '<div class="skm-row"><span class="d">' + esc(x.date) + '</span><span class="m">' + esc(x.memo || '-') + '</span><span class="a">' + won(x.amt) + '</span></div>').join('') + '</details>' : '<div class="sk-meta">아직 사용 내역이 없어요.</div>') +
+      (m.memo ? '<div class="sk-meta">' + esc(m.memo) + '</div>' : '') +
+      '<div class="pc-row2" style="margin-top:8px"><button type="button" class="pc-btn small primary" data-sk="mem-use" data-id="' + esc(m.id) + '">＋ 사용 추가</button><button type="button" class="pc-btn small" data-sk="mem-edit" data-id="' + esc(m.id) + '">✎ 수정</button></div></div>';
+  }).join('') : '<div class="empty">아직 등록된 멤버십이 없어요. “+ 멤버십 추가”로 결제액·적립액을 넣으면 사용할 때마다 잔액이 계산돼요.</div>';
+}
+let skmEditing = null, skmDraft = [];
+function skmCalcUI(){
+  const m = { id: '__d', paid: $('skm-paid').value, credit: $('skm-credit').value }, t = Skin.memStats(m, skmDraft.map(d => ({ memId: '__d', amt: d.amt, date: d.date })));
+  $('skm-count').textContent = skmDraft.length ? '(' + skmDraft.length + '건)' : '';
+  $('skm-calc').textContent = '적립 ' + won(t.credit) + ' − 사용 ' + won(t.used) + ' = 잔액 ' + won(t.balance) + (t.bonus > 0 ? ' (추가 적립 ' + won(t.bonus) + ')' : '');
+  const sorted = skmDraft.map((d, idx) => ({ d, idx })).sort((a, b) => a.d.date < b.d.date ? -1 : (a.d.date > b.d.date ? 1 : 0));
+  $('skm-uses').innerHTML = sorted.map(x => '<div class="sk-sess"><span class="d">' + esc(x.d.date) + ' · ' + esc(x.d.memo || '-') + '</span><b class="tabular">' + won(x.d.amt) + '</b><button type="button" data-skm="delUse" data-i="' + x.idx + '" aria-label="이 사용 내역 삭제">✕</button></div>').join('') || '<p class="pc-hint" style="margin:0">아직 사용 내역이 없어요.</p>';
+}
+function openMem(id, focusUse){
+  const m = id ? SK.mems.find(x => x.id === id) : null; if (id && !m) return;
+  skmEditing = id || null; renderSkin();
+  $('skm-title').textContent = m ? '멤버십 수정' : '멤버십 추가';
+  $('skm-clinic').value = m ? m.clinic : (SK.mems.length ? SK.mems.slice().sort((a, b) => String(b.u).localeCompare(String(a.u)))[0].clinic : ''); $('skm-name').value = m ? m.name : '';
+  $('skm-paid').value = m && m.paid ? m.paid : ''; $('skm-credit').value = m && m.credit ? m.credit : ''; $('skm-date').value = m ? m.date : todayStr(); $('skm-memo').value = m ? m.memo : '';
+  $('skm-n-date').value = todayStr(); $('skm-n-memo').value = ''; $('skm-n-amt').value = '';
+  skmDraft = m ? SK.uses.filter(x => x.memId === m.id).map(x => ({ id: x.id, date: x.date, memo: x.memo, amt: x.amt })) : [];
+  skmCalcUI(); $('skm-delete').hidden = !m; $('skm-dlg').showModal(); if (focusUse) { try { $('skm-n-memo').focus(); } catch (e) { /* 무시 */ } }
+}
+function saveMem(){
+  const clinic = $('skm-clinic').value.trim(), name = $('skm-name').value.trim(); if (!clinic && !name) { toast('피부과명을 입력해 주세요.'); return; }
+  const paid = $('skm-paid').value === '' ? 0 : Number($('skm-paid').value), credit = $('skm-credit').value === '' ? 0 : Number($('skm-credit').value);
+  if (!(paid >= 0) || !(credit >= 0)) { toast('결제액·적립액을 확인해 주세요.'); return; }
+  const t = nowIso(), d = { clinic, name, paid, credit, date: Calc.validDate($('skm-date').value) || '', memo: $('skm-memo').value.trim(), u: t };
+  let m = skmEditing ? SK.mems.find(x => x.id === skmEditing) : null;
+  if (m) Object.assign(m, d); else { m = Object.assign({ id: uid('sm') }, d); SK.mems.push(m); }
+  const keep = Object.create(null); skmDraft.forEach(x => { if (x.id) keep[x.id] = true; });
+  SK.uses.filter(x => x.memId === m.id && !keep[x.id]).forEach(x => { SK.del[x.id] = t; });
+  SK.uses = SK.uses.filter(x => x.memId !== m.id || keep[x.id]);
+  skmDraft.forEach(x => { if (!x.id) SK.uses.push({ id: uid('mu'), memId: m.id, date: x.date, memo: x.memo || '', amt: x.amt, u: t }); });
+  skSave(); changed(); $('skm-dlg').close(); toast('저장했어요.'); renderAll();
+}
+function delMem(){
+  if (!skmEditing || !confirm('이 멤버십과 사용 내역을 모두 삭제할까요?')) return;
+  const t = nowIso(); SK.uses.filter(x => x.memId === skmEditing).forEach(x => { SK.del[x.id] = t; });
+  SK.uses = SK.uses.filter(x => x.memId !== skmEditing); SK.mems = SK.mems.filter(x => x.id !== skmEditing); SK.del[skmEditing] = t;
+  skSave(); changed(); $('skm-dlg').close(); renderAll();
+}
 function renderSkin(){
   foldApply(); skTabApply(); if (skTab === 'manual') { renderManual(); return; }
-  const items = SK.items, ses = SK.sessions, sm = Skin.summarize(items, ses);
+  renderSkinMem();
+  const items = SK.items, ses = SK.sessions, sm = Skin.summarize(items, ses), ms0 = Skin.memSummarize(SK.mems, SK.uses);
   $('sk-summary').innerHTML = '<div class="scard"><div class="l">총 결제금</div><div class="v tabular">' + won(sm.cost) + '</div><div class="sub">패키지 ' + sm.count + '개</div></div>' +
     '<div class="scard"><div class="l">진행중 · 남은 횟수</div><div class="v tabular" style="color:var(--accent-ink)">' + sm.active + '개 · ' + sm.remain + '회</div></div>' +
     '<div class="scard"><div class="l">사용한 금액(횟수 환산)</div><div class="v tabular">' + won(sm.usedCost) + '</div></div>' +
-    '<div class="scard"><div class="l">남은 횟수 가치</div><div class="v tabular">' + won(sm.remainValue) + '</div><div class="sub">소진 완료 ' + sm.done + '개</div></div>';
+    '<div class="scard"><div class="l">남은 횟수 가치</div><div class="v tabular">' + won(sm.remainValue) + '</div><div class="sub">소진 완료 ' + sm.done + '개</div></div>' +
+    (SK.mems.length ? '<div class="scard"><div class="l">멤버십 적립금 잔액</div><div class="v tabular">' + won(ms0.balance) + '</div><div class="sub">멤버십 ' + ms0.count + '개</div></div>' : '');
   const funcs = []; items.forEach(i => { if (i.func && funcs.indexOf(i.func) < 0) funcs.push(i.func); }); funcs.sort((a, b) => a.localeCompare(b, 'ko'));
   if (skFilter.func !== 'all' && funcs.indexOf(skFilter.func) < 0) skFilter.func = 'all';
   $('sk-f-func').innerHTML = '<option value="all">전체 (' + items.length + ')</option>' + funcs.map(f => '<option value="' + esc(f) + '"' + (skFilter.func === f ? ' selected' : '') + '>' + esc(f) + ' (' + items.filter(i => i.func === f).length + ')</option>').join('');
@@ -6298,7 +6393,7 @@ function renderSkin(){
       (t.open ? '<div class="sk-row2"><div><div class="sk-remain">받은 ' + t.used + '회<small>횟수 제한 없음</small></div>' +
       '<div class="sk-meta">누적 <b>' + won(t.cost) + '</b>' + (t.used ? ' · 1회 평균 <b>' + won(t.unit) + '</b>' : '') + '</div></div>' :
       '<div class="sk-row2"><div><div class="sk-remain">남은 ' + t.remain + '회<small>' + t.used + ' / ' + t.total + '회 사용</small></div>' +
-      '<div class="sk-meta">결제 <b>' + won(i.cost) + '</b> · 1회당 <b>' + won(t.unit) + '</b> · 사용 <b>' + won(t.usedCost) + '</b></div></div>') +
+      (i.free && !(Number(i.cost) > 0) ? '<div class="sk-meta"><b>결제 혜택</b>(결제금 없음)</div></div>' : '<div class="sk-meta">결제 <b>' + won(i.cost) + '</b> · 1회당 <b>' + won(t.unit) + '</b> · 사용 <b>' + won(t.usedCost) + '</b></div></div>')) +
       '<button type="button" class="pc-btn small primary sk-today" data-sk="today" data-id="' + esc(i.id) + '"' + (t.done ? ' title="횟수를 모두 사용했어요"' : '') + '>＋ 오늘 받았어요</button></div></div>';
   }).join('') : '<div class="empty">' + (items.length ? '조건에 맞는 관리가 없어요.' : '아직 등록된 관리가 없어요. “+ 관리 추가”로 시작해 보세요.') + '</div>';
   const dl = $('sk-clinic-list'), cl = []; items.forEach(i => { if (i.clinic && cl.indexOf(i.clinic) < 0) cl.push(i.clinic); }); dl.innerHTML = cl.map(c => '<option value="' + esc(c) + '">').join('');
@@ -6329,7 +6424,7 @@ function openSkin(id){
   skEditing = id || null; renderSkin();
   $('sk-d-title').textContent = it ? '관리 수정' : '관리 추가';
   $('sk-f-name').value = it ? it.name : ''; $('sk-f-clinic').value = it ? it.clinic : (SK.items.length ? SK.items.slice().sort((a, b) => String(b.u).localeCompare(String(a.u)))[0].clinic : '');
-  $('sk-f-func2').value = it ? it.func : ''; $('sk-f-cost').value = it && it.cost ? it.cost : ''; $('sk-f-total').value = it ? it.total : ''; $('sk-f-pre').value = it && it.pre ? it.pre : ''; $('sk-f-open').checked = !!(it && it.open); $('sk-f-newcost').value = it && it.open ? it.cost || '' : '';
+  $('sk-f-func2').value = it ? it.func : ''; $('sk-f-cost').value = it && it.cost ? it.cost : ''; $('sk-f-total').value = it ? it.total : ''; $('sk-f-pre').value = it && it.pre ? it.pre : ''; $('sk-f-open').checked = !!(it && it.open); $('sk-f-free').checked = !!(it && it.free); $('sk-f-newcost').value = it && it.open ? it.cost || '' : '';
   $('sk-f-date').value = it ? it.date : todayStr(); $('sk-f-memo').value = it ? it.memo : ''; $('sk-f-newdate').value = todayStr();
   skDraft = it ? SK.sessions.filter(x => x.itemId === it.id).map(x => ({ id: x.id, date: x.date, cost: x.cost === undefined ? '' : x.cost, memo: x.memo })) : [];
   skCalcUI(); $('sk-d-delete').hidden = !it; $('sk-dlg').showModal();
@@ -6338,7 +6433,7 @@ function saveSkin(){
   const name = $('sk-f-name').value.trim(); if (!name) { toast('관리명을 입력해 주세요.'); return; }
   const open = $('sk-f-open').checked, total = open ? 1 : Math.round(Number($('sk-f-total').value)); if (!(total >= 1)) { toast('총 횟수를 1 이상으로 입력해 주세요.'); return; }
   const cost = $('sk-f-cost').value === '' ? 0 : Number($('sk-f-cost').value); if (!(cost >= 0)) { toast('결제금을 확인해 주세요.'); return; }
-  const t = nowIso(), d = { name, clinic: $('sk-f-clinic').value.trim(), func: $('sk-f-func2').value.trim(), cost, total, open, pre: Math.max(0, Math.round(Number($('sk-f-pre').value)) || 0), date: Calc.validDate($('sk-f-date').value) || '', memo: $('sk-f-memo').value.trim(), u: t };
+  const t = nowIso(), d = { name, clinic: $('sk-f-clinic').value.trim(), func: $('sk-f-func2').value.trim(), cost, total, open, free: $('sk-f-free').checked, pre: Math.max(0, Math.round(Number($('sk-f-pre').value)) || 0), date: Calc.validDate($('sk-f-date').value) || '', memo: $('sk-f-memo').value.trim(), u: t };
   let it = skEditing ? SK.items.find(x => x.id === skEditing) : null;
   if (it) Object.assign(it, d); else { it = Object.assign({ id: uid('sk') }, d); SK.items.push(it); }
   const keep = Object.create(null); skDraft.forEach(x => { if (x.id) keep[x.id] = true; });
@@ -7943,7 +8038,7 @@ window.AppExtras = {
   keys: ['priceCheck', 'shopping', 'golf', 'subs', 'people', 'skin', 'sizes', 'manual', 'medical', 'guide', 'pay', 'reminders', 'opts', 'car', 'gift', 'leave', 'coupons', 'cards'],
   exportSync(){
     return { priceCheck: { items: S.items, records: S.records, del: S.del }, shopping: { items: SH.items, del: SH.del },
-      golf: { courses: G.courses, rounds: G.rounds, del: G.del }, subs: { items: SB.items, pays: SB.pays, cfg: SB.cfg, del: SB.del }, car: { ins: CAR.ins, wash: CAR.wash, maint: CAR.maint, cfg: CAR.cfg, del: CAR.del }, gift: { items: FE.items, del: FE.del }, leave: { items: LV.items, cfg: LV.cfg, del: LV.del }, people: { people: Q.people, meets: Q.meets, clubs: Q.clubs, cfg: Q.cfg, del: Q.del }, skin: { items: SK.items, sessions: SK.sessions, del: SK.del }, sizes: { items: SZ.items, del: SZ.del }, manual: { items: MP.items, del: MP.del }, medical: { items: MD.items, claims: MD.claims, cfg: MD.cfg, del: MD.del }, guide: { items: GD.items, del: GD.del }, reminders: { items: RM.items, del: RM.del }, opts: OPT, coupons: { items: CP.items, del: CP.del }, cards: { cards: CD.cards, txs: CD.txs, refs: CD.refs, del: CD.del }, ...(pyNoSync() ? {} : { pay: { items: PY.items, del: PY.del } }) };
+      golf: { courses: G.courses, rounds: G.rounds, del: G.del }, subs: { items: SB.items, pays: SB.pays, cfg: SB.cfg, del: SB.del }, car: { ins: CAR.ins, wash: CAR.wash, maint: CAR.maint, cfg: CAR.cfg, del: CAR.del }, gift: { items: FE.items, del: FE.del }, leave: { items: LV.items, cfg: LV.cfg, del: LV.del }, people: { people: Q.people, meets: Q.meets, clubs: Q.clubs, cfg: Q.cfg, del: Q.del }, skin: { items: SK.items, sessions: SK.sessions, mems: SK.mems, uses: SK.uses, del: SK.del }, sizes: { items: SZ.items, del: SZ.del }, manual: { items: MP.items, del: MP.del }, medical: { items: MD.items, claims: MD.claims, cfg: MD.cfg, del: MD.del }, guide: { items: GD.items, del: GD.del }, reminders: { items: RM.items, del: RM.del }, opts: OPT, coupons: { items: CP.items, del: CP.del }, cards: { cards: CD.cards, txs: CD.txs, refs: CD.refs, del: CD.del }, ...(pyNoSync() ? {} : { pay: { items: PY.items, del: PY.del } }) };
   },
   strip(obj){ this.keys.forEach(k => { delete obj[k]; }); delete obj.inbox; },
   importSync(json){
@@ -8014,7 +8109,8 @@ window.AppExtras = {
     }
     if (ok('skin')) {
       const r = json.skin, mi = Shop.mergeById(SK.items, r.items, SK.del, cleanDel(r.del)), ms = Shop.mergeById(SK.sessions, r.sessions, SK.del, cleanDel(r.del));
-      SK = skNorm({ items: mi.items, sessions: ms.items, del: mi.del }); skSave(); ch = true;
+      const mm = Shop.mergeById(SK.mems, r.mems, SK.del, cleanDel(r.del)), mu = Shop.mergeById(SK.uses, r.uses, SK.del, cleanDel(r.del));
+      SK = skNorm({ items: mi.items, sessions: ms.items, mems: mm.items, uses: mu.items, del: mi.del }); skSave(); ch = true;
     }
     if (ok('sizes')) {
       const r = json.sizes, m = Shop.mergeById(SZ.items, r.items, SZ.del, cleanDel(r.del));
@@ -8060,6 +8156,42 @@ window.AppExtras = {
       });
       if (kc) { CP = cpNorm(CP); cpSave(); ch = true; try { changed(); } catch (e) { /* 무시 */ }   /* 시트에도 올려야 서버가 만료 알림 일정을 만듦 */
         try { toast('🎟 쿠폰 ' + kc + '건이 등록대기에서 들어왔어요.'); } catch (e) { /* 무시 */ } }
+    }
+    if (Array.isArray(json && json.inbox)) {   /* [2026-12-15] 등록대기 'skinpkg'(피부관리 패키지 + 시술 기록)·'skinmem'(멤버십 적립금 + 사용 내역): Claude가 정희님 컨펌 뒤 적어 둔 줄.
+         같은 id는 수정시각(u)이 더 최근일 때만 내용을 고침(그때 안에 든 시술·사용 내역도 id 기준으로 맞춤) / 앱에서 지운 id는 되살리지 않음 / u·이름이 없으면 무시. 들어오면 changed()로 바로 백업 */
+      let pc = 0, mc = 0;
+      const dateOk = d => /^\d{4}-\d{2}-\d{2}$/.test(String(d || '')), numOr = (v, d) => (v === '' || v == null || !(Number(v) >= 0)) ? d : Number(v);
+      json.inbox.forEach(r => {
+        try {
+          if (!r || !r.item || !r.item.id || (r.kind !== 'skinpkg' && r.kind !== 'skinmem')) return;
+          const o = r.item, id = String(o.id), uu = String(o.u || ''); if (!uu || SK.del[id]) return;
+          if (r.kind === 'skinpkg') {
+            const nm = String(o.name || '').trim(); if (!nm) return;
+            const ex = SK.items.find(x => x.id === id), nw = !ex; if (ex && String(ex.u || '') >= uu) return;
+            const nx = { name: nm, clinic: String(o.clinic || ''), func: String(o.func || ''), date: dateOk(o.date) ? o.date : '', cost: numOr(o.cost, 0), total: Math.max(1, Math.round(Number(o.total)) || 1), pre: Math.max(0, Math.round(Number(o.pre)) || 0), open: o.open === true, free: o.free === true, memo: String(o.memo || ''), u: uu };
+            if (ex) Object.assign(ex, nx); else SK.items.push(Object.assign({ id }, nx));
+            (Array.isArray(o.sessions) ? o.sessions : []).forEach(se => {
+              if (!se || !se.id || !dateOk(se.date) || SK.del[String(se.id)]) return;
+              const sid = String(se.id), cs = se.cost === '' || se.cost == null || !(Number(se.cost) >= 0) ? '' : Number(se.cost), ox = SK.sessions.find(y => y.id === sid);
+              if (ox) Object.assign(ox, { itemId: id, date: se.date, cost: cs, memo: String(se.memo || ''), u: uu }); else SK.sessions.push({ id: sid, itemId: id, date: se.date, cost: cs, memo: String(se.memo || ''), u: uu });
+            });
+            pc++;
+          } else {
+            if (!String(o.clinic || '').trim() && !String(o.name || '').trim()) return;
+            const ex = SK.mems.find(x => x.id === id); if (ex && String(ex.u || '') >= uu) return;
+            const nx = { clinic: String(o.clinic || ''), name: String(o.name || ''), date: dateOk(o.date) ? o.date : '', paid: numOr(o.paid, 0), credit: numOr(o.credit, 0), memo: String(o.memo || ''), u: uu };
+            if (ex) Object.assign(ex, nx); else SK.mems.push(Object.assign({ id }, nx));
+            (Array.isArray(o.uses) ? o.uses : []).forEach(us => {
+              if (!us || !us.id || !dateOk(us.date) || SK.del[String(us.id)]) return;
+              const uid2 = String(us.id), ox = SK.uses.find(y => y.id === uid2), rec = { memId: id, date: us.date, memo: String(us.memo || ''), amt: numOr(us.amt, 0), u: uu };
+              if (ox) Object.assign(ox, rec); else SK.uses.push(Object.assign({ id: uid2 }, rec));
+            });
+            mc++;
+          }
+        } catch (e) { /* 한 줄이 잘못돼도 나머지는 계속 */ }
+      });
+      if (pc || mc) { SK = skNorm(SK); skSave(); ch = true; try { changed(); } catch (e) { /* 무시 */ }
+        try { toast('✨ 피부관리 ' + (pc ? '패키지 ' + pc + '건' : '') + (pc && mc ? ' · ' : '') + (mc ? '멤버십 ' + mc + '건' : '') + '이 등록대기에서 들어왔어요.'); } catch (e) { /* 무시 */ } }
     }
     if (ok('cards')) {   /* [2026-12-10] 카드 결제 기록: 카드 설정·결제·카드사 확인값(예전 데이터 보관)을 id·수정시각·삭제 기록으로 합침 */
       const r = json.cards, rd = cleanDel(r.del), mc = Shop.mergeById(CD.cards, r.cards, CD.del, rd), mt = Shop.mergeById(CD.txs, r.txs, CD.del, rd), mr = Shop.mergeById(CD.refs, r.refs, CD.del, rd);
@@ -9121,7 +9253,7 @@ function dataChecks(){
   { const lk = mdLkProposals().length; if (lk) add(2, '의료비', '도수치료와 연동할 수 있는 진료 건 ' + lk + '건 — 눌러서 연동하기', ['med', 'mplink']); }
   SK.items.forEach(i => {
     const st = Skin.stats(i, SK.sessions);
-    { const noC = !i.open && !(Number(i.cost) > 0), noD = !i.open && !i.date;
+    { const noC = !i.open && !i.free && !(Number(i.cost) > 0), noD = !i.open && !i.date;
       if (noC && noD) add(2, '피부관리', i.name + ' — 결제금 · 결제일이 비어 있어요 (눌러서 한 번에 입력 · 1회당 가격 계산에 필요)', ['skin', i.id]);
       else if (noC) add(2, '피부관리', i.name + ' — 결제금이 비어 있어요 (1회당 가격 계산이 안 돼요)', ['skin', i.id]);
       else if (noD) add(3, '피부관리', i.name + ' — 결제일이 비어 있어요', ['skin', i.id]); }
@@ -10004,7 +10136,8 @@ $('skinView').addEventListener('click', e => {
   if (a === 'chk') { skToday(el.dataset.id, true); return; }
   else if (a === 'ckpre') { toast('이전에 받은 분(날짜 모름)이에요. 관리 수정에서 횟수를 바꿀 수 있어요.'); return; }
   else if (a === 'unchk') { const x = SK.sessions.find(s2 => s2.id === el.dataset.sid); if (x && confirm(x.date + (x.cost !== '' && x.cost != null ? ' · ' + won(x.cost) : '') + ' 체크를 취소할까요?')) { SK.sessions = SK.sessions.filter(s2 => s2.id !== x.id); SK.del[x.id] = nowIso(); skSave(); changed(); renderAll(); } return; }
-  if (a === 'add') openSkin(null); else if (a === 'today') skToday(el.dataset.id); else if (a === 'edit') openSkin(el.dataset.id); else if (a === 'backup') doBackup();
+  if (a === 'mem-add') openMem(null); else if (a === 'mem-edit') openMem(el.dataset.id); else if (a === 'mem-use') openMem(el.dataset.id, true);
+  else if (a === 'add') openSkin(null); else if (a === 'today') skToday(el.dataset.id); else if (a === 'edit') openSkin(el.dataset.id); else if (a === 'backup') doBackup();
 });
 $('sk-f-func').addEventListener('change', e => { skFilter.func = e.target.value; skFilterSave(); renderSkin(); });
 $('sk-f-stat').addEventListener('change', e => { skFilter.stat = e.target.value; skFilterSave(); renderSkin(); });
@@ -10107,6 +10240,17 @@ $('sk-dlg').addEventListener('click', e => {
   else if (a === 'd-addsess') { const d = Calc.validDate($('sk-f-newdate').value); if (!d) { toast('시술일을 선택해 주세요.'); return; } skDraft.push({ id: '', date: d, cost: $('sk-f-open').checked && $('sk-f-newcost').value !== '' ? Number($('sk-f-newcost').value) : '', memo: '' }); skCalcUI(); }
   else if (a === 'd-delsess') { skDraft.splice(Number(el.dataset.i), 1); skCalcUI(); }
 });
+$('skm-dlg').addEventListener('click', e => {
+  const el = e.target.closest('[data-skm]'); if (!el) return;
+  const a = el.dataset.skm;
+  if (a === 'cancel') $('skm-dlg').close(); else if (a === 'save') saveMem(); else if (a === 'delete') delMem();
+  else if (a === 'addUse') {
+    const d = Calc.validDate($('skm-n-date').value); if (!d) { toast('사용일을 선택해 주세요.'); return; }
+    const am = $('skm-n-amt').value === '' ? NaN : Number($('skm-n-amt').value); if (!(am >= 0)) { toast('사용 금액(원)을 입력해 주세요.'); return; }
+    skmDraft.push({ id: '', date: d, memo: $('skm-n-memo').value.trim(), amt: am }); $('skm-n-memo').value = ''; $('skm-n-amt').value = ''; skmCalcUI();
+  } else if (a === 'delUse') { skmDraft.splice(Number(el.dataset.i), 1); skmCalcUI(); }
+});
+['skm-paid', 'skm-credit'].forEach(id => { $(id).addEventListener('input', skmCalcUI); });
 ['sk-f-cost', 'sk-f-total', 'sk-f-pre', 'sk-f-open'].forEach(id => { $(id).addEventListener('input', skCalcUI); $(id).addEventListener('change', skCalcUI); });
 $('sk-f-sess').addEventListener('input', e => { const el = e.target.closest('.sk-sc'); if (!el) return; const x = skDraft[Number(el.dataset.i)]; if (x) { x.cost = el.value === '' ? '' : Number(el.value); const it = { cost: $('sk-f-cost').value, pre: $('sk-f-pre').value, open: true, id: '__draft' }, t = Skin.stats(it, skDraft.map(d => ({ itemId: '__draft', date: d.date, cost: d.cost }))); $('sk-f-calc').textContent = '받은 ' + t.used + '회 · 누적 ' + won(t.cost) + (t.used ? ' · 1회 평균 ' + won(t.unit) : ''); } });
 $('sh-dlg').addEventListener('click', e => {
