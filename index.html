@@ -4134,9 +4134,9 @@ document.addEventListener('click', e => {   // 메모: 2줄로 줄여 보이다�
   const m = e.target.closest && e.target.closest('.mx'); if (!m) return;
   if (m.classList.contains('open') || m.scrollHeight > m.clientHeight + 1) { m.classList.toggle('open'); e.stopPropagation(); e.preventDefault(); }
 }, true);
-const APP_BUILD_VERSION = '2026-12-15-a (✨ 피부관리 멤버십 적립금 칸 · 등록대기 skinpkg/skinmem / 서버 v37과 짝)';
+const APP_BUILD_VERSION = '2026-12-15-b (✨ 피부관리 회차별 피부과·부위별 가격 칸 · 등록대기 skinadd / 서버 v38과 짝)';
 window.APP_BUILD_VERSION = APP_BUILD_VERSION;
-const APP_RECENT = ['✨ 피부관리에 「💳 멤버십 적립금」 칸을 넣었어요 — 피부과별 멤버십의 결제액·적립액·사용 내역(날짜·내용·금액)과 잔액(적립액 − 사용)이 보여요. 결제 혜택으로 받은 관리(결제금 없음)도 표시할 수 있어요.','💳 구독·보험 자동 체크가 가맹점 이름이 달라도(예: 넷플릭스 항목에 네이버플러스멤버십으로 결제) 금액·날짜·카드가 같으면 「가맹점 이름이 달라요 — 이 결제가 맞나요?」로 물어봐요. 넷플릭스 항목에는 네이버플러스멤버십 별칭도 추가했어요.','🖼 백업할 때 시트 \'사진\' 탭 확인이 한 번 실패해도 다시 물어보고, 새 기기도 서버 응답으로 사진 따로 보관을 알아봐요. 그래도 사진을 원본에 넣게 되면 설정 › 백업 아래와 동기화 기록에 이유가 남아요.','💳 💰 돈 › 「카드」 탭을 없앴어요(카드별 사용내역·실적·[회의비로]·오늘 화면 「새 카드 결제」 포함). 카드 결제 문자는 그대로 받아서 구독·보험 자동 체크에만 써요 — 처음 보는 카드 번호로 온 결제도 이제 자동 체크에 쓰여요. 예전 카드 기록은 지우지 않고 백업에 그대로 남아요.','💳 구독 정기결제는 더 이상 구글 캘린더에 일정으로 만들지 않아요. 대신 결제 예정일 +3일(설정 › 구독·보험에서 바꿈)이 지나도 체크가 안 된 구독은 오늘 화면 「결제 확인 필요」 카드로 알려 드려요([결제 확인]을 누르거나 카드 내역으로 자동 체크되면 사라져요). 예전에 만든 구독 일정은 앱을 열 때 한 번 정리해요.','💳 카드 탭 실적 현황은 이제 하나 원더·하나 MG·KB국민 탄탄대로 3장만 보이고, 나머지는 아래 「숨긴 카드 N개 보기」로 펼쳐요. 카드 설정에서 카드마다 「실적 현황에 표시」를 켜고 끌 수 있어요(계산·문자 매칭은 그대로).','💳 구독·보험에서 이미 직접 체크해 둔 항목도 카드 내역과 맞으면 「카드 내역으로 자동 체크」 줄(날짜·가맹점·금액)이 붙어요. 체크 상태는 그대로예요.','💳 구독·보험 항목이 카드 문자·거래내역과 맞으면(가맹점 키워드·예정일 ±3일·금액) 자동으로 ✓ 해요. 맞는 결제가 여럿이거나 금액이 다르면 「확인 필요」로 떠서 한 번 탭으로 승인하고, 잘못 맞았으면 「취소」(그 달은 다시 안 켜져요). 항목 수정에서 키워드·자동 체크 끄기를 바꿀 수 있어요.','💳 카드 탭 맨 위 요약 줄이 아래 안내 글자와 겹치던 것을 고치고, 카드 보이는 순서가 실제 카드 이름(토스 Wide·The LADY CLASSIC 등)에도 맞게 적용돼요.','💳 카드 탭을 한 줄씩 압축하고 카드별 사용내역(칩·행 탭으로 필터)을 보여요. 오늘 화면에 「새 카드 결제」 카드가 생겨, 최근 7일 결제를 실적·회의비·DAY/NIGHT로 바로 처리하고 「확인」하면 그 목록에서만 빠져요. 카드 순서도 정리했어요.','💳 카드 거래내역(cardtx)이 카드 설정보다 먼저 들어와 대기함에 있어도, 카드 설정이 들어오면 자동으로 카드를 찾아 등록해요(문자로 이미 들어온 같은 결제는 겹치지 않게 지움). 대기함에서 카드를 한 번 고르면 같은 끝번호 결제가 함께 풀려요.','💳 카드사 거래내역(CSV)을 등록대기로 받아 카드 실적에 넣어요(문자와 겹치면 한 번만, 취소는 원 결제와 연결). 잘린 가맹점 이름(…정형외·한의원)은 병원으로, 쿠페이는 간편결제로 보고, 시각 없는 음식점은 칩으로 DAY/NIGHT를 골라요.','🛟 이 기기 복원 지점(설정 › 문제 해결)에 쿠폰도 함께 남겨요. 실수로 지운 쿠폰을 그 시점으로 되돌릴 수 있어요(캡처 이미지는 지금 것을 그대로 붙여요).','📅 2027-05-03(노동절 대체공휴일)을 연차 달력·의료비 지급일 공휴일 표에 넣었어요(2027 월력요항 기준). 그날은 연차 일수에서 빠지고 의료비 지급일 계산에서도 쉬는 날로 봐요.','🏖 연차 계산 기간을 3월 1일 ~ 다음 해 2월 말일로 바꿨어요. 연차 화면 위에 "2026년도 (2026.3~2027.2)"처럼 보이고, 총 일수·사용·예정·잔여·사용 내역이 그 기간 기준이에요(기록·알림은 그대로).', '🏖 연차: 🙂 나 › 「연차」로 옮겼어요. 달력에서 고른 계획(검정)이 앱을 닫으면 사라지던 것을 고쳐 이 기기에 남겨 두고(기록하기를 눌러야 저장), 예정 연차는 N일 전(기본 전날) 오전 9시에 구글 캘린더 알림이 와요. 오늘 화면에 오늘 연차·다가오는 연차 D-day 카드 추가.', '💳 카드 실적: 💰 돈 › 「카드」 탭이 생겼어요. 카드 결제 문자가 오면 카드별 이번 달 실적에 자동으로 쌓이고(불확실하면 대기함), 관리비·세금 같은 제외 항목과 혜택 받은 결제는 자동으로 \'제외\' 표시(칩으로 바꾸기). 회의비는 [회의비로]를 누른 결제만 들어가고, 취소 문자가 오면 실적·회의비에서 함께 빠져요. 구독 결제는 구독 탭에도 결제됨 표시.'];   // 최근 3개만, 한 줄 요약(새 빌드 때 맨 앞에 추가)
+const APP_RECENT = ['✨ 피부관리 시술 기록에 회차별 피부과와 부위·약품별 가격(가격 추이 비교용)을 같이 남길 수 있어요. 피부과가 바뀐 관리는 카드에 「아비쥬 → 닥터에버스」처럼 보여요.','✨ 피부관리에 「💳 멤버십 적립금」 칸을 넣었어요 — 피부과별 멤버십의 결제액·적립액·사용 내역(날짜·내용·금액)과 잔액(적립액 − 사용)이 보여요. 결제 혜택으로 받은 관리(결제금 없음)도 표시할 수 있어요.','💳 구독·보험 자동 체크가 가맹점 이름이 달라도(예: 넷플릭스 항목에 네이버플러스멤버십으로 결제) 금액·날짜·카드가 같으면 「가맹점 이름이 달라요 — 이 결제가 맞나요?」로 물어봐요. 넷플릭스 항목에는 네이버플러스멤버십 별칭도 추가했어요.','🖼 백업할 때 시트 \'사진\' 탭 확인이 한 번 실패해도 다시 물어보고, 새 기기도 서버 응답으로 사진 따로 보관을 알아봐요. 그래도 사진을 원본에 넣게 되면 설정 › 백업 아래와 동기화 기록에 이유가 남아요.','💳 💰 돈 › 「카드」 탭을 없앴어요(카드별 사용내역·실적·[회의비로]·오늘 화면 「새 카드 결제」 포함). 카드 결제 문자는 그대로 받아서 구독·보험 자동 체크에만 써요 — 처음 보는 카드 번호로 온 결제도 이제 자동 체크에 쓰여요. 예전 카드 기록은 지우지 않고 백업에 그대로 남아요.','💳 구독 정기결제는 더 이상 구글 캘린더에 일정으로 만들지 않아요. 대신 결제 예정일 +3일(설정 › 구독·보험에서 바꿈)이 지나도 체크가 안 된 구독은 오늘 화면 「결제 확인 필요」 카드로 알려 드려요([결제 확인]을 누르거나 카드 내역으로 자동 체크되면 사라져요). 예전에 만든 구독 일정은 앱을 열 때 한 번 정리해요.','💳 카드 탭 실적 현황은 이제 하나 원더·하나 MG·KB국민 탄탄대로 3장만 보이고, 나머지는 아래 「숨긴 카드 N개 보기」로 펼쳐요. 카드 설정에서 카드마다 「실적 현황에 표시」를 켜고 끌 수 있어요(계산·문자 매칭은 그대로).','💳 구독·보험에서 이미 직접 체크해 둔 항목도 카드 내역과 맞으면 「카드 내역으로 자동 체크」 줄(날짜·가맹점·금액)이 붙어요. 체크 상태는 그대로예요.','💳 구독·보험 항목이 카드 문자·거래내역과 맞으면(가맹점 키워드·예정일 ±3일·금액) 자동으로 ✓ 해요. 맞는 결제가 여럿이거나 금액이 다르면 「확인 필요」로 떠서 한 번 탭으로 승인하고, 잘못 맞았으면 「취소」(그 달은 다시 안 켜져요). 항목 수정에서 키워드·자동 체크 끄기를 바꿀 수 있어요.','💳 카드 탭 맨 위 요약 줄이 아래 안내 글자와 겹치던 것을 고치고, 카드 보이는 순서가 실제 카드 이름(토스 Wide·The LADY CLASSIC 등)에도 맞게 적용돼요.','💳 카드 탭을 한 줄씩 압축하고 카드별 사용내역(칩·행 탭으로 필터)을 보여요. 오늘 화면에 「새 카드 결제」 카드가 생겨, 최근 7일 결제를 실적·회의비·DAY/NIGHT로 바로 처리하고 「확인」하면 그 목록에서만 빠져요. 카드 순서도 정리했어요.','💳 카드 거래내역(cardtx)이 카드 설정보다 먼저 들어와 대기함에 있어도, 카드 설정이 들어오면 자동으로 카드를 찾아 등록해요(문자로 이미 들어온 같은 결제는 겹치지 않게 지움). 대기함에서 카드를 한 번 고르면 같은 끝번호 결제가 함께 풀려요.','💳 카드사 거래내역(CSV)을 등록대기로 받아 카드 실적에 넣어요(문자와 겹치면 한 번만, 취소는 원 결제와 연결). 잘린 가맹점 이름(…정형외·한의원)은 병원으로, 쿠페이는 간편결제로 보고, 시각 없는 음식점은 칩으로 DAY/NIGHT를 골라요.','🛟 이 기기 복원 지점(설정 › 문제 해결)에 쿠폰도 함께 남겨요. 실수로 지운 쿠폰을 그 시점으로 되돌릴 수 있어요(캡처 이미지는 지금 것을 그대로 붙여요).','📅 2027-05-03(노동절 대체공휴일)을 연차 달력·의료비 지급일 공휴일 표에 넣었어요(2027 월력요항 기준). 그날은 연차 일수에서 빠지고 의료비 지급일 계산에서도 쉬는 날로 봐요.','🏖 연차 계산 기간을 3월 1일 ~ 다음 해 2월 말일로 바꿨어요. 연차 화면 위에 "2026년도 (2026.3~2027.2)"처럼 보이고, 총 일수·사용·예정·잔여·사용 내역이 그 기간 기준이에요(기록·알림은 그대로).', '🏖 연차: 🙂 나 › 「연차」로 옮겼어요. 달력에서 고른 계획(검정)이 앱을 닫으면 사라지던 것을 고쳐 이 기기에 남겨 두고(기록하기를 눌러야 저장), 예정 연차는 N일 전(기본 전날) 오전 9시에 구글 캘린더 알림이 와요. 오늘 화면에 오늘 연차·다가오는 연차 D-day 카드 추가.', '💳 카드 실적: 💰 돈 › 「카드」 탭이 생겼어요. 카드 결제 문자가 오면 카드별 이번 달 실적에 자동으로 쌓이고(불확실하면 대기함), 관리비·세금 같은 제외 항목과 혜택 받은 결제는 자동으로 \'제외\' 표시(칩으로 바꾸기). 회의비는 [회의비로]를 누른 결제만 들어가고, 취소 문자가 오면 실적·회의비에서 함께 빠져요. 구독 결제는 구독 탭에도 결제됨 표시.'];   // 최근 3개만, 한 줄 요약(새 빌드 때 맨 앞에 추가)
 const APP_NAME = '마이라이프';
 const $ = id => document.getElementById(id);
 const PRICE_KEY = 'price_check_app_v2', SHOP_KEY = 'shopping_history_app_v1', MODE_KEY = 'app_mode_v1', NOTIFY_KEY = 'shopping_notify_v1';
@@ -6291,12 +6291,18 @@ const Skin = (() => {
 })();
 // </SKINCALC>
 const SKIN_KEY = 'skin_care_v1', SKIN_SEED = { items: [], sessions: [], mems: [], uses: [], del: {} };
+/* 회차별 부위·약품별 가격(가격 추이 비교용): parts = [{ name 부위, amt 금액, drug 약품, memo }] — 없으면 빈 배열 */
+function skPartsNorm(a){ return (Array.isArray(a) ? a : []).filter(p => p && String(p.name || '').trim()).map(p => ({ name: String(p.name).trim(), amt: Number(p.amt) >= 0 && p.amt !== '' && p.amt != null ? Number(p.amt) : 0, drug: String(p.drug || ''), memo: String(p.memo || '') })); }
+/* 회차 한 줄 설명: 그 회차를 받은 피부과(없으면 관리의 피부과) + 부위별 가격 */
+function skSesNote(x, it){ const c = x.clinic || (it && it.clinic) || ''; return [c].concat((x.parts || []).map(p => p.name + ' ' + won(p.amt) + (p.drug ? '(' + p.drug + ')' : '') + (p.memo ? ' · ' + p.memo : ''))).filter(Boolean).join(' / '); }
+/* 카드에 보일 피부과: 회차별 피부과가 바뀐 관리는 받은 순서대로 "아비쥬 → 닥터에버스" 식으로 */
+function skClinicLabel(i, ses){ const seen = []; ses.filter(x => x.itemId === i.id).sort((a, b) => a.date < b.date ? -1 : (a.date > b.date ? 1 : 0)).forEach(x => { const c = x.clinic || i.clinic; if (c && seen.indexOf(c) < 0) seen.push(c); }); return seen.length > 1 ? seen.join(' → ') : (i.clinic || seen[0] || ''); }
 function skNorm(o){
   o = o && typeof o === 'object' ? o : {};
   const items = (Array.isArray(o.items) ? o.items : []).filter(i => i && i.id && i.name).map(i => ({ id: String(i.id), name: String(i.name), clinic: String(i.clinic || ''), func: String(i.func || ''),
     date: Calc.validDate(i.date) || '', cost: Number(i.cost) >= 0 && i.cost !== '' && i.cost != null ? Number(i.cost) : 0, total: Math.max(1, Math.round(Number(i.total)) || 1), pre: Math.max(0, Math.round(Number(i.pre)) || 0), open: i.open === true || i.open === 'true', free: i.free === true || i.free === 'true', memo: String(i.memo || ''), u: String(i.u || '') }));
   const ids = Object.create(null); items.forEach(i => { ids[i.id] = true; });
-  const sessions = (Array.isArray(o.sessions) ? o.sessions : []).filter(x => x && x.id && ids[x.itemId] && Calc.validDate(x.date)).map(x => ({ id: String(x.id), itemId: String(x.itemId), date: x.date, cost: x.cost === '' || x.cost == null || !(Number(x.cost) >= 0) ? '' : Number(x.cost), memo: String(x.memo || ''), u: String(x.u || '') }));
+  const sessions = (Array.isArray(o.sessions) ? o.sessions : []).filter(x => x && x.id && ids[x.itemId] && Calc.validDate(x.date)).map(x => ({ id: String(x.id), itemId: String(x.itemId), date: x.date, cost: x.cost === '' || x.cost == null || !(Number(x.cost) >= 0) ? '' : Number(x.cost), memo: String(x.memo || ''), clinic: String(x.clinic || ''), parts: skPartsNorm(x.parts), u: String(x.u || '') }));
   // 멤버십 적립금(2026-12-15): mems = 피부과별 멤버십(결제액·적립액), uses = 사용 내역(날짜·내용·금액) — 둘 다 id·u·del로 합침
   const mems = (Array.isArray(o.mems) ? o.mems : []).filter(m => m && m.id && (String(m.clinic || '').trim() || String(m.name || '').trim())).map(m => ({ id: String(m.id), clinic: String(m.clinic || ''), name: String(m.name || ''),
     date: Calc.validDate(m.date) || '', paid: Number(m.paid) >= 0 && m.paid !== '' && m.paid != null ? Number(m.paid) : 0, credit: Number(m.credit) >= 0 && m.credit !== '' && m.credit != null ? Number(m.credit) : 0, memo: String(m.memo || ''), u: String(m.u || '') }));
@@ -6388,7 +6394,7 @@ function renderSkin(){
     const pct = t.total ? Math.min(100, Math.round(Math.min(t.used, t.total) / t.total * 100)) : 0;
     return '<div class="sk-card' + (t.done ? ' done' : '') + '" data-sk="edit" data-id="' + esc(i.id) + '" tabindex="0"><div class="sk-top"><span>' + esc(i.name) + '</span>' + (i.func ? '<span class="sk-tag">' + esc(i.func) + '</span>' : '') +
       (t.over ? '<span class="sk-badge over">횟수 초과 +' + t.over + '</span>' : '<span class="sk-badge' + (t.done ? '' : ' on') + '">' + (t.done ? '소진 완료' : '진행중') + '</span>') + '</div>' +
-      '<div class="sk-meta">' + (i.clinic ? '<b>' + esc(i.clinic) + '</b> · ' : '') + (t.open ? (t.first ? '첫 시술 ' + esc(t.first) : '아직 시술 전') : '결제 ' + esc(i.date || '-')) + (t.last ? ' · 마지막 ' + esc(t.last) : '') + '</div>' +
+      '<div class="sk-meta">' + (skClinicLabel(i, ses) ? '<b>' + esc(skClinicLabel(i, ses)) + '</b> · ' : '') + (t.open ? (t.first ? '첫 시술 ' + esc(t.first) : '아직 시술 전') : '결제 ' + esc(i.date || '-')) + (t.last ? ' · 마지막 ' + esc(t.last) : '') + '</div>' +
       (t.open ? '' : '<div class="pp-prog"><i style="width:' + pct + '%"></i></div>') + skChecks(i, t) +
       (t.open ? '<div class="sk-row2"><div><div class="sk-remain">받은 ' + t.used + '회<small>횟수 제한 없음</small></div>' +
       '<div class="sk-meta">누적 <b>' + won(t.cost) + '</b>' + (t.used ? ' · 1회 평균 <b>' + won(t.unit) + '</b>' : '') + '</div></div>' :
@@ -6417,7 +6423,7 @@ function skCalcUI(){
   $('sk-f-count').textContent = skDraft.length ? '(' + skDraft.length + '회)' : '';
   $('sk-f-calc').textContent = op ? '받은 ' + t.used + '회 · 누적 ' + won(t.cost) + (t.used ? ' · 1회 평균 ' + won(t.unit) : '') : t.total ? '총 ' + t.total + '회 중 ' + t.used + '회 사용 → 남은 ' + t.remain + '회' + (t.over ? ' (초과 ' + t.over + '회)' : '') + (Number(it.cost) > 0 ? ' · 1회당 ' + won(t.unit) + ' · 사용 ' + won(t.usedCost) + ' · 남은 가치 ' + won(t.remainValue) : '') : '';
   const sorted = skDraft.map((d, idx) => ({ d, idx })).sort((a, b) => a.d.date < b.d.date ? -1 : (a.d.date > b.d.date ? 1 : 0));
-  $('sk-f-sess').innerHTML = sorted.map((x, k) => '<div class="sk-sess"><span class="n">' + (k + 1) + '회</span><span class="d">' + esc(x.d.date) + '</span>' + (op ? '<input type="number" class="sk-sc" data-i="' + x.idx + '" inputmode="numeric" min="0" step="any" value="' + (x.d.cost === '' || x.d.cost == null ? '' : esc(String(x.d.cost))) + '" placeholder="기본가" aria-label="이 시술 가격">' : '') + '<button type="button" data-sk="d-delsess" data-i="' + x.idx + '" aria-label="이 시술 기록 삭제">✕</button></div>').join('') || '<p class="pc-hint" style="margin:0">아직 받은 기록이 없어요.</p>';
+  $('sk-f-sess').innerHTML = sorted.map((x, k) => '<div class="sk-sess"><span class="n">' + (k + 1) + '회</span><span class="d">' + esc(x.d.date) + (skSesNote(x.d, skEditing ? SK.items.find(z => z.id === skEditing) : null) ? '<br><small style="color:var(--ink2)">' + esc(skSesNote(x.d, skEditing ? SK.items.find(z => z.id === skEditing) : null)) + '</small>' : '') + '</span>' + (op ? '<input type="number" class="sk-sc" data-i="' + x.idx + '" inputmode="numeric" min="0" step="any" value="' + (x.d.cost === '' || x.d.cost == null ? '' : esc(String(x.d.cost))) + '" placeholder="기본가" aria-label="이 시술 가격">' : '') + '<button type="button" data-sk="d-delsess" data-i="' + x.idx + '" aria-label="이 시술 기록 삭제">✕</button></div>').join('') || '<p class="pc-hint" style="margin:0">아직 받은 기록이 없어요.</p>';
 }
 function openSkin(id){
   const it = id ? SK.items.find(x => x.id === id) : null; if (id && !it) return;
@@ -6426,7 +6432,7 @@ function openSkin(id){
   $('sk-f-name').value = it ? it.name : ''; $('sk-f-clinic').value = it ? it.clinic : (SK.items.length ? SK.items.slice().sort((a, b) => String(b.u).localeCompare(String(a.u)))[0].clinic : '');
   $('sk-f-func2').value = it ? it.func : ''; $('sk-f-cost').value = it && it.cost ? it.cost : ''; $('sk-f-total').value = it ? it.total : ''; $('sk-f-pre').value = it && it.pre ? it.pre : ''; $('sk-f-open').checked = !!(it && it.open); $('sk-f-free').checked = !!(it && it.free); $('sk-f-newcost').value = it && it.open ? it.cost || '' : '';
   $('sk-f-date').value = it ? it.date : todayStr(); $('sk-f-memo').value = it ? it.memo : ''; $('sk-f-newdate').value = todayStr();
-  skDraft = it ? SK.sessions.filter(x => x.itemId === it.id).map(x => ({ id: x.id, date: x.date, cost: x.cost === undefined ? '' : x.cost, memo: x.memo })) : [];
+  skDraft = it ? SK.sessions.filter(x => x.itemId === it.id).map(x => ({ id: x.id, date: x.date, cost: x.cost === undefined ? '' : x.cost, memo: x.memo, clinic: x.clinic || '', parts: x.parts || [] })) : [];
   skCalcUI(); $('sk-d-delete').hidden = !it; $('sk-dlg').showModal();
 }
 function saveSkin(){
@@ -8192,6 +8198,36 @@ window.AppExtras = {
       });
       if (pc || mc) { SK = skNorm(SK); skSave(); ch = true; try { changed(); } catch (e) { /* 무시 */ }
         try { toast('✨ 피부관리 ' + (pc ? '패키지 ' + pc + '건' : '') + (pc && mc ? ' · ' : '') + (mc ? '멤버십 ' + mc + '건' : '') + '이 등록대기에서 들어왔어요.'); } catch (e) { /* 무시 */ } }
+    }
+    if (Array.isArray(json && json.inbox)) {   /* [2026-12-15] 등록대기 'skinadd': 이미 있는 관리(이름·피부과로 찾음, 딱 1개일 때만)에 회차(시술)를 더하고, 따로 만들었던 관리(remove 목록)를 없앰. 위 skinpkg·skinmem 뒤에 처리.
+         회차는 id가 없을 때만 더함(다시 읽어도 중복 없음, 지운 id는 안 되살림). 회차가 새로 들어온 첫 처리에서만: 기존 회차에 피부과 이름 채워 두기 → 관리의 피부과를 setClinic으로 → memoAdd를 메모 끝에. remove는 관리·그 회차를 지움(삭제 기록 남김) */
+      let ac = 0;
+      const dateOk = d => /^\d{4}-\d{2}-\d{2}$/.test(String(d || ''));
+      json.inbox.forEach(r => {
+        try {
+          if (!r || r.kind !== 'skinadd' || !r.item) return;
+          const o = r.item, uu = String(o.u || ''), tg = o.target || {}; if (!uu || !String(tg.name || '').trim()) return;
+          const cand = SK.items.filter(x => x.name === String(tg.name).trim() && (!tg.clinic || x.clinic === tg.clinic)); if (cand.length !== 1) return;
+          const it = cand[0]; let added = 0;
+          (Array.isArray(o.sessions) ? o.sessions : []).forEach(se => {
+            if (!se || !se.id || !dateOk(se.date)) return; const sid = String(se.id); if (SK.del[sid] || SK.sessions.some(y => y.id === sid)) return;
+            SK.sessions.push({ id: sid, itemId: it.id, date: se.date, cost: se.cost === '' || se.cost == null || !(Number(se.cost) >= 0) ? '' : Number(se.cost), memo: String(se.memo || ''), clinic: String(se.clinic || ''), parts: skPartsNorm(se.parts), u: uu }); added++;
+          });
+          if (added) {
+            if (o.setClinic) { SK.sessions.forEach(y => { if (y.itemId === it.id && !y.clinic && it.clinic && y.u !== uu) { y.clinic = it.clinic; y.u = uu; } }); it.clinic = String(o.setClinic); }
+            if (o.memoAdd && String(it.memo || '').indexOf(String(o.memoAdd)) < 0) it.memo = (it.memo ? it.memo + '\n' : '') + String(o.memoAdd);
+            it.u = uu; ac++;
+          }
+          (Array.isArray(o.remove) ? o.remove : []).forEach(rid => {
+            rid = String(rid); if (!rid || rid === it.id) return;
+            SK.sessions.filter(y => y.itemId === rid).forEach(y => { SK.del[y.id] = uu; });
+            if (SK.items.some(x => x.id === rid) || SK.sessions.some(y => y.itemId === rid)) ac++;
+            SK.sessions = SK.sessions.filter(y => y.itemId !== rid); SK.items = SK.items.filter(x => x.id !== rid); if (!SK.del[rid]) SK.del[rid] = uu;
+          });
+        } catch (e) { /* 한 줄이 잘못돼도 나머지는 계속 */ }
+      });
+      if (ac) { SK = skNorm(SK); skSave(); ch = true; try { changed(); } catch (e) { /* 무시 */ }
+        try { toast('✨ 피부관리 기존 관리 정리 ' + ac + '건이 등록대기에서 반영됐어요.'); } catch (e) { /* 무시 */ } }
     }
     if (ok('cards')) {   /* [2026-12-10] 카드 결제 기록: 카드 설정·결제·카드사 확인값(예전 데이터 보관)을 id·수정시각·삭제 기록으로 합침 */
       const r = json.cards, rd = cleanDel(r.del), mc = Shop.mergeById(CD.cards, r.cards, CD.del, rd), mt = Shop.mergeById(CD.txs, r.txs, CD.del, rd), mr = Shop.mergeById(CD.refs, r.refs, CD.del, rd);

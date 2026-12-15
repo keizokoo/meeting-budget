@@ -10,6 +10,9 @@
  *  3) 동시에 두 기기가 저장해도 섞이지 않도록 잠금(LockService) 사용
  *  4) 읽기 쉬운 표 정리에 문제가 생겨도 원본(RAW_JSON) 저장은 먼저 끝내고, 경고만 돌려줍니다.
  *
+ * v38 변경점 (2026-12-15) — 앱 2026-12-15-b와 짝 (피부관리 회차별 피부과·부위별 가격)
+ *  1) '피부관리_시술기록' 표: 피부과 열은 그 회차를 받은 곳(없으면 관리의 피부과), 맨 끝에 '부위별 내역' 열 추가. 원본(RAW_JSON)은 그대로.
+ *
  * v37 변경점 (2026-12-15) — 앱 2026-12-15-a와 짝 (피부관리 멤버십 적립금)
  *  1) '피부관리_멤버십'(멤버십별 결제액·적립액·사용 합계·잔액)·'피부관리_멤버십_사용내역' 표 추가 — 멤버십이 있을 때만. 읽기 쉬운 표일 뿐이고 원본(RAW_JSON)은 그대로 함께 저장됩니다.
  *
@@ -150,7 +153,7 @@
  * priceCheck(가격), shopping(쇼핑), golf(골프장), subs(구독·결제), people(인맥) 항목이 같이 들어 있습니다.
  */
 
-var CODE_VERSION = 'v37 (2026-12-15)';   // v37: 피부관리 멤버십 적립금 표 '피부관리_멤버십'·'피부관리_멤버십_사용내역' 추가(앱 2026-12-15-a와 짝) / v36: 구독 정기결제 캘린더 일정 정리 ?action=subcalclean(앱 2026-12-12-f와 짝) / v35: 의료비 공휴일 MED_HOL_에 2027-05-03(노동절 대체) 추가(앱 2026-12-11-a와 짝) / v34: 연차 예정 알림 → 캘린더(syncLeaveCalendar_, 앱 2026-12-10-c와 짝)
+var CODE_VERSION = 'v38 (2026-12-15)';   // v38: 피부관리_시술기록에 회차별 피부과·부위별 내역 열(앱 2026-12-15-b와 짝) / v37: 피부관리 멤버십 적립금 표 '피부관리_멤버십'·'피부관리_멤버십_사용내역' 추가(앱 2026-12-15-a와 짝) / v36: 구독 정기결제 캘린더 일정 정리 ?action=subcalclean(앱 2026-12-12-f와 짝) / v35: 의료비 공휴일 MED_HOL_에 2027-05-03(노동절 대체) 추가(앱 2026-12-11-a와 짝) / v34: 연차 예정 알림 → 캘린더(syncLeaveCalendar_, 앱 2026-12-10-c와 짝)
 // (이전) v33 (2026-12-09)   // v33: 의료비 공휴일 MED_HOL_에 2026-07-17·2027-07-17·2027-07-19(제헌절·대체) 추가(앱 2026-12-09-b와 짝)
 var RAW_SHEET = 'RAW_JSON';
 var CHUNK_SIZE = 40000;   // 시트 한 칸 한도(50,000자)보다 작게
@@ -498,7 +501,7 @@ function writeReadable_(ss, payload) {
   if (payload.skin) {
     var sk = payload.skin, kItems = sk.items || [], kSes = sk.sessions || [];
     var kRows = [['관리명', '피부과', '기능', '결제일', '결제금', '총횟수', '사용', '남은횟수', '1회당', '사용금액', '남은가치', '상태', '마지막 시술', '메모', '이전 사용(날짜 모름)']];
-    var kLog = [['시술일', '관리명', '피부과', '기능', '회차', '금액']];
+    var kLog = [['시술일', '관리명', '피부과', '기능', '회차', '금액', '부위별 내역']];
     kItems.slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; }).forEach(function (it) {
       var mine = kSes.filter(function (x) { return x.itemId === it.id; }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
       var total = Math.max(1, Math.round(Number(it.total)) || 1), cost = Number(it.cost) || 0, pre = Math.max(0, Math.round(Number(it.pre)) || 0), used = mine.length + pre;
@@ -507,7 +510,10 @@ function writeReadable_(ss, payload) {
       var usedCost = it.open ? cost : Math.round(cost * Math.min(used, total) / total);
       kRows.push([it.name, it.clinic || '', it.func || '', it.date || (it.open && mine.length ? mine[0].date : ''), cost, it.open ? '제한 없음' : total, used, it.open ? '' : Math.max(0, total - used), it.open ? (used ? Math.round(cost / used) : def) : Math.round(cost / total), usedCost, cost - usedCost,
         it.open ? '진행중(제한 없음)' : (used >= total ? (used > total ? '횟수 초과' : '소진 완료') : '진행중'), mine.length ? mine[mine.length - 1].date : '', it.memo || '', pre]);
-      mine.forEach(function (x, k) { kLog.push([x.date, it.name, it.clinic || '', it.func || '', (k + 1) + '회', it.open ? ((x.cost === '' || x.cost === null || x.cost === undefined) ? def : (Number(x.cost) || 0)) : '']); });
+      mine.forEach(function (x, k) {
+        var pt = (x.parts || []).map(function (p) { return (p.name || '') + ' ' + (Number(p.amt) || 0) + '원' + (p.drug ? '(' + p.drug + ')' : '') + (p.memo ? ' ' + p.memo : ''); }).join(' / ');   // v38: 회차별 부위·약품 가격
+        kLog.push([x.date, it.name, x.clinic || it.clinic || '', it.func || '', (k + 1) + '회', it.open ? ((x.cost === '' || x.cost === null || x.cost === undefined) ? def : (Number(x.cost) || 0)) : '', pt]);
+      });
     });
     writeTable_(ss, '피부관리', kRows);
     writeTable_(ss, '피부관리_시술기록', kLog);
