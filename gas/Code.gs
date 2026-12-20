@@ -153,7 +153,7 @@
  * priceCheck(가격), shopping(쇼핑), golf(골프장), subs(구독·결제), people(인맥) 항목이 같이 들어 있습니다.
  */
 
-var CODE_VERSION = 'v40 (2026-12-20)';   // v40: 시간 없는 인맥 예약은 방식별 기본 시간으로 캘린더에 올림(점심 11:30~12:30·저녁 18~21·커피 11~12, 골프는 종일 · 앱 2026-12-20-b와 짝) / v39: 인맥 예약 캘린더 — 방식·내용을 바꿔도 지우고 새로 만들지 않고 기존 일정을 고침(앱 2026-12-20-a와 짝) / v38: 피부관리_시술기록에 회차별 피부과·부위별 내역 열(앱 2026-12-15-b와 짝) / v37: 피부관리 멤버십 적립금 표 '피부관리_멤버십'·'피부관리_멤버십_사용내역' 추가(앱 2026-12-15-a와 짝) / v36: 구독 정기결제 캘린더 일정 정리 ?action=subcalclean(앱 2026-12-12-f와 짝) / v35: 의료비 공휴일 MED_HOL_에 2027-05-03(노동절 대체) 추가(앱 2026-12-11-a와 짝) / v34: 연차 예정 알림 → 캘린더(syncLeaveCalendar_, 앱 2026-12-10-c와 짝)
+var CODE_VERSION = 'v41 (2026-12-20)';   // v41: '캘린더연동' 날짜·시간을 글자로 저장·읽기 — 캘린더에서 바꾼 예약 날짜·시간이 앱에 다시 반영됨(서버만, 앱 변경 없음) / v40: 시간 없는 인맥 예약은 방식별 기본 시간으로 캘린더에 올림(점심 11:30~12:30·저녁 18~21·커피 11~12, 골프는 종일 · 앱 2026-12-20-b와 짝) / v39: 인맥 예약 캘린더 — 방식·내용을 바꿔도 지우고 새로 만들지 않고 기존 일정을 고침(앱 2026-12-20-a와 짝) / v38: 피부관리_시술기록에 회차별 피부과·부위별 내역 열(앱 2026-12-15-b와 짝) / v37: 피부관리 멤버십 적립금 표 '피부관리_멤버십'·'피부관리_멤버십_사용내역' 추가(앱 2026-12-15-a와 짝) / v36: 구독 정기결제 캘린더 일정 정리 ?action=subcalclean(앱 2026-12-12-f와 짝) / v35: 의료비 공휴일 MED_HOL_에 2027-05-03(노동절 대체) 추가(앱 2026-12-11-a와 짝) / v34: 연차 예정 알림 → 캘린더(syncLeaveCalendar_, 앱 2026-12-10-c와 짝)
 // (이전) v33 (2026-12-09)   // v33: 의료비 공휴일 MED_HOL_에 2026-07-17·2027-07-17·2027-07-19(제헌절·대체) 추가(앱 2026-12-09-b와 짝)
 var RAW_SHEET = 'RAW_JSON';
 var CHUNK_SIZE = 40000;   // 시트 한 칸 한도(50,000자)보다 작게
@@ -730,15 +730,21 @@ function readCalMap_(ss) {
   var sh = ss.getSheetByName(CAL_MAP_SHEET), map = {};
   if (!sh || sh.getLastRow() < 2) return map;
   sh.getRange(2, 1, sh.getLastRow() - 1, 6).getValues().forEach(function (r) {
-    if (r[0]) map[String(r[0])] = { ev: String(r[1] || ''), sig: String(r[2] || ''), date: String(r[3] || ''), time: String(r[4] || ''), place: String(r[5] || '') };
+    if (r[0]) map[String(r[0])] = { ev: String(r[1] || ''), sig: String(r[2] || ''), date: calMapCell_(r[3], 'yyyy-MM-dd'), time: calMapCell_(r[4], 'HH:mm'), place: String(r[5] || '') };
   });
   return map;
+}
+// v41: 시트가 '2026-12-21'·'18:00' 글자를 날짜 값으로 바꿔 저장해 왔음 → 읽을 때 글자로 되돌리고, 쓸 때는 글자 형식(@)으로 씀.
+// (전에는 날짜 값이 'Mon Dec 21 2026 …'로 읽혀 pullCalendar_가 캘린더에서 바꾼 날짜·시간을 앱에 못 가져왔음)
+function calMapCell_(v, fmt) {
+  if (v instanceof Date) return Utilities.formatDate(v, SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone(), fmt);
+  return String(v || '');
 }
 function writeCalMap_(ss, map) {
   var sh = ss.getSheetByName(CAL_MAP_SHEET) || ss.insertSheet(CAL_MAP_SHEET);
   var rows = [['예약 ID', '캘린더 일정 ID', '내용 서명(변경 감지용)', '날짜', '시간', '장소']];
   Object.keys(map).forEach(function (id) { var x = map[id]; rows.push([id, x.ev, x.sig, x.date, x.time, x.place]); });
-  sh.clearContents(); sh.getRange(1, 1, rows.length, 6).setValues(rows);
+  sh.clearContents(); sh.getRange(1, 1, rows.length, 6).setNumberFormat('@').setValues(rows);   // v41: 글자 그대로(날짜 값으로 바뀌지 않게)
 }
 function delEvent_(cal, id) {
   if (!id) return;
