@@ -153,7 +153,7 @@
  * priceCheck(가격), shopping(쇼핑), golf(골프장), subs(구독·결제), people(인맥) 항목이 같이 들어 있습니다.
  */
 
-var CODE_VERSION = 'v39 (2026-12-20)';   // v39: 인맥 예약 캘린더 — 방식·내용을 바꿔도 지우고 새로 만들지 않고 기존 일정을 고침(앱 2026-12-20-a와 짝) / v38: 피부관리_시술기록에 회차별 피부과·부위별 내역 열(앱 2026-12-15-b와 짝) / v37: 피부관리 멤버십 적립금 표 '피부관리_멤버십'·'피부관리_멤버십_사용내역' 추가(앱 2026-12-15-a와 짝) / v36: 구독 정기결제 캘린더 일정 정리 ?action=subcalclean(앱 2026-12-12-f와 짝) / v35: 의료비 공휴일 MED_HOL_에 2027-05-03(노동절 대체) 추가(앱 2026-12-11-a와 짝) / v34: 연차 예정 알림 → 캘린더(syncLeaveCalendar_, 앱 2026-12-10-c와 짝)
+var CODE_VERSION = 'v40 (2026-12-20)';   // v40: 시간 없는 인맥 예약은 방식별 기본 시간으로 캘린더에 올림(점심 11:30~12:30·저녁 18~21·커피 11~12, 골프는 종일 · 앱 2026-12-20-b와 짝) / v39: 인맥 예약 캘린더 — 방식·내용을 바꿔도 지우고 새로 만들지 않고 기존 일정을 고침(앱 2026-12-20-a와 짝) / v38: 피부관리_시술기록에 회차별 피부과·부위별 내역 열(앱 2026-12-15-b와 짝) / v37: 피부관리 멤버십 적립금 표 '피부관리_멤버십'·'피부관리_멤버십_사용내역' 추가(앱 2026-12-15-a와 짝) / v36: 구독 정기결제 캘린더 일정 정리 ?action=subcalclean(앱 2026-12-12-f와 짝) / v35: 의료비 공휴일 MED_HOL_에 2027-05-03(노동절 대체) 추가(앱 2026-12-11-a와 짝) / v34: 연차 예정 알림 → 캘린더(syncLeaveCalendar_, 앱 2026-12-10-c와 짝)
 // (이전) v33 (2026-12-09)   // v33: 의료비 공휴일 MED_HOL_에 2026-07-17·2027-07-17·2027-07-19(제헌절·대체) 추가(앱 2026-12-09-b와 짝)
 var RAW_SHEET = 'RAW_JSON';
 var CHUNK_SIZE = 40000;   // 시트 한 칸 한도(50,000자)보다 작게
@@ -720,7 +720,11 @@ function meetTitle_(m, nm, clubs) {
   if (c) return c.name;
   return (m.pids || []).map(function (id) { return nm[id]; }).filter(Boolean).join(', ') || '(미정)';
 }
-function meetSig_(m, title) { return [m.date, m.time || '', title, m.place || '', m.memo || '', m.type || ''].join('|'); }
+// v40: 시간이 없는 예약은 방식별 기본 시간으로 캘린더에 올림(골프·그 밖의 방식은 종일). 시간을 직접 적었으면 그 시간(90분).
+var MEET_DEF_TIME_ = { '점심식사': ['11:30', 60], '저녁식사': ['18:00', 180], '커피': ['11:00', 60] };
+function meetTime_(m) { return m.time || (MEET_DEF_TIME_[m.type] ? MEET_DEF_TIME_[m.type][0] : ''); }
+function meetMins_(m) { return m.time ? 90 : (MEET_DEF_TIME_[m.type] ? MEET_DEF_TIME_[m.type][1] : 90); }
+function meetSig_(m, title) { return [m.date, meetTime_(m), title, m.place || '', m.memo || '', m.type || ''].join('|'); }
 
 function readCalMap_(ss) {
   var sh = ss.getSheetByName(CAL_MAP_SHEET), map = {};
@@ -774,7 +778,8 @@ function syncCalendar_(ss, people) {
     var title = meetTitle_(m, nm, clubs), names = (m.pids || []).map(function (id) { return nm[id]; }).filter(Boolean).join(', ');
     var desc = (m.type ? '방식: ' + m.type + '\n' : '') + (names ? '함께: ' + names + '\n' : '') + (m.memo ? '메모: ' + m.memo + '\n' : '') + '\n— 마이라이프 앱에서 만든 예약이에요. 날짜·시간·장소를 바꾸면 앱에도 반영돼요.';
     var sig = meetSig_(m, title), prev = map[m.id];
-    var entry = { ev: '', sig: sig, date: m.date, time: m.time || '', place: m.place || '' };
+    var mt = meetTime_(m), mins = meetMins_(m);
+    var entry = { ev: '', sig: sig, date: m.date, time: mt, place: m.place || '' };
     if (prev && prev.sig === sig && prev.ev) { out[m.id] = prev; return; }
     try {
       // v39: 내용이 바뀌면 지우고 새로 만들지 않고, 저장된 일정 ID로 찾아 그 일정을 고친다(없을 때만 새로 만듦).
@@ -782,18 +787,18 @@ function syncCalendar_(ss, people) {
       var ev = prev && prev.ev ? findEvent_(cal, prev.ev) : null;
       if (ev) {
         ev.setTitle(title); ev.setDescription(desc); ev.setLocation(m.place || '');
-        if (m.time) {
-          var st2 = Utilities.parseDate(m.date + ' ' + m.time, 'Asia/Seoul', 'yyyy-MM-dd HH:mm');
-          ev.setTime(st2, new Date(st2.getTime() + 90 * 60 * 1000));
+        if (mt) {
+          var st2 = Utilities.parseDate(m.date + ' ' + mt, 'Asia/Seoul', 'yyyy-MM-dd HH:mm');
+          ev.setTime(st2, new Date(st2.getTime() + mins * 60 * 1000));
         } else {
           ev.setAllDayDate(Utilities.parseDate(m.date, Session.getScriptTimeZone(), 'yyyy-MM-dd'));
         }
         changed++;
       } else {
         made++;
-        if (m.time) {
-          var st = Utilities.parseDate(m.date + ' ' + m.time, 'Asia/Seoul', 'yyyy-MM-dd HH:mm');
-          ev = cal.createEvent(title, st, new Date(st.getTime() + 90 * 60 * 1000), opt);
+        if (mt) {
+          var st = Utilities.parseDate(m.date + ' ' + mt, 'Asia/Seoul', 'yyyy-MM-dd HH:mm');
+          ev = cal.createEvent(title, st, new Date(st.getTime() + mins * 60 * 1000), opt);
         } else {
           ev = cal.createAllDayEvent(title, Utilities.parseDate(m.date, Session.getScriptTimeZone(), 'yyyy-MM-dd'), opt);
         }
@@ -1100,7 +1105,7 @@ function pullCalendar_(ss, sh) {
       if (!ev) return;                                                   // 캘린더에서 지운 일정은 앱에 반영하지 않음
       var cur = readEvent_(ev);
       if (cur.date === mp.date && cur.time === mp.time && cur.place === mp.place) return;     // 캘린더 쪽 변경 없음
-      if ((m.date || '') !== mp.date || (m.time || '') !== mp.time || (m.place || '') !== mp.place) return;   // 앱에서도 바뀐 상태면 앱 값을 우선
+      if ((m.date || '') !== mp.date || meetTime_(m) !== mp.time || (m.place || '') !== mp.place) return;   // 앱에서도 바뀐 상태면 앱 값을 우선
       m.date = cur.date; m.time = cur.time; m.place = cur.place; m.u = now; any = true;
       mp.date = cur.date; mp.time = cur.time; mp.place = cur.place; mp.sig = meetSig_(m, meetTitle_(m, nm, pe.clubs || []));
     });
