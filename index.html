@@ -485,6 +485,13 @@ try{ var __st = localStorage.getItem('mylife_style_v1'); var __mv = { blue:'ocea
   .sk-meta{ font-size:12px; color:var(--ink2); margin-top:3px; } .sk-meta b{ color:var(--ink); }
   .sk-cnt{ font-weight:800; color:var(--accent-ink); } .sk-remain{ font-family:'Space Grotesk','Noto Sans KR',sans-serif; font-size:20px; font-weight:800; } .sk-remain small{ font-size:12px; font-weight:600; color:var(--ink2); margin-left:6px; }
   .sk-row2{ display:flex; justify-content:space-between; align-items:flex-end; gap:8px; margin-top:8px; } .sk-today{ flex:none; }
+  #sk-f-cyc .pc-chip, #rm-f-rep .pc-chip{ min-height:40px; }
+  #sk-dlg, #skm-dlg{ border:1px solid var(--line); border-radius:12px; background:var(--surface); color:var(--ink); } #sk-dlg::backdrop, #skm-dlg::backdrop{ background:var(--backdrop); }
+  #sk-dlg, #skm-dlg, #rm-dlg{ --pc:var(--accent); --pc-soft:var(--soft); --pc-on:var(--on-accent); --pc-up:var(--gain); }
+  #sk-dlg .sk-addsess{ flex-wrap:wrap; } #sk-dlg .sk-addsess input{ flex:1 1 130px; min-width:0; width:auto; } #sk-dlg .sk-addsess .pc-btn{ white-space:nowrap; flex:1 0 auto; }
+  #sk-dlg .sk-sc{ background:var(--surface); color:var(--ink); border:1px solid var(--line2); border-radius:8px; }
+  .sk-next{ background:var(--soft); color:var(--ink2); border-radius:8px; padding:8px 10px; margin-top:8px; font-size:12.5px; } .sk-next b{ color:var(--accent-ink); font-size:14px; } .sk-next.late b{ color:var(--warn); } .sk-next small{ font-size:12px; white-space:nowrap; }
+  .rm-rep{ font-weight:700; white-space:nowrap; } .rm-row .rm-ok{ color:var(--accent-ink); font-weight:700; }
   .sk-calc{ font-size:12px; color:var(--ink2); margin:2px 0 4px; }
   .sk-sess{ display:flex; align-items:center; gap:8px; padding:6px 2px; border-bottom:1px solid var(--line); font-size:13px; } .sk-sess .n{ font-weight:800; color:var(--accent-ink); width:34px; } .sk-sess .d{ flex:1; } .sk-sess button{ background:none; border:none; color:var(--ink3); font-size:15px; cursor:pointer; }
   .skm-add{ display:grid; grid-template-columns:1fr 1.3fr 1fr; gap:6px; margin-top:8px; } .skm-add input{ min-width:0; font:inherit; font-size:14px; border:1px solid var(--line2); border-radius:8px; padding:8px; background:var(--surface); color:var(--ink); }
@@ -1616,6 +1623,9 @@ try{ var __st = localStorage.getItem('mylife_style_v1'); var __mv = { blue:'ocea
   <div class="grp" style="margin-top:12px">시술 기록 <span id="sk-f-count" class="sk-cnt"></span></div>
   <div id="sk-f-sess"></div>
   <div class="sk-addsess"><input type="date" id="sk-f-newdate" aria-label="시술일"><input type="number" id="sk-f-newcost" inputmode="numeric" min="0" step="any" placeholder="가격(원)" aria-label="이번 가격" hidden><button type="button" class="pc-btn small" data-sk="d-addsess">+ 시술 추가</button></div>
+  <div class="grp" style="margin-top:12px">다음 시술 주기</div>
+  <div class="pc-chips" id="sk-f-cyc" role="group" aria-label="다음 시술 주기"></div>
+  <div id="sk-f-next" aria-live="polite"></div>
   <div class="pc-row2" style="margin-top:14px"><button class="pc-btn" data-sk="d-cancel">취소</button><button class="pc-btn primary" data-sk="d-save">저장</button></div>
   <button id="sk-d-delete" class="pc-btn danger wide" data-sk="d-delete">이 관리 삭제 (시술 기록 포함)</button>
 </dialog>
@@ -2101,6 +2111,7 @@ try{ var __st = localStorage.getItem('mylife_style_v1'); var __mv = { blue:'ocea
       <label class="pc-f">날짜<input id="rm-f-date" type="date"></label>
       <label class="pc-f">미리 알림<select id="rm-f-lead"><option value="0">당일부터</option><option value="1">1일 전부터</option><option value="3">3일 전부터</option><option value="7">7일 전부터</option><option value="14">14일 전부터</option></select></label>
     </div>
+    <div id="rm-f-repwrap"><div class="pc-f">반복</div><div class="pc-chips" id="rm-f-rep" role="group" aria-label="반복"></div><p class="pc-hint" id="rm-f-repnote" aria-live="polite" style="margin:0"></p></div>
     <label class="pc-f">메모<textarea id="rm-f-memo" rows="3"></textarea></label>
     <div class="pc-row2" style="margin-top:14px"><button class="pc-btn" data-rm="f-cancel">취소</button><button class="pc-btn primary" data-rm="f-save">저장</button></div>
     <button id="rm-f-delete" class="pc-btn danger wide" data-rm="f-delete">이 알림 삭제</button>
@@ -4039,6 +4050,39 @@ const MergeM = (() => {
 })();
 // </MERGECALC>
 
+// <CYCCALC>
+// 시술 주기·반복 알림 날짜 계산(2026-12-22). 주기 글자: 'd14' = 14일, 'm4' = 4개월, '' = 안 정함. 반복 rep = 개월 수(0 = 반복 없음).
+const Cyc = (() => {
+  const pad = n => String(n).padStart(2, '0'), DAY = 86400000;
+  const CYCLES = [['', '안 정함'], ['d7', '1주'], ['d14', '2주'], ['d28', '4주'], ['m2', '2개월'], ['m3', '3개월'], ['m4', '4개월'], ['m6', '6개월'], ['m12', '1년']];
+  const REPS = [[0, '없음'], [1, '매월'], [3, '3개월마다'], [6, '6개월마다'], [12, '매년']];
+  const normCyc = v => /^[dm][1-9]\d{0,2}$/.test(String(v || '')) ? String(v) : '';
+  const normRep = v => REPS.some(x => x[0] === Number(v)) ? Number(v) : 0;
+  const cycLabel = c => { const f = CYCLES.find(x => x[0] === c); return !c ? '' : f ? f[1] : c.slice(1) + (c[0] === 'd' ? '일' : '개월'); };
+  const repLabel = n => (REPS.find(x => x[0] === n) || REPS[0])[1];
+  const addDays = (s, n) => new Date(Date.parse(s + 'T00:00:00Z') + n * DAY).toISOString().slice(0, 10);
+  // n개월 뒤. 그 달에 day일이 없으면 말일(1/31 → 2/28). day = 원래 정한 날(없으면 s의 날)
+  function addMonths(s, n, day){
+    const a = s.split('-').map(Number), k = a[0] * 12 + a[1] - 1 + n, y = Math.floor(k / 12), m = k % 12, last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    return y + '-' + pad(m + 1) + '-' + pad(Math.min(Number(day) || a[2], last));
+  }
+  // 다음 시술 예정일. st = Skin.stats 결과 — 주기가 없거나, 받은 적이 없거나, 횟수를 다 썼으면 ''
+  function skinNext(cyc, st){
+    const c = normCyc(cyc); if (!c || !st || st.done || !st.last) return '';
+    return c[0] === 'd' ? addDays(st.last, Number(c.slice(1))) : addMonths(st.last, Number(c.slice(1)));
+  }
+  // 반복 알림을 완료했을 때 다음 날짜: 지금 날짜보다 뒤이면서 오늘보다 뒤인 가장 가까운 날(밀린 만큼 여러 번 뜨지 않게)
+  function repNext(date, rep, day, today){
+    let k = rep, d = addMonths(date, k, day); while (d <= today) { k += rep; d = addMonths(date, k, day); } return d;
+  }
+  // 옛 화면이 같은 항목을 다시 저장하며 새 칸을 빠뜨린 경우: 수정 시각(u)이 같으면 한쪽에만 있는 칸을 서로 채움
+  function fill(a, b, keys){
+    const m = Object.create(null); (Array.isArray(a) ? a : []).forEach(x => { if (x && x.id) m[x.id] = x; });
+    (Array.isArray(b) ? b : []).forEach(y => { const x = y && m[y.id]; if (!x || String(x.u || '') !== String(y.u || '')) return; keys.forEach(k => { if (x[k] && !y[k]) y[k] = x[k]; else if (y[k] && !x[k]) x[k] = y[k]; }); });
+  }
+  return { CYCLES, REPS, normCyc, normRep, cycLabel, repLabel, addMonths, skinNext, repNext, fill };
+})();
+// </CYCCALC>
 // <LIFECALC>
 const Life = (() => {
   const dd = (a, b) => { const x = Date.parse(a + 'T00:00:00Z'), y = Date.parse(b + 'T00:00:00Z'); return isFinite(x) && isFinite(y) ? Math.round((y - x) / 86400000) : null; };
@@ -4187,9 +4231,9 @@ document.addEventListener('click', e => {   // 메모: 2줄로 줄여 보이다�
   const m = e.target.closest && e.target.closest('.mx'); if (!m) return;
   if (m.classList.contains('open') || m.scrollHeight > m.clientHeight + 1) { m.classList.toggle('open'); e.stopPropagation(); e.preventDefault(); }
 }, true);
-const APP_BUILD_VERSION = '2026-12-22-b (🛡 이전 버전 30일 보관·화면을 벗어날 때 바로 백업, Code.gs v43과 짝 · 🖼 다른 기기에서 넣은 사진이 빠지던 것 · 회의비 예산이 다른 달에 덮어써지던 것 · 지출 고치는 중 닫히던 것 수정 / 머니트레일 서버 2026-12-20b와 짝)';
+const APP_BUILD_VERSION = '2026-12-22-c (💆 피부 시술 다음 예정일 · 🔁 알림 반복(매월·3개월·6개월·매년), Code.gs v43 그대로 / 머니트레일 서버 2026-12-20b와 짝)';
 window.APP_BUILD_VERSION = APP_BUILD_VERSION;
-const APP_RECENT = ['🛡 이전 버전을 최근 12개에 더해 하루 1개씩 30일치 보관해요(설정 › 이전 버전에서 복원). 고친 뒤 바로 다른 앱으로 넘어가도 기다리지 않고 백업을 시작해요.','🖼 다른 기기에서 넣은 옷 사진·쿠폰 캡처가 앱을 켤 때 비어 보이던 것을 고쳤어요. 빠진 사진은 시트나 사진이 있는 기기에서 자동으로 채워져요. 바뀐 게 없으면 켤 때 받기도 건너뛰어요.','💰 회의비 예산을 고친 뒤 달을 바꾸면 다른 달 예산이 덮어써지던 것, 지출을 고치는 중 동기화로 입력칸이 닫히던 것을 고쳤어요.','💐 경조사 장부(🙂 나 › 인맥 › 경조사)에 송금 캡처 등을 등록대기로 넣을 수 있어요. 이름이 인맥에 있으면 그 사람에 자동 연결돼요.','💳 해외 승인 카드 문자(예: 유튜브 프리미엄 JPY 2,280)도 구독·보험 자동 체크에 써요. 원화 금액이 아직 없어 금액 대신 결제처 이름·예정일 ±2일·카드로 맞추고, 맞는 해외 결제가 여럿이면 「확인 필요」로 물어봐요.','📅 시간을 안 적은 인맥 예약이 구글 캘린더에 종일로 올라가던 것을 방식별 기본 시간으로 바꿨어요 — 점심식사 11:30~12:30 · 저녁식사 18:00~21:00 · 커피 11:00~12:00, 골프는 종일. 시간을 직접 적으면 그 시간(90분)이에요. 이미 올라간 종일 일정도 다음 백업 때 이 시간으로 바뀌어요.','📅 인맥 예약의 방식·메모를 바꿔도 구글 캘린더 일정을 지우고 새로 만들지 않고 그 일정을 고쳐요(서버 v39). 만남 방식 순서는 저녁식사·점심식사·커피·골프, 새 예약 기본값은 저녁식사예요(이미 저장된 예약은 그대로).','💳 구독 자동 체크가 금액이 다른 결제(예: T우주패스에 스타벅스 8,480원)를 더는 후보로 올리지 않아요. 구독 항목에 「결제처 별칭」(카드 문자에 찍히는 상호, 예: 에스케이텔레콤)을 적을 수 있고, T우주패스에는 미리 채웠어요. 예정일 ±2일·같은 금액이 둘이면 가까운 한 건만 자동이에요.','✨ 피부관리 시술 기록에 회차별 피부과와 부위·약품별 가격(가격 추이 비교용)을 같이 남길 수 있어요. 피부과가 바뀐 관리는 카드에 「아비쥬 → 닥터에버스」처럼 보여요.','✨ 피부관리에 「💳 멤버십 적립금」 칸을 넣었어요 — 피부과별 멤버십의 결제액·적립액·사용 내역(날짜·내용·금액)과 잔액(적립액 − 사용)이 보여요. 결제 혜택으로 받은 관리(결제금 없음)도 표시할 수 있어요.','💳 구독·보험 자동 체크가 가맹점 이름이 달라도(예: 넷플릭스 항목에 네이버플러스멤버십으로 결제) 금액·날짜·카드가 같으면 「가맹점 이름이 달라요 — 이 결제가 맞나요?」로 물어봐요. 넷플릭스 항목에는 네이버플러스멤버십 별칭도 추가했어요.','🖼 백업할 때 시트 \'사진\' 탭 확인이 한 번 실패해도 다시 물어보고, 새 기기도 서버 응답으로 사진 따로 보관을 알아봐요. 그래도 사진을 원본에 넣게 되면 설정 › 백업 아래와 동기화 기록에 이유가 남아요.','💳 💰 돈 › 「카드」 탭을 없앴어요(카드별 사용내역·실적·[회의비로]·오늘 화면 「새 카드 결제」 포함). 카드 결제 문자는 그대로 받아서 구독·보험 자동 체크에만 써요 — 처음 보는 카드 번호로 온 결제도 이제 자동 체크에 쓰여요. 예전 카드 기록은 지우지 않고 백업에 그대로 남아요.','💳 구독 정기결제는 더 이상 구글 캘린더에 일정으로 만들지 않아요. 대신 결제 예정일 +3일(설정 › 구독·보험에서 바꿈)이 지나도 체크가 안 된 구독은 오늘 화면 「결제 확인 필요」 카드로 알려 드려요([결제 확인]을 누르거나 카드 내역으로 자동 체크되면 사라져요). 예전에 만든 구독 일정은 앱을 열 때 한 번 정리해요.','💳 카드 탭 실적 현황은 이제 하나 원더·하나 MG·KB국민 탄탄대로 3장만 보이고, 나머지는 아래 「숨긴 카드 N개 보기」로 펼쳐요. 카드 설정에서 카드마다 「실적 현황에 표시」를 켜고 끌 수 있어요(계산·문자 매칭은 그대로).','💳 구독·보험에서 이미 직접 체크해 둔 항목도 카드 내역과 맞으면 「카드 내역으로 자동 체크」 줄(날짜·가맹점·금액)이 붙어요. 체크 상태는 그대로예요.','💳 구독·보험 항목이 카드 문자·거래내역과 맞으면(가맹점 키워드·예정일 ±3일·금액) 자동으로 ✓ 해요. 맞는 결제가 여럿이거나 금액이 다르면 「확인 필요」로 떠서 한 번 탭으로 승인하고, 잘못 맞았으면 「취소」(그 달은 다시 안 켜져요). 항목 수정에서 키워드·자동 체크 끄기를 바꿀 수 있어요.','💳 카드 탭 맨 위 요약 줄이 아래 안내 글자와 겹치던 것을 고치고, 카드 보이는 순서가 실제 카드 이름(토스 Wide·The LADY CLASSIC 등)에도 맞게 적용돼요.','💳 카드 탭을 한 줄씩 압축하고 카드별 사용내역(칩·행 탭으로 필터)을 보여요. 오늘 화면에 「새 카드 결제」 카드가 생겨, 최근 7일 결제를 실적·회의비·DAY/NIGHT로 바로 처리하고 「확인」하면 그 목록에서만 빠져요. 카드 순서도 정리했어요.','💳 카드 거래내역(cardtx)이 카드 설정보다 먼저 들어와 대기함에 있어도, 카드 설정이 들어오면 자동으로 카드를 찾아 등록해요(문자로 이미 들어온 같은 결제는 겹치지 않게 지움). 대기함에서 카드를 한 번 고르면 같은 끝번호 결제가 함께 풀려요.','💳 카드사 거래내역(CSV)을 등록대기로 받아 카드 실적에 넣어요(문자와 겹치면 한 번만, 취소는 원 결제와 연결). 잘린 가맹점 이름(…정형외·한의원)은 병원으로, 쿠페이는 간편결제로 보고, 시각 없는 음식점은 칩으로 DAY/NIGHT를 골라요.','🛟 이 기기 복원 지점(설정 › 문제 해결)에 쿠폰도 함께 남겨요. 실수로 지운 쿠폰을 그 시점으로 되돌릴 수 있어요(캡처 이미지는 지금 것을 그대로 붙여요).','📅 2027-05-03(노동절 대체공휴일)을 연차 달력·의료비 지급일 공휴일 표에 넣었어요(2027 월력요항 기준). 그날은 연차 일수에서 빠지고 의료비 지급일 계산에서도 쉬는 날로 봐요.','🏖 연차 계산 기간을 3월 1일 ~ 다음 해 2월 말일로 바꿨어요. 연차 화면 위에 "2026년도 (2026.3~2027.2)"처럼 보이고, 총 일수·사용·예정·잔여·사용 내역이 그 기간 기준이에요(기록·알림은 그대로).', '🏖 연차: 🙂 나 › 「연차」로 옮겼어요. 달력에서 고른 계획(검정)이 앱을 닫으면 사라지던 것을 고쳐 이 기기에 남겨 두고(기록하기를 눌러야 저장), 예정 연차는 N일 전(기본 전날) 오전 9시에 구글 캘린더 알림이 와요. 오늘 화면에 오늘 연차·다가오는 연차 D-day 카드 추가.', '💳 카드 실적: 💰 돈 › 「카드」 탭이 생겼어요. 카드 결제 문자가 오면 카드별 이번 달 실적에 자동으로 쌓이고(불확실하면 대기함), 관리비·세금 같은 제외 항목과 혜택 받은 결제는 자동으로 \'제외\' 표시(칩으로 바꾸기). 회의비는 [회의비로]를 누른 결제만 들어가고, 취소 문자가 오면 실적·회의비에서 함께 빠져요. 구독 결제는 구독 탭에도 결제됨 표시.'];   // 최근 3개만, 한 줄 요약(새 빌드 때 맨 앞에 추가)
+const APP_RECENT = ['💆 피부관리에서 관리를 눌러 “다음 시술 주기”를 정하면 마지막 시술일로 다음 예정일을 계산해 오늘 화면 할 일에 알려 드려요(7일 전부터).','🔁 알림에 반복(매월·3개월·6개월·매년)을 더했어요. 완료를 누르면 다음 날짜로 넘어가고, 잘못 눌렀으면 되돌릴 수 있어요.','🛡 이전 버전을 최근 12개에 더해 하루 1개씩 30일치 보관해요(설정 › 이전 버전에서 복원). 고친 뒤 바로 다른 앱으로 넘어가도 기다리지 않고 백업을 시작해요.','🖼 다른 기기에서 넣은 옷 사진·쿠폰 캡처가 앱을 켤 때 비어 보이던 것을 고쳤어요. 빠진 사진은 시트나 사진이 있는 기기에서 자동으로 채워져요. 바뀐 게 없으면 켤 때 받기도 건너뛰어요.','💰 회의비 예산을 고친 뒤 달을 바꾸면 다른 달 예산이 덮어써지던 것, 지출을 고치는 중 동기화로 입력칸이 닫히던 것을 고쳤어요.','💐 경조사 장부(🙂 나 › 인맥 › 경조사)에 송금 캡처 등을 등록대기로 넣을 수 있어요. 이름이 인맥에 있으면 그 사람에 자동 연결돼요.','💳 해외 승인 카드 문자(예: 유튜브 프리미엄 JPY 2,280)도 구독·보험 자동 체크에 써요. 원화 금액이 아직 없어 금액 대신 결제처 이름·예정일 ±2일·카드로 맞추고, 맞는 해외 결제가 여럿이면 「확인 필요」로 물어봐요.','📅 시간을 안 적은 인맥 예약이 구글 캘린더에 종일로 올라가던 것을 방식별 기본 시간으로 바꿨어요 — 점심식사 11:30~12:30 · 저녁식사 18:00~21:00 · 커피 11:00~12:00, 골프는 종일. 시간을 직접 적으면 그 시간(90분)이에요. 이미 올라간 종일 일정도 다음 백업 때 이 시간으로 바뀌어요.','📅 인맥 예약의 방식·메모를 바꿔도 구글 캘린더 일정을 지우고 새로 만들지 않고 그 일정을 고쳐요(서버 v39). 만남 방식 순서는 저녁식사·점심식사·커피·골프, 새 예약 기본값은 저녁식사예요(이미 저장된 예약은 그대로).','💳 구독 자동 체크가 금액이 다른 결제(예: T우주패스에 스타벅스 8,480원)를 더는 후보로 올리지 않아요. 구독 항목에 「결제처 별칭」(카드 문자에 찍히는 상호, 예: 에스케이텔레콤)을 적을 수 있고, T우주패스에는 미리 채웠어요. 예정일 ±2일·같은 금액이 둘이면 가까운 한 건만 자동이에요.','✨ 피부관리 시술 기록에 회차별 피부과와 부위·약품별 가격(가격 추이 비교용)을 같이 남길 수 있어요. 피부과가 바뀐 관리는 카드에 「아비쥬 → 닥터에버스」처럼 보여요.','✨ 피부관리에 「💳 멤버십 적립금」 칸을 넣었어요 — 피부과별 멤버십의 결제액·적립액·사용 내역(날짜·내용·금액)과 잔액(적립액 − 사용)이 보여요. 결제 혜택으로 받은 관리(결제금 없음)도 표시할 수 있어요.','💳 구독·보험 자동 체크가 가맹점 이름이 달라도(예: 넷플릭스 항목에 네이버플러스멤버십으로 결제) 금액·날짜·카드가 같으면 「가맹점 이름이 달라요 — 이 결제가 맞나요?」로 물어봐요. 넷플릭스 항목에는 네이버플러스멤버십 별칭도 추가했어요.','🖼 백업할 때 시트 \'사진\' 탭 확인이 한 번 실패해도 다시 물어보고, 새 기기도 서버 응답으로 사진 따로 보관을 알아봐요. 그래도 사진을 원본에 넣게 되면 설정 › 백업 아래와 동기화 기록에 이유가 남아요.','💳 💰 돈 › 「카드」 탭을 없앴어요(카드별 사용내역·실적·[회의비로]·오늘 화면 「새 카드 결제」 포함). 카드 결제 문자는 그대로 받아서 구독·보험 자동 체크에만 써요 — 처음 보는 카드 번호로 온 결제도 이제 자동 체크에 쓰여요. 예전 카드 기록은 지우지 않고 백업에 그대로 남아요.','💳 구독 정기결제는 더 이상 구글 캘린더에 일정으로 만들지 않아요. 대신 결제 예정일 +3일(설정 › 구독·보험에서 바꿈)이 지나도 체크가 안 된 구독은 오늘 화면 「결제 확인 필요」 카드로 알려 드려요([결제 확인]을 누르거나 카드 내역으로 자동 체크되면 사라져요). 예전에 만든 구독 일정은 앱을 열 때 한 번 정리해요.','💳 카드 탭 실적 현황은 이제 하나 원더·하나 MG·KB국민 탄탄대로 3장만 보이고, 나머지는 아래 「숨긴 카드 N개 보기」로 펼쳐요. 카드 설정에서 카드마다 「실적 현황에 표시」를 켜고 끌 수 있어요(계산·문자 매칭은 그대로).','💳 구독·보험에서 이미 직접 체크해 둔 항목도 카드 내역과 맞으면 「카드 내역으로 자동 체크」 줄(날짜·가맹점·금액)이 붙어요. 체크 상태는 그대로예요.','💳 구독·보험 항목이 카드 문자·거래내역과 맞으면(가맹점 키워드·예정일 ±3일·금액) 자동으로 ✓ 해요. 맞는 결제가 여럿이거나 금액이 다르면 「확인 필요」로 떠서 한 번 탭으로 승인하고, 잘못 맞았으면 「취소」(그 달은 다시 안 켜져요). 항목 수정에서 키워드·자동 체크 끄기를 바꿀 수 있어요.','💳 카드 탭 맨 위 요약 줄이 아래 안내 글자와 겹치던 것을 고치고, 카드 보이는 순서가 실제 카드 이름(토스 Wide·The LADY CLASSIC 등)에도 맞게 적용돼요.','💳 카드 탭을 한 줄씩 압축하고 카드별 사용내역(칩·행 탭으로 필터)을 보여요. 오늘 화면에 「새 카드 결제」 카드가 생겨, 최근 7일 결제를 실적·회의비·DAY/NIGHT로 바로 처리하고 「확인」하면 그 목록에서만 빠져요. 카드 순서도 정리했어요.','💳 카드 거래내역(cardtx)이 카드 설정보다 먼저 들어와 대기함에 있어도, 카드 설정이 들어오면 자동으로 카드를 찾아 등록해요(문자로 이미 들어온 같은 결제는 겹치지 않게 지움). 대기함에서 카드를 한 번 고르면 같은 끝번호 결제가 함께 풀려요.','💳 카드사 거래내역(CSV)을 등록대기로 받아 카드 실적에 넣어요(문자와 겹치면 한 번만, 취소는 원 결제와 연결). 잘린 가맹점 이름(…정형외·한의원)은 병원으로, 쿠페이는 간편결제로 보고, 시각 없는 음식점은 칩으로 DAY/NIGHT를 골라요.','🛟 이 기기 복원 지점(설정 › 문제 해결)에 쿠폰도 함께 남겨요. 실수로 지운 쿠폰을 그 시점으로 되돌릴 수 있어요(캡처 이미지는 지금 것을 그대로 붙여요).','📅 2027-05-03(노동절 대체공휴일)을 연차 달력·의료비 지급일 공휴일 표에 넣었어요(2027 월력요항 기준). 그날은 연차 일수에서 빠지고 의료비 지급일 계산에서도 쉬는 날로 봐요.','🏖 연차 계산 기간을 3월 1일 ~ 다음 해 2월 말일로 바꿨어요. 연차 화면 위에 "2026년도 (2026.3~2027.2)"처럼 보이고, 총 일수·사용·예정·잔여·사용 내역이 그 기간 기준이에요(기록·알림은 그대로).', '🏖 연차: 🙂 나 › 「연차」로 옮겼어요. 달력에서 고른 계획(검정)이 앱을 닫으면 사라지던 것을 고쳐 이 기기에 남겨 두고(기록하기를 눌러야 저장), 예정 연차는 N일 전(기본 전날) 오전 9시에 구글 캘린더 알림이 와요. 오늘 화면에 오늘 연차·다가오는 연차 D-day 카드 추가.', '💳 카드 실적: 💰 돈 › 「카드」 탭이 생겼어요. 카드 결제 문자가 오면 카드별 이번 달 실적에 자동으로 쌓이고(불확실하면 대기함), 관리비·세금 같은 제외 항목과 혜택 받은 결제는 자동으로 \'제외\' 표시(칩으로 바꾸기). 회의비는 [회의비로]를 누른 결제만 들어가고, 취소 문자가 오면 실적·회의비에서 함께 빠져요. 구독 결제는 구독 탭에도 결제됨 표시.'];   // 최근 3개만, 한 줄 요약(새 빌드 때 맨 앞에 추가)
 const APP_NAME = '마이라이프';
 const $ = id => document.getElementById(id);
 const PRICE_KEY = 'price_check_app_v2', SHOP_KEY = 'shopping_history_app_v1', MODE_KEY = 'app_mode_v1', NOTIFY_KEY = 'shopping_notify_v1';
@@ -6354,7 +6398,7 @@ function skClinicLabel(i, ses){ const seen = []; ses.filter(x => x.itemId === i.
 function skNorm(o){
   o = o && typeof o === 'object' ? o : {};
   const items = (Array.isArray(o.items) ? o.items : []).filter(i => i && i.id && i.name).map(i => ({ id: String(i.id), name: String(i.name), clinic: String(i.clinic || ''), func: String(i.func || ''),
-    date: Calc.validDate(i.date) || '', cost: Number(i.cost) >= 0 && i.cost !== '' && i.cost != null ? Number(i.cost) : 0, total: Math.max(1, Math.round(Number(i.total)) || 1), pre: Math.max(0, Math.round(Number(i.pre)) || 0), open: i.open === true || i.open === 'true', free: i.free === true || i.free === 'true', memo: String(i.memo || ''), u: String(i.u || '') }));
+    date: Calc.validDate(i.date) || '', cost: Number(i.cost) >= 0 && i.cost !== '' && i.cost != null ? Number(i.cost) : 0, total: Math.max(1, Math.round(Number(i.total)) || 1), pre: Math.max(0, Math.round(Number(i.pre)) || 0), open: i.open === true || i.open === 'true', free: i.free === true || i.free === 'true', cyc: Cyc.normCyc(i.cyc), memo: String(i.memo || ''), u: String(i.u || '') }));
   const ids = Object.create(null); items.forEach(i => { ids[i.id] = true; });
   const sessions = (Array.isArray(o.sessions) ? o.sessions : []).filter(x => x && x.id && ids[x.itemId] && Calc.validDate(x.date)).map(x => ({ id: String(x.id), itemId: String(x.itemId), date: x.date, cost: x.cost === '' || x.cost == null || !(Number(x.cost) >= 0) ? '' : Number(x.cost), memo: String(x.memo || ''), clinic: String(x.clinic || ''), parts: skPartsNorm(x.parts), u: String(x.u || '') }));
   // 멤버십 적립금(2026-12-15): mems = 피부과별 멤버십(결제액·적립액), uses = 사용 내역(날짜·내용·금액) — 둘 다 id·u·del로 합침
@@ -6448,7 +6492,7 @@ function renderSkin(){
     const pct = t.total ? Math.min(100, Math.round(Math.min(t.used, t.total) / t.total * 100)) : 0;
     return '<div class="sk-card' + (t.done ? ' done' : '') + '" data-sk="edit" data-id="' + esc(i.id) + '" tabindex="0"><div class="sk-top"><span>' + esc(i.name) + '</span>' + (i.func ? '<span class="sk-tag">' + esc(i.func) + '</span>' : '') +
       (t.over ? '<span class="sk-badge over">횟수 초과 +' + t.over + '</span>' : '<span class="sk-badge' + (t.done ? '' : ' on') + '">' + (t.done ? '소진 완료' : '진행중') + '</span>') + '</div>' +
-      '<div class="sk-meta">' + (skClinicLabel(i, ses) ? '<b>' + esc(skClinicLabel(i, ses)) + '</b> · ' : '') + (t.open ? (t.first ? '첫 시술 ' + esc(t.first) : '아직 시술 전') : '결제 ' + esc(i.date || '-')) + (t.last ? ' · 마지막 ' + esc(t.last) : '') + '</div>' +
+      '<div class="sk-meta">' + (skClinicLabel(i, ses) ? '<b>' + esc(skClinicLabel(i, ses)) + '</b> · ' : '') + (t.open ? (t.first ? '첫 시술 ' + esc(t.first) : '아직 시술 전') : '결제 ' + esc(i.date || '-')) + (t.last ? ' · 마지막 ' + esc(t.last) : '') + '</div>' + skNextHtml(i.cyc, t) +
       (t.open ? '' : '<div class="pp-prog"><i style="width:' + pct + '%"></i></div>') + skChecks(i, t) +
       (t.open ? '<div class="sk-row2"><div><div class="sk-remain">받은 ' + t.used + '회<small>횟수 제한 없음</small></div>' +
       '<div class="sk-meta">누적 <b>' + won(t.cost) + '</b>' + (t.used ? ' · 1회 평균 <b>' + won(t.unit) + '</b>' : '') + '</div></div>' :
@@ -6471,11 +6515,31 @@ function skChecks(i, t){
   const recent = mine.slice(-3).reverse().map(x => x.date.slice(2).replace(/-/g, '.') + (t.open ? '(' + Math.round((x.cost === '' || x.cost == null ? Number(i.cost) : Number(x.cost)) / 1000) / 10 + '만)' : '')).join(' · ');
   return '<div class="sk-checks">' + h + '</div>' + '<div class="sk-meta sk-chk-note">' + (t.open ? '빈 칸을 누르면 오늘 날짜로 체크되고 가격을 입력해요' : t.remain ? '빈 칸을 누르면 오늘 날짜로 체크돼요' : '모두 체크했어요') + (recent ? ' · 최근 체크 ' + esc(recent) : '') + '</div>';
 }
+// 다음 시술 예정일(정희님이 정한 주기로만 계산)
+function skDueText(d){ const n = Life.dd(todayStr(), d); return n === 0 ? '오늘' : n > 0 ? 'D-' + n : -n + '일 지남'; }
+function skNextHtml(cyc, t){
+  const nx = Cyc.skinNext(cyc, t); if (!nx) return '';
+  const wd = '일월화수목금토'[new Date(nx + 'T00:00:00Z').getUTCDay()];
+  return '<div class="sk-next' + (nx < todayStr() ? ' late' : '') + '">다음 예정일 <b>' + esc(nx) + ' (' + wd + ') · ' + skDueText(nx) + '</b> <small>' + esc(Cyc.cycLabel(cyc)) + '마다</small></div>';
+}
+// 오늘 화면·상단 알림용: 예정일이 7일 안이거나 지난 관리(이른 날짜부터)
+function skDueList(){
+  const t = todayStr();
+  return SK.items.filter(i => i.cyc).map(i => { const date = Cyc.skinNext(i.cyc, Skin.stats(i, SK.sessions)); return { id: i.id, name: i.name, cyc: i.cyc, date, d: date ? Life.dd(t, date) : null }; })
+    .filter(x => x.d !== null && x.d <= 7).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+}
+let skCycV = '';
+function skCycUI(t){
+  const list = Cyc.CYCLES.some(x => x[0] === skCycV) ? Cyc.CYCLES : Cyc.CYCLES.concat([[skCycV, Cyc.cycLabel(skCycV)]]);
+  $('sk-f-cyc').innerHTML = list.map(x => '<button type="button" class="pc-chip' + (x[0] === skCycV ? ' on' : '') + '" data-sk="d-cyc" data-v="' + x[0] + '" aria-pressed="' + (x[0] === skCycV) + '">' + esc(x[1]) + '</button>').join('');
+  $('sk-f-next').innerHTML = skNextHtml(skCycV, t) || '<p class="pc-hint" style="margin:0">' + (!skCycV ? '주기를 정하면 마지막 시술일로 다음 예정일을 계산해 오늘 화면에 알려 드려요.' : t.done ? '횟수를 모두 사용해서 다음 예정일을 보여 주지 않아요.' : '시술 기록이 생기면 다음 예정일을 계산해요.') + '</p>';
+}
 function skCalcUI(){
   const op = $('sk-f-open').checked, it = { cost: $('sk-f-cost').value, total: $('sk-f-total').value, pre: $('sk-f-pre').value, open: op, id: '__draft' }, t = Skin.stats(it, skDraft.map(d => ({ itemId: '__draft', date: d.date, cost: d.cost })));
   $('sk-f-total').closest('label').hidden = op; $('sk-f-costlbl').textContent = op ? '1회 기본 가격(원)' : '결제금(원)'; $('sk-f-newcost').hidden = !op;
   $('sk-f-count').textContent = skDraft.length ? '(' + skDraft.length + '회)' : '';
   $('sk-f-calc').textContent = op ? '받은 ' + t.used + '회 · 누적 ' + won(t.cost) + (t.used ? ' · 1회 평균 ' + won(t.unit) : '') : t.total ? '총 ' + t.total + '회 중 ' + t.used + '회 사용 → 남은 ' + t.remain + '회' + (t.over ? ' (초과 ' + t.over + '회)' : '') + (Number(it.cost) > 0 ? ' · 1회당 ' + won(t.unit) + ' · 사용 ' + won(t.usedCost) + ' · 남은 가치 ' + won(t.remainValue) : '') : '';
+  skCycUI(t);
   const sorted = skDraft.map((d, idx) => ({ d, idx })).sort((a, b) => a.d.date < b.d.date ? -1 : (a.d.date > b.d.date ? 1 : 0));
   $('sk-f-sess').innerHTML = sorted.map((x, k) => '<div class="sk-sess"><span class="n">' + (k + 1) + '회</span><span class="d">' + esc(x.d.date) + (skSesNote(x.d, skEditing ? SK.items.find(z => z.id === skEditing) : null) ? '<br><small style="color:var(--ink2)">' + esc(skSesNote(x.d, skEditing ? SK.items.find(z => z.id === skEditing) : null)) + '</small>' : '') + '</span>' + (op ? '<input type="number" class="sk-sc" data-i="' + x.idx + '" inputmode="numeric" min="0" step="any" value="' + (x.d.cost === '' || x.d.cost == null ? '' : esc(String(x.d.cost))) + '" placeholder="기본가" aria-label="이 시술 가격">' : '') + '<button type="button" data-sk="d-delsess" data-i="' + x.idx + '" aria-label="이 시술 기록 삭제">✕</button></div>').join('') || '<p class="pc-hint" style="margin:0">아직 받은 기록이 없어요.</p>';
 }
@@ -6487,13 +6551,13 @@ function openSkin(id){
   $('sk-f-func2').value = it ? it.func : ''; $('sk-f-cost').value = it && it.cost ? it.cost : ''; $('sk-f-total').value = it ? it.total : ''; $('sk-f-pre').value = it && it.pre ? it.pre : ''; $('sk-f-open').checked = !!(it && it.open); $('sk-f-free').checked = !!(it && it.free); $('sk-f-newcost').value = it && it.open ? it.cost || '' : '';
   $('sk-f-date').value = it ? it.date : todayStr(); $('sk-f-memo').value = it ? it.memo : ''; $('sk-f-newdate').value = todayStr();
   skDraft = it ? SK.sessions.filter(x => x.itemId === it.id).map(x => ({ id: x.id, date: x.date, cost: x.cost === undefined ? '' : x.cost, memo: x.memo, clinic: x.clinic || '', parts: x.parts || [] })) : [];
-  skCalcUI(); $('sk-d-delete').hidden = !it; $('sk-dlg').showModal();
+  skCycV = it ? it.cyc || '' : ''; skCalcUI(); $('sk-d-delete').hidden = !it; $('sk-dlg').showModal();
 }
 function saveSkin(){
   const name = $('sk-f-name').value.trim(); if (!name) { toast('관리명을 입력해 주세요.'); return; }
   const open = $('sk-f-open').checked, total = open ? 1 : Math.round(Number($('sk-f-total').value)); if (!(total >= 1)) { toast('총 횟수를 1 이상으로 입력해 주세요.'); return; }
   const cost = $('sk-f-cost').value === '' ? 0 : Number($('sk-f-cost').value); if (!(cost >= 0)) { toast('결제금을 확인해 주세요.'); return; }
-  const t = nowIso(), d = { name, clinic: $('sk-f-clinic').value.trim(), func: $('sk-f-func2').value.trim(), cost, total, open, free: $('sk-f-free').checked, pre: Math.max(0, Math.round(Number($('sk-f-pre').value)) || 0), date: Calc.validDate($('sk-f-date').value) || '', memo: $('sk-f-memo').value.trim(), u: t };
+  const t = nowIso(), d = { name, clinic: $('sk-f-clinic').value.trim(), func: $('sk-f-func2').value.trim(), cost, total, open, free: $('sk-f-free').checked, pre: Math.max(0, Math.round(Number($('sk-f-pre').value)) || 0), date: Calc.validDate($('sk-f-date').value) || '', cyc: skCycV, memo: $('sk-f-memo').value.trim(), u: t };
   let it = skEditing ? SK.items.find(x => x.id === skEditing) : null;
   if (it) Object.assign(it, d); else { it = Object.assign({ id: uid('sk') }, d); SK.items.push(it); }
   const keep = Object.create(null); skDraft.forEach(x => { if (x.id) keep[x.id] = true; });
@@ -8168,6 +8232,7 @@ window.AppExtras = {
       Q = qNorm({ people: mp.items, meets: mm.items, clubs: mc.items, cfg, del: mp.del }); seedClubs(); qSave(); ch = true;
     }
     if (ok('skin')) {
+      Cyc.fill(SK.items, json.skin.items, ['cyc']);
       const r = json.skin, mi = Shop.mergeById(SK.items, r.items, SK.del, cleanDel(r.del)), ms = Shop.mergeById(SK.sessions, r.sessions, SK.del, cleanDel(r.del));
       const mm = Shop.mergeById(SK.mems, r.mems, SK.del, cleanDel(r.del)), mu = Shop.mergeById(SK.uses, r.uses, SK.del, cleanDel(r.del));
       SK = skNorm({ items: mi.items, sessions: ms.items, mems: mm.items, uses: mu.items, del: mi.del }); skSave(); ch = true;
@@ -8191,6 +8256,7 @@ window.AppExtras = {
       GD = gdNorm({ items: m.items, del: m.del }); gdSave(); ch = true; renderQuick();
     }
     if (ok('reminders')) {
+      Cyc.fill(RM.items, json.reminders.items, ['rep', 'day', 'prev', 'pat']);
       const r = json.reminders, m = Shop.mergeById(RM.items, r.items, RM.del, cleanDel(r.del));
       RM = rmNorm({ items: m.items, del: m.del }); rmSave(); ch = true;
     }
@@ -8360,7 +8426,10 @@ function rmNorm(o){
   o = o && typeof o === 'object' ? o : {};
   const items = (Array.isArray(o.items) ? o.items : []).filter(i => i && i.id && String(i.title || '').trim() && /^\d{4}-\d{2}-\d{2}$/.test(String(i.date || ''))).map(i => ({
     id: String(i.id), title: String(i.title).trim(), date: String(i.date), lead: [0, 1, 3, 7, 14].indexOf(Number(i.lead)) >= 0 ? Number(i.lead) : 0,
-    memo: String(i.memo || ''), link: String(i.link || ''), done: i.done === true || i.done === 'true', u: String(i.u || '') }));
+    memo: String(i.memo || ''), link: String(i.link || ''), done: i.done === true || i.done === 'true',
+    rep: Cyc.normRep(i.rep), day: Cyc.normRep(i.rep) ? Math.min(31, Math.max(1, Math.round(Number(i.day)) || Number(String(i.date).slice(8)))) : 0,   // 반복(개월)·원래 정한 날(31일 → 2월 말일 → 다시 31일)
+    prev: /^\d{4}-\d{2}-\d{2}$/.test(String(i.prev || '')) ? String(i.prev) : '', pat: /^\d{4}-\d{2}-\d{2}$/.test(String(i.pat || '')) ? String(i.pat) : '',   // 직전 날짜·완료한 날(되돌리기용)
+    u: String(i.u || '') }));
   return { items, del: cleanDel(o.del) };
 }
 let RM = loadK(RM_KEY, { items: [], del: {} }, rmNorm), rmEditing = null, rmNotifyOn = (function () { try { return localStorage.getItem(RM_NOTI_KEY) === '1'; } catch (e) { return false; } })();
@@ -8402,12 +8471,22 @@ function rmGroupHtml(list, row){   // 같은 종류 알림이 3건 이상이면 
     h += '<details class="rm-grp"><summary>' + esc(f[1]) + ' · ' + cnt[f[0]] + '건 <small style="font-weight:600">(눌러서 펼치기)</small></summary>' + list.filter(x => { const g = rmFam(x); return g && g[0] === f[0]; }).map(row).join('') + '</details>'; });
   return h;
 }
+// 반복 알림: 완료하면 다음 날짜로 넘어가고, 완료한 날부터 7일 동안(다음 알림이 시작되기 전까지) '되돌리기'가 보여요.
+function rmCanUndo(r){ return !!(r.rep && !r.done && r.prev && r.pat && Life.dd(r.pat, todayStr()) <= 7 && rmDiff(r) > r.lead); }
+function rmRepDone(r){ const t = todayStr(); r.prev = r.date; r.pat = t; r.date = Cyc.repNext(r.date, r.rep, r.day, t); r.done = false; }
+const rmIsAuto = id => /^rm_(tr|cc|car|cm|rs|sbe|mpb|mpl)_/.test(String(id || ''));   // 앱이 스스로 만드는 알림은 날짜를 앱이 맞추므로 반복 칸을 숨김
+let rmRepV = 0;
+function rmRepUI(){
+  $('rm-f-rep').innerHTML = Cyc.REPS.map(x => '<button type="button" class="pc-chip' + (x[0] === rmRepV ? ' on' : '') + '" data-rm="f-rep" data-v="' + x[0] + '" aria-pressed="' + (x[0] === rmRepV) + '">' + x[1] + '</button>').join('');
+  const d = $('rm-f-date').value, r = rmEditing ? RM.items.find(x => x.id === rmEditing) : null, day = r && r.rep && r.date === d ? r.day : 0;
+  $('rm-f-repnote').textContent = !rmRepV ? '한 번만 알려요.' : !d ? '날짜를 고르면 다음 날짜를 보여 드려요.' : '알림 날짜: ' + [0, 1, 2, 3].map(k => (k ? Cyc.addMonths(d, rmRepV * k, day) : d).replace(/-/g, '.')).join(' → ') + ' … 완료를 누르면 다음 날짜로 넘어가요.';
+}
 function rmRender(){
   const due = rmDue(), dueIds = {}; due.forEach(r => { dueIds[r.id] = 1; });
   const rest = RM.items.filter(r => !r.done && !dueIds[r.id]).sort((a, b) => a.date < b.date ? -1 : 1), dn = RM.items.filter(r => r.done).sort((a, b) => a.date < b.date ? 1 : -1);
-  const row = r => '<div class="rm-row' + (r.done ? ' done' : '') + '"><div class="rm-main" data-rm="edit" data-id="' + esc(r.id) + '" tabindex="0"><div class="rm-t">' + esc(r.title) + '</div><div class="rm-d"><span class="rm-dd">' + esc(rmWhen(r)) + '</span>' + (r.lead ? ' · ' + r.lead + '일 전부터 알림' : '') + (r.memo ? '\n' + esc(r.memo) : '') + '</div></div>' +
+  const row = r => '<div class="rm-row' + (r.done ? ' done' : '') + '"><div class="rm-main" data-rm="edit" data-id="' + esc(r.id) + '" tabindex="0"><div class="rm-t">' + esc(r.title) + '</div><div class="rm-d"><span class="rm-dd">' + esc(rmWhen(r)) + '</span>' + (r.lead ? ' · ' + r.lead + '일 전부터 알림' : '') + (r.rep ? ' · <span class="rm-rep">🔁 ' + Cyc.repLabel(r.rep) + '</span>' : '') + (rmCanUndo(r) ? '\n<span class="rm-ok">✓ ' + esc(r.prev) + ' 완료, 다음 날짜로 넘어갔어요</span>' : '') + (r.memo ? '\n' + esc(r.memo) : '') + '</div></div>' +
     (r.link && r.link.indexOf('shop:') === 0 ? '<button type="button" class="pc-btn small" data-rm="go" data-id="' + esc(r.id) + '">품목</button>' : '') + (r.link && r.link.indexOf('mpb:') === 0 ? '<button type="button" class="pc-btn small" data-rm="go" data-id="' + esc(r.id) + '">도수치료</button>' : '') + (r.link && r.link.indexOf('sub:') === 0 ? '<button type="button" class="pc-btn small" data-rm="go" data-id="' + esc(r.id) + '">항목</button>' : '') +
-    '<button type="button" class="pc-btn small' + (r.done ? '' : ' primary') + '" data-rm="done" data-id="' + esc(r.id) + '">' + (r.done ? '되돌리기' : '완료') + '</button></div>';
+    '<button type="button" class="pc-btn small' + (r.done || rmCanUndo(r) ? '' : ' primary') + '" data-rm="' + (rmCanUndo(r) ? 'undo' : 'done') + '" data-id="' + esc(r.id) + '">' + (r.done || rmCanUndo(r) ? '되돌리기' : '완료') + '</button></div>';
   $('rm-list').innerHTML = (due.length ? '<div class="rm-sec">지금 확인할 알림</div>' + rmGroupHtml(due, row) : '') + (rest.length ? '<div class="rm-sec">예정</div>' + rmGroupHtml(rest, row) : '') + (dn.length ? '<details class="rm-done"><summary>완료 ' + dn.length + '건 (지난 일정은 30일 뒤 자동 정리돼요)</summary>' + dn.map(row).join('') + '</details>' : '') ||
     '<div class="gd-empty">등록된 알림이 없어요. “+ 알림 추가”로 만들어 보세요.</div>';
   $('rm-notify-btn').textContent = rmNotifyOn && 'Notification' in window && Notification.permission === 'granted' ? '🔕 기기 알림 끄기' : '🔔 기기 알림 켜기';
@@ -8430,6 +8509,7 @@ function rmForm(id){
   rmEditing = id || null; const r = id ? RM.items.find(x => x.id === id) : null; if (id && !r) return;
   $('rm-f-head').textContent = r ? '알림 수정' : '알림 추가';
   $('rm-f-title').value = r ? r.title : ''; $('rm-f-date').value = r ? r.date : todayStr(); $('rm-f-lead').value = String(r ? r.lead : 1); $('rm-f-memo').value = r ? r.memo : '';
+  rmRepV = r ? r.rep || 0 : 0; $('rm-f-repwrap').hidden = !!r && rmIsAuto(r.id); rmRepUI();
   $('rm-f-delete').hidden = !r; $('rm-listbox').hidden = true; $('rm-formbox').hidden = false;
 }
 function rmFormSave(){
@@ -8437,7 +8517,10 @@ function rmFormSave(){
   if (!title) { toast('제목을 입력해 주세요.'); return; }
   if (!date) { toast('날짜를 입력해 주세요.'); return; }
   const d = { title, date, lead: Number($('rm-f-lead').value) || 0, memo: $('rm-f-memo').value.trim(), u: nowIso() };
-  if (rmEditing) { const r = RM.items.find(x => x.id === rmEditing); if (r) { if (r.date !== date) r.done = false; Object.assign(r, d); } } else RM.items.push(Object.assign({ id: uid('rm'), link: '', done: false }, d));
+  d.rep = rmRepV; d.day = rmRepV ? Number(date.slice(8)) : 0; d.prev = ''; d.pat = '';
+  if (rmEditing) { const r = RM.items.find(x => x.id === rmEditing); if (r) {
+    if (r.date === date && r.rep && rmRepV) { d.day = r.day; if (r.rep === rmRepV) { d.prev = r.prev; d.pat = r.pat; } }   // 날짜를 안 바꿨으면 원래 정한 날(31일 등)을 유지
+    if (r.date !== date || (rmRepV && !r.rep)) r.done = false; Object.assign(r, d); } } else RM.items.push(Object.assign({ id: uid('rm'), link: '', done: false }, d));
   RM = rmNorm(RM); rmSave(); changed(); toast('저장했어요.'); rmOpen(); renderGlobal();
 }
 function rmToggleNotify(){
@@ -8445,6 +8528,7 @@ function rmToggleNotify(){
   if (rmNotifyOn && Notification.permission === 'granted') { rmNotifyOn = false; try { localStorage.setItem(RM_NOTI_KEY, '0'); } catch (e) { /* 무시 */ } rmRender(); return; }
   Notification.requestPermission().then(p => { rmNotifyOn = p === 'granted'; try { localStorage.setItem(RM_NOTI_KEY, rmNotifyOn ? '1' : '0'); } catch (e) { /* 무시 */ } if (!rmNotifyOn) toast('알림 권한이 허용되지 않았어요. 브라우저 설정에서 허용해 주세요.'); rmRender(); renderGlobal(); });
 }
+$('rm-f-date').addEventListener('input', rmRepUI); $('rm-f-date').addEventListener('change', rmRepUI);
 $('gRemind').addEventListener('click', rmOpen);
 $('rm-dlg').addEventListener('click', e => {
   const el = e.target.closest('[data-rm]'); if (!el) return;
@@ -8452,7 +8536,9 @@ $('rm-dlg').addEventListener('click', e => {
   if (a === 'add') rmForm(null); else if (a === 'edit') rmForm(id); else if (a === 'f-cancel') rmOpen(); else if (a === 'f-save') rmFormSave(); else if (a === 'notify') rmToggleNotify();
   else if (a === 'f-delete') { if (rmEditing && confirm('이 알림을 삭제할까요?')) { if (rmEditing.indexOf('rm_cc_') === 0) { const ci = SB.items.find(x => x.id === rmEditing.slice(6)); if (ci && ci.newCard) { ci.newCard = ''; ci.ccDate = ''; ci.u = nowIso(); bSave(); } } RM.items = RM.items.filter(x => x.id !== rmEditing); RM.del[rmEditing] = nowIso(); rmSave(); changed(); rmOpen(); renderGlobal(); renderAll(); } }
   else if (a === 'done' && id.indexOf('rm_cc_') === 0 && sbCcDoneFromAlert(id)) { rmRender(); }
-  else if (a === 'done') { const r = RM.items.find(x => x.id === id); if (r) { r.done = !r.done; r.u = nowIso(); rmSave(); changed(); rmRender(); renderGlobal(); } }
+  else if (a === 'f-rep') { rmRepV = Cyc.normRep(el.dataset.v); rmRepUI(); }
+  else if (a === 'undo') { const r = RM.items.find(x => x.id === id); if (r && r.prev) { r.date = r.prev; r.prev = ''; r.pat = ''; r.u = nowIso(); rmSave(); changed(); rmRender(); renderGlobal(); } }
+  else if (a === 'done') { const r = RM.items.find(x => x.id === id); if (r) { if (r.rep && !r.done) { rmRepDone(r); toast('완료했어요. 다음 알림은 ' + r.date + '이에요.'); } else r.done = !r.done; r.u = nowIso(); rmSave(); changed(); rmRender(); renderGlobal(); } }
   else if (a === 'go') { const r = RM.items.find(x => x.id === id); if (r && r.link.indexOf('shop:') === 0) { $('rm-dlg').close(); gotoShop(r.link.slice(5)); } else if (r && r.link.indexOf('sub:') === 0) { $('rm-dlg').close(); sbGoto([r.link.slice(4)], {}); } else if (r && r.link.indexOf('mpb:') === 0) { $('rm-dlg').close(); setMode('manual'); setTimeout(() => { const rw = document.querySelector('#mp-panel .mp-row[data-id="' + r.link.slice(4) + '"]'); if (rw) { rw.scrollIntoView({ behavior: 'smooth', block: 'center' }); rw.classList.add('hl'); setTimeout(() => rw.classList.remove('hl'), 2600); } }, 120); } }
 });
 
@@ -9882,6 +9968,9 @@ function tdTasks(noCal){
   Life.overduePlans(Q.meets, t).forEach(m => L.push({ pri: 0, d: -1, ic: '👥', title: meetNames(m) + ' — 지난 예약', sub: '만났는지 확인해 주세요', when: m.date.slice(5).replace('-', '/'), act: 'people' }));
   Life.upcomingPlans(Q.meets, t).filter(m => Life.dd(t, m.date) <= 7).forEach(m => { const d = Life.dd(t, m.date); L.push({ pri: d <= 1 ? 0 : 1, d, ic: '👥', title: meetNames(m), sub: '만남 예약', when: d === 0 ? '오늘' : 'D-' + d, act: 'people' }); });
   Life.dueList(Q.people, Q.meets, Q.cfg, t).filter(x => x.state === 'over').slice(0, 3).forEach(x => L.push({ pri: 1, d: 99, ic: '🙂', title: x.p.name + ' — 만난 지 ' + x.since + '일', sub: '연락할 때가 됐어요 (주기 ' + x.cycle + '일) · 예약이 있으면 나오지 않아요', when: '연락', act: 'people', pid: x.p.id }));
+  { const sk = skDueList(), by = {}; sk.forEach(x => { (by[x.date] = by[x.date] || []).push(x); });   // 피부 시술 예정: 같은 날 3건 이상이면 한 줄로
+    const put = (d, title, sub, id) => L.push({ pri: d <= 0 ? 0 : 1, d, ic: '💆', title, sub, when: d === 0 ? '오늘' : d > 0 ? 'D-' + d : -d + '일 지남', act: 'skin', id });
+    Object.keys(by).sort().forEach(k => { const g = by[k]; if (g.length >= 3) put(g[0].d, '피부 시술 ' + g.length + '건', g.map(x => x.name).join(' · '), ''); else g.forEach(x => put(x.d, x.name, '피부 시술 예정 · ' + Cyc.cycLabel(x.cyc) + '마다', x.id)); }); }
   try {
     const al = Med.alerts(MD.items, MD.claims, MD.cfg, t), sum = l => l.reduce((a, x) => a + x.claim.exp, 0);
     if (al.coToday.length) L.push({ pri: 0, d: -4, ic: '🏢', title: '오늘 회사 의료비 입금 예정 ' + al.coToday.length + '건 · ' + won(sum(al.coToday)), sub: '통장을 확인하고 입금되면 “입금 확인”을 눌러 주세요', when: '오늘', act: 'med' });
@@ -10139,6 +10228,8 @@ function renderGlobal(){
     if ((upc.length || odp.length) && navVisible('people')) list.push({ key: 'pp:' + upc.concat(odp).map(m => m.id + m.date).join(','), act: 'people',
       html: odp.length ? '👥 지난 예약 <b>' + odp.length + '건</b> — 만났는지 확인해 주세요' + (upc.length ? ' · 임박한 예약 ' + upc.length + '건' : '') : '👥 ' + (Life.dd(t0, upc[0].date) === 0 ? '오늘' : '내일') + ' 예약 <b>' + upc.length + '건</b> — ' + esc(meetNames(upc[0])) + (upc.length > 1 ? ' 외' : '') });
   }
+  { const sk = skDueList().filter(x => x.d <= 0);
+    if (sk.length && mode !== 'skin' && navVisible('skin')) list.push({ key: 'sk:' + sk.map(x => x.id + x.date).join(','), act: 'skin', html: '💆 피부 시술 예정 <b>' + sk.length + '건</b> — ' + esc(sk[0].name) + ' (' + skDueText(sk[0].date) + ')' + (sk.length > 1 ? ' 외' : '') }); }
   { const al0 = Med.alerts(MD.items, MD.claims, MD.cfg, todayStr()); if (al0.coToday.length && navVisible('med') && mode !== 'med') list.push({ key: 'mdpay:' + todayStr() + ':' + al0.coToday.map(x => x.claim.id).join(','), act: 'med', html: '🏢 <b>오늘 회사 의료비 입금일</b> — ' + al0.coToday.length + '건 · 예상 ' + won(al0.coToday.reduce((a, x) => a + x.claim.exp, 0)) + ' · 통장 확인 후 “입금 확인”' }); }
   { const al = Med.alerts(MD.items, MD.claims, MD.cfg, todayStr()), n = al.coLate.length + al.insLate.length;
     if (n && navVisible('med') && mode !== 'med') list.push({ key: 'md:' + todayStr() + ':' + al.coLate.concat(al.insLate).map(x => x.claim.id).join(','), act: 'med', html: '🏥 의료비 입금 확인 <b>' + n + '건</b> — ' + [al.insLate.length ? '실비 신청 후 ' + MD.cfg.insDays + '일 넘게 대기 ' + al.insLate.length + '건' : '', al.coLate.length ? '회사 지급예정일 지남 ' + al.coLate.length + '건' : ''].filter(Boolean).join(' · ') }); }
@@ -10156,7 +10247,7 @@ $('gBar').addEventListener('click', e => {
   if (a === 'sub' && el.dataset.id) sbGoto([el.dataset.id], { month: el.dataset.mo, open: el.dataset.need === '1' });
   else if (a === 'shop' && el.dataset.id) gotoShop(el.dataset.id);
   else if (a === 'remind') rmOpen();
-  else if (a === 'shop' || a === 'meeting' || a === 'sub' || a === 'people' || a === 'med') setMode(a); else if (a === 'backup') doBackup(); else if (a === 'settings') window.AppSync.openSettings();
+  else if (a === 'shop' || a === 'meeting' || a === 'sub' || a === 'people' || a === 'med' || a === 'skin') setMode(a); else if (a === 'backup') doBackup(); else if (a === 'settings') window.AppSync.openSettings();
 });
 $('gSettings').addEventListener('click', () => { if (window.AppSync) window.AppSync.openDrawer(); });
 ['drawerClose', 'overlay'].forEach(id => { const el = $(id); if (el) el.addEventListener('click', () => setTimeout(renderGlobal, 80)); });
@@ -10371,6 +10462,7 @@ $('sk-dlg').addEventListener('click', e => {
   const a = el.dataset.sk;
   if (a === 'd-cancel') $('sk-dlg').close(); else if (a === 'd-save') saveSkin(); else if (a === 'd-delete') delSkin();
   else if (a === 'd-addsess') { const d = Calc.validDate($('sk-f-newdate').value); if (!d) { toast('시술일을 선택해 주세요.'); return; } skDraft.push({ id: '', date: d, cost: $('sk-f-open').checked && $('sk-f-newcost').value !== '' ? Number($('sk-f-newcost').value) : '', memo: '' }); skCalcUI(); }
+  else if (a === 'd-cyc') { skCycV = Cyc.normCyc(el.dataset.v); skCalcUI(); }
   else if (a === 'd-delsess') { skDraft.splice(Number(el.dataset.i), 1); skCalcUI(); }
 });
 $('skm-dlg').addEventListener('click', e => {

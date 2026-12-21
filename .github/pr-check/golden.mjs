@@ -690,4 +690,73 @@ try {
   results.push({ name: 'cardtx 앱 시험 실행', ok: false, expected: '실행됨', actual: String(e && e.message || e).slice(0, 300) });
 }
 
+/* ===== [2026-12-22-c] 시술 다음 예정일·반복 알림 날짜(index.html // <CYCCALC>) — 가짜 예시 =====
+   손계산: 08-20 + 4개월 = 12-20 · 12-01 + 28일 = 12-29(12월은 31일까지라 같은 달) · 2027-11-30 + 3개월 = 2028-02-29(윤년 말일)
+   매월 31일: 1/31 → 2/28 → 3/31(원래 정한 31일로 돌아옴) · 매년 2/29: 2028-02-29 → 2029-02-28, 2031-02-28 → 2032-02-29
+   늦은 완료: 1/15 매월을 4/20에 완료 → 2/15·3/15·4/15는 지났으므로 5/15 · 당일 완료 → 다음 달 · 일찍 완료(1/15를 1/12에) → 2/15 */
+{
+  const cb = [...html.matchAll(/\/\/ <CYCCALC>([\s\S]*?)\/\/ <\/CYCCALC>/g)].map(m => m[1]);
+  add('시술 주기·반복 계산 구간(<CYCCALC>)을 찾음', 1, cb.length);
+  const cc = {}; vm.createContext(cc);
+  vm.runInContext('//' + (cb[0] || '') + '\n;globalThis.__c = typeof Cyc !== "undefined" ? Cyc : null;', cc);
+  const C = cc.__c, st = (last, o) => Object.assign({ last, done: false }, o);
+  if (C) {
+    add('시술 예정일: 4개월·4주·윤년 말일', ['2026-12-20', '2026-12-29', '2028-02-29'], [C.skinNext('m4', st('2026-08-20')), C.skinNext('d28', st('2026-12-01')), C.skinNext('m3', st('2027-11-30'))]);
+    add('시술 예정일 없음: 주기 없음·받은 적 없음·횟수 소진·이상한 주기', ['', '', '', ''], [C.skinNext('', st('2026-12-01')), C.skinNext('m4', st('')), C.skinNext('m4', st('2026-12-01', { done: true })), C.skinNext('x9', st('2026-12-01'))]);
+    add('반복: 매월 31일(말일 → 다시 31일)', ['2027-02-28', '2027-03-31'], [C.repNext('2027-01-31', 1, 31, '2027-01-31'), C.repNext('2027-02-28', 1, 31, '2027-02-28')]);
+    add('반복: 매년 2월 29일(평년 28일 → 윤년 29일)', ['2029-02-28', '2032-02-29'], [C.repNext('2028-02-29', 12, 29, '2028-02-29'), C.repNext('2031-02-28', 12, 29, '2031-02-28')]);
+    add('반복: 늦은 완료·당일·일찍 완료·6개월(해 넘김)', ['2027-05-15', '2027-02-15', '2027-02-15', '2027-06-20'], [C.repNext('2027-01-15', 1, 15, '2027-04-20'), C.repNext('2027-01-15', 1, 15, '2027-01-15'), C.repNext('2027-01-15', 1, 15, '2027-01-12'), C.repNext('2026-12-20', 6, 20, '2026-12-22')]);
+    const a = [{ id: '1', u: 'A', cyc: 'm4' }, { id: '2', u: 'A' }, { id: '3', u: 'B', cyc: '' }], b = [{ id: '1', u: 'A' }, { id: '2', u: 'A', cyc: 'd7' }, { id: '3', u: 'A', cyc: 'm3' }];
+    C.fill(a, b, ['cyc']);
+    add('같은 수정 시각에서 빠진 새 칸만 서로 채움(수정 시각이 다르면 그대로)', ['m4', 'd7', '', 'm4'], [a[0].cyc, a[1].cyc, a[2].cyc, b[0].cyc]);
+  }
+}
+/* 실제 화면: 알림 저장 → 완료 → 되돌리기, 피부관리 주기 저장 → 오늘 화면 할 일. 날짜는 여는 날 기준으로 만든 가짜 값 */
+try {
+  await withApp('index.html', async (page, errs) => {
+    await page.clock.setFixedTime(new Date('2026-12-22T03:00:00Z'));
+    const r = await page.evaluate(() => {
+      const out = {}, E = window.AppExtras, $ = i => document.getElementById(i), q = s => document.querySelector(s), t = '2026-12-22', U = '2027-01-01T00:00:00.000Z';   // U: 이 시험이 고친 것(2026-12-22)보다 늦은 시각 = 상황 바꿔 넣기용
+      const put = (i, v) => { $(i).value = v; $(i).dispatchEvent(new Event('input', { bubbles: true })); };
+      const seed = o => E.importSync(o), sk = id => E.exportSync().skin.items.find(x => x.id === id), rows = () => [...document.querySelectorAll('#td-body [data-act="skin"]')].map(x => [x.querySelector('b').textContent, x.querySelector('.dd').textContent, x.classList.contains('soon')]);
+      const today = () => { q('[data-mode="today"], [data-nav="today"], [data-m="today"]').click(); };
+      const ses = a => a.map(x => ({ id: 'ss_' + x[0], itemId: 'sk_' + x[0], date: x[1], u: x[2] || '2026-01-01' }));
+      seed({ skin: { items: ['a', 'b', 'c', 'd'].map(k => ({ id: 'sk_' + k, name: '가짜시술' + k, total: 5, cost: 1000, date: '2026-01-01', cyc: k === 'a' ? '' : 'd14', u: '2026-01-01' })), sessions: ses([['a', '2026-12-13'], ['b', '2026-12-08'], ['c', '2026-12-19'], ['d', '2026-12-21']]), mems: [], uses: [], del: {} } });
+      today(); out.first = rows();
+      q('#td-body [data-act="skin"]').click(); out.opened = $('sk-dlg').open && $('sk-f-name').value; q('[data-sk="d-cancel"]').click();
+      const open = id => q('.sk-card[data-id="' + id + '"]').click(), save = () => q('[data-sk="d-save"]').click();
+      open('sk_a'); q('#sk-f-cyc [data-v="d7"]').click(); out.preview = $('sk-f-next').textContent.indexOf('2일 지남') >= 0; save(); out.cyc = sk('sk_a').cyc;
+      open('sk_a'); $('sk-f-memo').value = '메모만'; save(); out.keep = sk('sk_a').cyc;
+      today(); out.rows = rows(); q('#td-body [data-act="skin"]').click(); q('[data-sk="d-cancel"]').click();
+      q('[data-sk="today"][data-id="sk_b"]').click(); today(); out.after = rows();
+      seed({ skin: { items: ['a', 'b', 'c'].map(k => ({ id: 'sk_' + k, name: '가짜시술' + k, total: 5, cost: 1000, date: '2026-01-01', cyc: 'd14', u: U })), sessions: ses([['a', '2026-12-12', U], ['c', '2026-12-12', U]]).concat([{ id: 'ss_b', itemId: 'sk_b', date: '2026-12-08', u: U }]), mems: [], uses: [], del: Object.fromEntries(E.exportSync().skin.sessions.filter(x => x.itemId === 'sk_b' && x.id !== 'ss_b').map(x => [x.id, U])) } });
+      seed({ skin: { items: [], sessions: ses([['b', '2026-12-12', '2027-01-02']]), mems: [], uses: [], del: {} } }); today(); out.group = rows();
+      seed({ reminders: { items: [{ id: 'rm_one', title: '가짜 한 번', date: t, lead: 0, u: '2026-01-01' }, { id: 'rm_e', title: '말일', date: '2027-02-28', rep: 1, day: 31, u: '2026-01-01' }], del: {} } });
+      const rm = f => E.exportSync().reminders.items.find(f), it = () => rm(x => x.title === '가짜 반복'), btn = () => q('#rm-list button[data-id="' + it().id + '"]'), edit = id => q('#rm-list .rm-main[data-id="' + id + '"]').click(), rsave = () => q('[data-rm="f-save"]').click();
+      const one = rm(x => x.id === 'rm_one'); out.old = [one.rep, one.day];
+      $('gRemind').click(); q('[data-rm="add"]').click(); put('rm-f-title', '가짜 반복'); put('rm-f-date', t); $('rm-f-lead').value = '1'; q('#rm-f-rep [data-v="12"]').click(); rsave();
+      btn().click(); out.done = [it().done, it().date, it().prev, btn().textContent];
+      edit(it().id); $('rm-f-memo').value = '메모만'; rsave(); out.memo = [it().prev, it().rep];
+      btn().click(); out.undo = [it().date, it().prev, btn().textContent];
+      edit(it().id); q('#rm-f-rep [data-v="0"]').click(); rsave(); btn().click(); out.off = [it().rep, it().done];
+      edit('rm_e'); out.note = $('rm-f-repnote').textContent.indexOf('2027.02.28 → 2027.03.31 → 2027.04.30') >= 0; $('rm-f-memo').value = 'x'; rsave(); out.day = rm(x => x.id === 'rm_e').day;
+      return out;
+    });
+    add('오늘 할 일의 시술을 누르면 그 관리가 열림', [[['가짜시술b', '오늘', false]], '가짜시술b'], [r.first, r.opened]);
+    add('피부관리: 주기 고르면 바로 예정일 표시·저장, 다른 칸만 고쳐도 유지', [true, 'd7', 'd7'], [r.preview, r.cyc, r.keep]);
+    add('오늘 할 일: 7일 안·지난 시술만', [['가짜시술a', '2일 지남', false], ['가짜시술b', '오늘', false]], r.rows);
+    add('오늘 받았어요를 누르면 할 일에서 빠짐', [['가짜시술a', '2일 지남', false]], r.after);
+    add('같은 날 시술 3건 이상은 한 줄', [['피부 시술 3건', 'D-4', true]], r.group);
+    add('예전 알림은 반복 없음 그대로', [0, 0], r.old);
+    add('반복 알림 완료 → 다음 해로 넘어가고 완료 목록에 안 감', [false, '2027-12-22', '2026-12-22', '되돌리기'], r.done);
+    add('반복 알림 메모만 고쳐도 되돌리기 유지', ['2026-12-22', 12], r.memo);
+    add('반복 알림 되돌리기', ['2026-12-22', '', '완료'], r.undo);
+    add('반복 없음으로 바꾸면 완료로 끝남', [0, true], r.off);
+    add('말일로 당겨진 알림을 고쳐도 원래 정한 31일 유지', [true, 31], [r.note, r.day]);
+    add('시술 예정일·반복 알림 화면 오류 없음', [], errs);
+  }, { waitMs: 800 });
+} catch (e) {
+  results.push({ name: '시술 예정일·반복 알림 앱 시험 실행', ok: false, expected: '실행됨', actual: String(e && e.message || e).slice(0, 300) });
+}
+
 report(results);
