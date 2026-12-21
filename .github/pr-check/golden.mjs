@@ -176,6 +176,33 @@ add('합치기: 양쪽에만 있는 항목은 모두 남음(id 순서 무관)', 
   add('연차 알림: 끄기(0)', [], sh(G.leaveAlertPlans_(lv(0), '2027-01-08')));
 }
 
+/* ===== [2026-12-21] 연차 알림 캘린더 정리(서버 leaveCalReconcile_) — 가짜 일정 번호.
+   손계산: 계획 A(3/14 알림) · 캘린더에 같은 제목·날짜가 2개(e1 e2, 맵은 e2) → e2만 쓰고 e1 삭제 / 계획 B는 캘린더에 없음 → 새로 만듦 /
+   계획에 없는 일정 e9(삭제된 연차의 고아)는 삭제 / 맵이 가리키던 옛 번호 eX가 이미 없어졌어도 있는 e1을 이어받음 */
+{
+  const G = loadGas('gas/Code.gs');
+  const J = x => JSON.parse(JSON.stringify(x));
+  const pl = [{ k: 'lv:a', title: 'T-A', date: '2027-03-14' }, { k: 'lv:b', title: 'T-B', date: '2027-03-20' }];
+  const f = [{ ev: 'e1', title: 'T-A', date: '2027-03-14' }, { ev: 'e2', title: 'T-A', date: '2027-03-14' }, { ev: 'e9', title: 'T-Z', date: '2027-03-01' }];
+  add('연차 캘린더: 중복은 맵에 있던 것만 남기고·없는 계획은 새로 만들고·고아는 지움', { keep: { 'lv:a': 'e2' }, create: ['lv:b'], del: ['e1', 'e9'] }, J(G.leaveCalReconcile_(pl, { 'lv:a': { ev: 'e2' } }, f)));
+  add('연차 캘린더: 맵이 가리키는 일정이 이미 없어졌으면 있는 일정을 이어받음', { keep: { 'lv:a': 'e1' }, create: ['lv:b'], del: ['e2', 'e9'] }, J(G.leaveCalReconcile_(pl, { 'lv:a': { ev: 'eX' } }, f)));
+  add('연차 캘린더: 연차를 모두 지우면 남은 알림 일정은 전부 지움', { keep: {}, create: [], del: ['e1', 'e2', 'e9'] }, J(G.leaveCalReconcile_([], {}, f)));
+  add('연차 캘린더: 일정이 이미 맞게 하나씩이면 아무것도 안 함', { keep: { 'lv:a': 'e1' }, create: [], del: [] }, J(G.leaveCalReconcile_([pl[0]], { 'lv:a': { ev: 'e1' } }, [f[0]])));
+}
+
+/* ===== [2026-12-21] 인맥 예약 캘린더 시간(서버 meetTime_·meetMins_·calMapCell_) — 가짜 예약 =====
+   손계산(2026-12-20 정희님 결정): 시간 없음 → 점심 11:30(60분) · 저녁 18:00(180분) · 커피 11:00(60분) · 골프·그 밖은 종일('' · 90 자리표시)
+   시간을 직접 적으면 그 시간부터 90분. 시트가 날짜 값으로 바꾼 칸은 글자로 되돌림(시간 18:00 → '18:00', 날짜 → '2026-12-21'). */
+{
+  const G = loadGas('gas/Code.gs', { Utilities: { formatDate: (d, tz, f) => f === 'HH:mm' ? '18:00' : '2026-12-21' }, SpreadsheetApp: { getActiveSpreadsheet: () => ({ getSpreadsheetTimeZone: () => 'Asia/Seoul' }) } });
+  const m = (type, time) => ({ type, time });
+  add('예약 시간: 방식별 기본 시작 시각', ['11:30', '18:00', '11:00', '', ''], [m('점심식사'), m('저녁식사'), m('커피'), m('골프'), m('직접추가')].map(G.meetTime_));
+  add('예약 시간: 방식별 길이(분)', [60, 180, 60, 90], [m('점심식사'), m('저녁식사'), m('커피'), m('골프')].map(G.meetMins_));
+  add('예약 시간: 직접 적은 시간이 우선(90분)', ['19:30', 90], [G.meetTime_(m('저녁식사', '19:30')), G.meetMins_(m('저녁식사', '19:30'))]);
+  add('예약 캘린더맵: 이미 글자로 굳은 \'Thu Jan 07 2027 …\'·\'Sat Dec 30 1899 18:00:00 …\' 칸도 되돌림', ['2027-01-07', '18:00', '2026-12-31'], [G.calMapCell_('Thu Jan 07 2027 00:00:00 GMT+0900 (한국 표준시)', 'yyyy-MM-dd'), G.calMapCell_('Sat Dec 30 1899 18:00:00 GMT+0827 (한국 표준시)', 'HH:mm'), G.calMapCell_('Thu Dec 31 2026 00:00:00 GMT+0900', 'yyyy-MM-dd')]);
+  add('예약 캘린더맵: 날짜 값으로 바뀐 칸을 글자로(글자는 그대로)', ['18:00', '2026-12-21', '18:00'], [vm.runInContext('calMapCell_(new Date(0), "HH:mm")', G), vm.runInContext('calMapCell_(new Date(0), "yyyy-MM-dd")', G), G.calMapCell_('18:00', 'HH:mm')]);
+}
+
 /* ===== [2026-12-09] 동기화 시험 — 실제 앱(index.html)을 기기 여러 대로 열고, 시트 대신 가짜 서버(Code.gs v32처럼 답함)에 붙여
    받기·합치기·보내기를 끝까지 돌린다. 외부 주소는 모두 막아 실제 시트·서버에 닿지 않는다. 데이터는 가짜 예시. */
 const GAS = 'https://script.google.com/macros/s/GOLDEN_FAKE/exec';
@@ -488,6 +515,22 @@ try {
     add('예전 대기함 풀기 시험 중 화면 오류 없음', [], errs);
   });
 } catch (e) { add('예전 대기함 풀기 시험 실행', 'ok', String(e && e.message || e).slice(0, 160)); }
+
+/* ===== [2026-12-21] 오늘 화면 「결제 확인 필요」(Life.overdue) — 가짜 구독. 오늘 2026-12-21, 유예 3일.
+   손계산: 10일 항목 → 12/10 결제일, 11일 지남 → 포함 · 28일 항목 → 이번 달 28일은 아직 → 11/28, 23일 지남(31일 이내) → 포함 ·
+   20일 항목 1일 지남(유예 3일 이하) 제외 · 5일 항목 체크됨 제외 · 1일 항목은 12/15에 만들어 결제일(12/1) 뒤라 제외 → 오래된 순 [28일, 10일] */
+try {
+  await withApp('index.html', async (page, errs) => {
+    const r = await page.evaluate(() => {
+      const it = (id, day, u) => ({ id, name: id, day, amount: 1000, u: u || '2026-01-01T00:00:00.000Z' });
+      const items = [it('a10', 10), it('a28', 28), it('a20', 20), it('a05', 5), it('a01', 1, '2026-12-15T00:00:00.000Z')];
+      const pm = Life.payMap([{ itemId: 'a05', month: '2026-12', done: true }]);
+      return Life.overdue(items, pm, '2026-12-21', 3).map(x => [x.id, x.month, x.late]);
+    });
+    add('결제 확인 필요: 유예 3일 지난 미체크만(체크·유예 안·새 항목 제외)', [['a28', '2026-11', 23], ['a10', '2026-12', 11]], r);
+    add('결제 확인 필요 시험 중 화면 오류 없음', [], errs);
+  });
+} catch (e) { add('결제 확인 필요 시험 실행', 'ok', String(e && e.message || e).slice(0, 160)); }
 
 /* ===== [2026-12-11] 카드 거래내역 등록대기(cardtx) — 가짜 카드·가짜 가맹점·가짜 금액만. 2026-12-13 실적 시험은 뺐고 기록·중복·취소 연결만 ===== */
 try {

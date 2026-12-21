@@ -153,7 +153,7 @@
  * priceCheck(가격), shopping(쇼핑), golf(골프장), subs(구독·결제), people(인맥) 항목이 같이 들어 있습니다.
  */
 
-var CODE_VERSION = 'v41 (2026-12-20)';   // v41: '캘린더연동' 날짜·시간을 글자로 저장·읽기 — 캘린더에서 바꾼 예약 날짜·시간이 앱에 다시 반영됨(서버만, 앱 변경 없음) / v40: 시간 없는 인맥 예약은 방식별 기본 시간으로 캘린더에 올림(점심 11:30~12:30·저녁 18~21·커피 11~12, 골프는 종일 · 앱 2026-12-20-b와 짝) / v39: 인맥 예약 캘린더 — 방식·내용을 바꿔도 지우고 새로 만들지 않고 기존 일정을 고침(앱 2026-12-20-a와 짝) / v38: 피부관리_시술기록에 회차별 피부과·부위별 내역 열(앱 2026-12-15-b와 짝) / v37: 피부관리 멤버십 적립금 표 '피부관리_멤버십'·'피부관리_멤버십_사용내역' 추가(앱 2026-12-15-a와 짝) / v36: 구독 정기결제 캘린더 일정 정리 ?action=subcalclean(앱 2026-12-12-f와 짝) / v35: 의료비 공휴일 MED_HOL_에 2027-05-03(노동절 대체) 추가(앱 2026-12-11-a와 짝) / v34: 연차 예정 알림 → 캘린더(syncLeaveCalendar_, 앱 2026-12-10-c와 짝)
+var CODE_VERSION = 'v42 (2026-12-21)';   // v42: 연차 알림 캘린더 — 같은 제목·날짜 중복과 맵에 없는 고아 일정을 백업 때 정리, 맵이 가리키는 일정이 사라져도 있는 일정을 이어받음 / '캘린더연동' 칸이 이미 'Thu Jan 07 2027…' 글자로 굳어 있으면 날짜·시간으로 되돌림(캘린더에서 바꾼 시간이 앱에 안 들어오던 원인, 서버만·앱 변경 없음) / v41: '캘린더연동' 날짜·시간을 글자로 저장·읽기 — 캘린더에서 바꾼 예약 날짜·시간이 앱에 다시 반영됨(서버만, 앱 변경 없음) / v40: 시간 없는 인맥 예약은 방식별 기본 시간으로 캘린더에 올림(점심 11:30~12:30·저녁 18~21·커피 11~12, 골프는 종일 · 앱 2026-12-20-b와 짝) / v39: 인맥 예약 캘린더 — 방식·내용을 바꿔도 지우고 새로 만들지 않고 기존 일정을 고침(앱 2026-12-20-a와 짝) / v38: 피부관리_시술기록에 회차별 피부과·부위별 내역 열(앱 2026-12-15-b와 짝) / v37: 피부관리 멤버십 적립금 표 '피부관리_멤버십'·'피부관리_멤버십_사용내역' 추가(앱 2026-12-15-a와 짝) / v36: 구독 정기결제 캘린더 일정 정리 ?action=subcalclean(앱 2026-12-12-f와 짝) / v35: 의료비 공휴일 MED_HOL_에 2027-05-03(노동절 대체) 추가(앱 2026-12-11-a와 짝) / v34: 연차 예정 알림 → 캘린더(syncLeaveCalendar_, 앱 2026-12-10-c와 짝)
 // (이전) v33 (2026-12-09)   // v33: 의료비 공휴일 MED_HOL_에 2026-07-17·2027-07-17·2027-07-19(제헌절·대체) 추가(앱 2026-12-09-b와 짝)
 var RAW_SHEET = 'RAW_JSON';
 var CHUNK_SIZE = 40000;   // 시트 한 칸 한도(50,000자)보다 작게
@@ -736,9 +736,13 @@ function readCalMap_(ss) {
 }
 // v41: 시트가 '2026-12-21'·'18:00' 글자를 날짜 값으로 바꿔 저장해 왔음 → 읽을 때 글자로 되돌리고, 쓸 때는 글자 형식(@)으로 씀.
 // (전에는 날짜 값이 'Mon Dec 21 2026 …'로 읽혀 pullCalendar_가 캘린더에서 바꾼 날짜·시간을 앱에 못 가져왔음)
+// v42: 이미 'Thu Jan 07 2027 00:00:00 GMT+0900 (…)' 같은 글자로 굳어 저장된 칸(v41 전에 쓰인 것)도 글자만 읽어 되돌림 — 안 그러면 일정이 안 바뀌는 한 영원히 남아 캘린더 반영이 계속 막혔음.
+var CAL_MON_ = { Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06', Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12' };
 function calMapCell_(v, fmt) {
   if (v instanceof Date) return Utilities.formatDate(v, SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone(), fmt);
-  return String(v || '');
+  var t = String(v || ''), g = t.match(/^[A-Z][a-z]{2} ([A-Z][a-z]{2}) (\d{2}) (\d{4}) (\d{2}):(\d{2}):\d{2} GMT/);
+  if (g && CAL_MON_[g[1]]) return fmt === 'HH:mm' ? g[4] + ':' + g[5] : g[3] + '-' + CAL_MON_[g[1]] + '-' + g[2];
+  return t;
 }
 function writeCalMap_(ss, map) {
   var sh = ss.getSheetByName(CAL_MAP_SHEET) || ss.insertSheet(CAL_MAP_SHEET);
@@ -1037,6 +1041,32 @@ function leaveAlertPlans_(lv, today) {
   });
   return out;
 }
+// [v42] 순수 계산(검사 golden.mjs가 Node에서 직접 부름): 이미 캘린더에 있는 연차 알림(found = [{ev, title, date}])과 맵·계획을 맞춘다.
+// 계획마다 같은 제목·날짜 일정이 있으면 하나만 쓰고(맵에 적힌 것 우선) 나머지는 중복으로 지움, 어떤 계획에도 안 맞는 일정은 고아로 지움,
+// 맵이 가리키는 일정이 이미 없어졌어도(맵만 남은 경우) 있는 일정을 이어받고 없을 때만 새로 만듦.
+function leaveCalReconcile_(plans, map, found) {
+  var keep = {}, create = [], del = [], used = {};
+  (plans || []).forEach(function (p) {
+    var c = (found || []).filter(function (f) { return f.title === p.title && f.date === p.date && !used[f.ev]; });
+    var prev = map && map[p.k], pick = null;
+    c.forEach(function (f) { if (!pick && prev && prev.ev && f.ev === prev.ev) pick = f; });
+    if (!pick && c.length) pick = c[0];
+    if (!pick) { create.push(p.k); return; }
+    keep[p.k] = pick.ev;
+    c.forEach(function (f) { used[f.ev] = 1; if (f !== pick) del.push(f.ev); });
+  });
+  (found || []).forEach(function (f) { if (!used[f.ev] && del.indexOf(f.ev) < 0) del.push(f.ev); });
+  return { keep: keep, create: create, del: del };
+}
+function scanLeaveEvents_(cal) {
+  var now = Date.now(), evs = cal.getEvents(new Date(now - 400 * 86400000), new Date(now + 400 * 86400000), { search: '마이라이프 연차 알림' }), out = [];
+  evs.forEach(function (ev) {
+    var d = String(ev.getDescription() || '');
+    if (String(ev.getTitle() || '').indexOf('🏖 [') !== 0 || d.indexOf('마이라이프 연차 알림') < 0) return;
+    out.push({ ev: ev.getId(), title: String(ev.getTitle()), date: Utilities.formatDate(ev.getStartTime(), 'Asia/Seoul', 'yyyy-MM-dd') });
+  });
+  return out;
+}
 // lv = { items: [{ id, date, days, memo }], cfg: { al }, del: {} } — 앱이 백업할 때 보냄(leave 가지). 없으면(옛 앱) 아무것도 하지 않음.
 function syncLeaveCalendar_(ss, lv) {
   if (!lv || typeof lv !== 'object') return '';
@@ -1044,22 +1074,26 @@ function syncLeaveCalendar_(ss, lv) {
   var plans = leaveAlertPlans_(lv, today), map = readLeaveCalMap_(ss), out = {}, fail = 0, cal = null;
   if (!plans.length && !Object.keys(map).length) return '';
   cal = getCal_();
-  plans.forEach(function (p) {
-    var sig = [p.title, p.date, p.desc].join('|'), prev = map[p.k];
-    if (prev && prev.sig === sig && prev.ev) { out[p.k] = prev; return; }
+  var found = null;
+  try { found = scanLeaveEvents_(cal); } catch (err) { return '연차 캘린더 확인 실패: ' + String(err); }   // 못 읽으면 아무것도 안 건드림(중복 방지)
+  var rc = leaveCalReconcile_(plans, map, found), byK = {};
+  plans.forEach(function (p) { byK[p.k] = p; });
+  Object.keys(rc.keep).forEach(function (k) {
+    var p = byK[k], sig = [p.title, p.date, p.desc].join('|'), prev = map[k];
+    out[k] = { ev: rc.keep[k], sig: sig, lid: p.lid };
+    if (!prev || prev.sig !== sig || prev.ev !== rc.keep[k]) { try { var e0 = cal.getEventById(rc.keep[k]); if (e0) e0.setDescription(p.desc); } catch (x) { /* 무시 */ } }
+  });
+  rc.create.forEach(function (k) {
+    var p = byK[k], sig = [p.title, p.date, p.desc].join('|'), prev = map[k];
     try {
-      if (prev && prev.ev) delEvent_(cal, prev.ev);
       var st = Utilities.parseDate(p.date + ' 09:00', 'Asia/Seoul', 'yyyy-MM-dd HH:mm');
       var ev = cal.createEvent(p.title, st, new Date(st.getTime() + 30 * 60 * 1000), { description: p.desc });
       try { ev.removeAllReminders(); ev.addPopupReminder(0); } catch (x) { /* 알림 설정 실패는 무시 */ }
-      out[p.k] = { ev: ev.getId(), sig: sig, lid: p.lid };
-    } catch (err) { fail++; if (prev) out[p.k] = prev; }
+      out[k] = { ev: ev.getId(), sig: sig, lid: p.lid };
+    } catch (err) { fail++; if (prev) out[k] = prev; }
   });
-  // 삭제·날짜 지남(사용)·알림 끔 연차의 일정 정리
-  Object.keys(map).forEach(function (k) {
-    if (out[k]) return;
-    try { delEvent_(cal, map[k].ev); } catch (err) { fail++; out[k] = map[k]; }
-  });
+  // 중복·고아(삭제·날짜 지남(사용)·알림 끔·옛 내용) 일정 정리
+  rc.del.forEach(function (id) { try { delEvent_(cal, id); } catch (err) { fail++; } });
   writeLeaveCalMap_(ss, out);
   return fail ? ('연차 캘린더 일부 실패 ' + fail + '건') : '';
 }
