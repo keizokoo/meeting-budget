@@ -10,6 +10,12 @@
  *  3) 동시에 두 기기가 저장해도 섞이지 않도록 잠금(LockService) 사용
  *  4) 읽기 쉬운 표 정리에 문제가 생겨도 원본(RAW_JSON) 저장은 먼저 끝내고, 경고만 돌려줍니다.
  *
+ * v43 변경점 (2026-12-22) — 앱 2026-12-22-b와 짝 (전반 점검 안전장치)
+ *  1) 이전 버전 보관(RAW_HISTORY): 최근 12개에 더해, 최근 30일은 하루의 마지막 버전을 1개씩 남깁니다(histDropRows_). 전에는 12개만 남아 약 5일 전까지만 되돌릴 수 있었음.
+ *  2) 원본 저장(saveRaw_): "지우기 → 쓰기 → 조각 수" 여러 단계 → 조각·저장 시각·조각 수·저장 번호를 한 번의 쓰기로. 중간에 끊겨도 옛 원본과 새 원본이 섞이지 않음. 읽기(readRaw_)도 한 번에 읽음.
+ *  3) 캘린더 일정 지우기·찾기 실패를 삼키지 않음(delEvent_·findEvent_): 이미 없는 일정은 성공으로, 구글 일시 오류는 실패로 구분해 맵에 남기고 다음 백업 때 다시 처리(남는 일정·중복 일정 방지).
+ *  4) testSetup 삭제: 편집기에서 실행하면 실제 원본을 가짜 데이터로 덮어썼음.
+ *
  * v38 변경점 (2026-12-15) — 앱 2026-12-15-b와 짝 (피부관리 회차별 피부과·부위별 가격)
  *  1) '피부관리_시술기록' 표: 피부과 열은 그 회차를 받은 곳(없으면 관리의 피부과), 맨 끝에 '부위별 내역' 열 추가. 원본(RAW_JSON)은 그대로.
  *
@@ -153,12 +159,14 @@
  * priceCheck(가격), shopping(쇼핑), golf(골프장), subs(구독·결제), people(인맥) 항목이 같이 들어 있습니다.
  */
 
-var CODE_VERSION = 'v42 (2026-12-21)';   // v42: 연차 알림 캘린더 — 같은 제목·날짜 중복과 맵에 없는 고아 일정을 백업 때 정리, 맵이 가리키는 일정이 사라져도 있는 일정을 이어받음 / '캘린더연동' 칸이 이미 'Thu Jan 07 2027…' 글자로 굳어 있으면 날짜·시간으로 되돌림(캘린더에서 바꾼 시간이 앱에 안 들어오던 원인, 서버만·앱 변경 없음) / v41: '캘린더연동' 날짜·시간을 글자로 저장·읽기 — 캘린더에서 바꾼 예약 날짜·시간이 앱에 다시 반영됨(서버만, 앱 변경 없음) / v40: 시간 없는 인맥 예약은 방식별 기본 시간으로 캘린더에 올림(점심 11:30~12:30·저녁 18~21·커피 11~12, 골프는 종일 · 앱 2026-12-20-b와 짝) / v39: 인맥 예약 캘린더 — 방식·내용을 바꿔도 지우고 새로 만들지 않고 기존 일정을 고침(앱 2026-12-20-a와 짝) / v38: 피부관리_시술기록에 회차별 피부과·부위별 내역 열(앱 2026-12-15-b와 짝) / v37: 피부관리 멤버십 적립금 표 '피부관리_멤버십'·'피부관리_멤버십_사용내역' 추가(앱 2026-12-15-a와 짝) / v36: 구독 정기결제 캘린더 일정 정리 ?action=subcalclean(앱 2026-12-12-f와 짝) / v35: 의료비 공휴일 MED_HOL_에 2027-05-03(노동절 대체) 추가(앱 2026-12-11-a와 짝) / v34: 연차 예정 알림 → 캘린더(syncLeaveCalendar_, 앱 2026-12-10-c와 짝)
+var CODE_VERSION = 'v43 (2026-12-22)';   // v43: 이전 버전 하루 1개씩 30일 보관 · 원본을 한 번에 저장 · 캘린더 지우기 실패는 다음 백업 때 재시도 · testSetup 삭제(앱 2026-12-22-b와 짝)
+// (이전) v42 (2026-12-21)   // v42: 연차 알림 캘린더 — 같은 제목·날짜 중복과 맵에 없는 고아 일정을 백업 때 정리, 맵이 가리키는 일정이 사라져도 있는 일정을 이어받음 / '캘린더연동' 칸이 이미 'Thu Jan 07 2027…' 글자로 굳어 있으면 날짜·시간으로 되돌림(캘린더에서 바꾼 시간이 앱에 안 들어오던 원인, 서버만·앱 변경 없음) / v41: '캘린더연동' 날짜·시간을 글자로 저장·읽기 — 캘린더에서 바꾼 예약 날짜·시간이 앱에 다시 반영됨(서버만, 앱 변경 없음) / v40: 시간 없는 인맥 예약은 방식별 기본 시간으로 캘린더에 올림(점심 11:30~12:30·저녁 18~21·커피 11~12, 골프는 종일 · 앱 2026-12-20-b와 짝) / v39: 인맥 예약 캘린더 — 방식·내용을 바꿔도 지우고 새로 만들지 않고 기존 일정을 고침(앱 2026-12-20-a와 짝) / v38: 피부관리_시술기록에 회차별 피부과·부위별 내역 열(앱 2026-12-15-b와 짝) / v37: 피부관리 멤버십 적립금 표 '피부관리_멤버십'·'피부관리_멤버십_사용내역' 추가(앱 2026-12-15-a와 짝) / v36: 구독 정기결제 캘린더 일정 정리 ?action=subcalclean(앱 2026-12-12-f와 짝) / v35: 의료비 공휴일 MED_HOL_에 2027-05-03(노동절 대체) 추가(앱 2026-12-11-a와 짝) / v34: 연차 예정 알림 → 캘린더(syncLeaveCalendar_, 앱 2026-12-10-c와 짝)
 // (이전) v33 (2026-12-09)   // v33: 의료비 공휴일 MED_HOL_에 2026-07-17·2027-07-17·2027-07-19(제헌절·대체) 추가(앱 2026-12-09-b와 짝)
 var RAW_SHEET = 'RAW_JSON';
 var CHUNK_SIZE = 40000;   // 시트 한 칸 한도(50,000자)보다 작게
 var HIST_SHEET = 'RAW_HISTORY';
-var HIST_KEEP = 12;                    // 보관할 이전 버전 개수
+var HIST_KEEP = 12;                    // 보관할 최근 이전 버전 개수
+var HIST_DAYS = 30;                    // [v43] 그보다 오래된 것도 이 기간 안이면 하루의 마지막 버전 1개씩 보관
 var HIST_GAP_MS = 30 * 60 * 1000;      // 평소에는 30분 이상 간격으로만 보관
 
 function doPost(e) {
@@ -272,15 +280,16 @@ function saveRaw_(ss, text) {
     chunks.push(['#' + n + '|' + text.substring(i, i + CHUNK_SIZE)]);   // 앞의 표식(#번호|) 때문에 숫자/수식으로 오인되지 않음
   }
   if (!chunks.length) chunks.push(['#1|']);
-  var last = Math.max(sh.getLastRow(), chunks.length);
-  sh.getRange(1, 1, last, 1).clearContent();                 // 이전 조각·옛 안내문 정리
-  sh.getRange(1, 1, chunks.length, 1).setValues(chunks);
-  var savedAt = new Date();
-  sh.getRange('B1').setValue(savedAt);
-  sh.getRange('C1').setValue('← A열 위에서부터 전체 데이터(JSON)가 조각으로 저장됩니다. 직접 수정하지 마세요.');
-  sh.getRange('C2').setValue(chunks.length);                 // 조각 수
-  var ver = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  sh.getRange('C3:C5').setValues([[ver], [text.length], [savedAt.getTime()]]);    // 저장 번호(저장할 때마다 바뀜, 앱의 가벼운 확인용) · 글자 수 · 저장 시각(v32, B1과 짝)
+  // [v43] 조각(A열)·저장 시각(B1)·안내(C1)·조각 수(C2)·저장 번호(C3, 저장할 때마다 바뀜 — 앱의 가벼운 확인용)·글자 수(C4)·저장 시각 숫자(C5, v32, B1과 짝)를
+  //       한 번의 setValues로 씀 — 따로 지우고 쓰면 중간에 끊겼을 때 원본이 비거나 옛 조각과 섞일 수 있었음. 남는 옛 조각 줄은 빈칸으로 같이 덮음
+  var savedAt = new Date(), ver = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  var last = Math.max(sh.getLastRow(), chunks.length, 5), grid = [];
+  for (var r = 0; r < last; r++) grid.push([r < chunks.length ? chunks[r][0] : '', '', '']);
+  grid[0][1] = savedAt;
+  grid[0][2] = '← A열 위에서부터 전체 데이터(JSON)가 조각으로 저장됩니다. 직접 수정하지 마세요.';
+  grid[1][2] = chunks.length; grid[2][2] = ver; grid[3][2] = text.length; grid[4][2] = savedAt.getTime();
+  sh.getRange(1, 1, last, 3).setValues(grid);
+  SpreadsheetApp.flush();                                      // 뒤의 표·캘린더 작업이 오래 걸리거나 끊겨도 원본은 먼저 확정
   return { chunks: chunks.length, ver: ver };
 }
 
@@ -410,11 +419,11 @@ function photoCleanup_(ss, force) {
 }
 
 function readRaw_(sh) {
-  var n = Number(sh.getRange('C2').getValue());
-  if (!n || n < 1) return String(sh.getRange('A1').getValue());   // 이전 방식(A1 한 칸) 호환
-  var vals = sh.getRange(1, 1, n, 1).getValues();
+  var vals = sh.getRange(1, 1, Math.max(2, sh.getLastRow()), 3).getValues();   // [v43] 조각 수(C2)와 조각을 한 번에 읽음(읽는 사이 저장돼도 섞이지 않게)
+  var n = Number(vals[1][2]);
+  if (!n || n < 1) return String(vals[0][0]);                                  // 이전 방식(A1 한 칸) 호환
   var out = '';
-  for (var i = 0; i < n; i++) out += String(vals[i][0]).replace(/^#\d+\|/, '');
+  for (var i = 0; i < n && i < vals.length; i++) out += String(vals[i][0]).replace(/^#\d+\|/, '');
   return out;
 }
 
@@ -436,7 +445,22 @@ function archivePrev_(ss, newText) {
   for (var i = 0, n = 1; i < prev.length; i += CHUNK_SIZE, n++) row.push('#' + n + '|' + prev.substring(i, i + CHUNK_SIZE));
   hs.getRange(last + 1, 1, 1, row.length).setValues([row]);
   var total = hs.getLastRow() - 1;                                          // 헤더 제외 개수
-  if (total > HIST_KEEP) hs.deleteRows(2, total - HIST_KEEP);
+  if (total > HIST_KEEP) {
+    var ats = hs.getRange(2, 1, total, 1).getValues().map(function (r) { return r[0] ? new Date(r[0]).getTime() : NaN; });
+    histDropRows_(ats, Date.now()).reverse().forEach(function (k) { hs.deleteRow(k + 2); });   // 아래부터 지워야 행 번호가 안 밀림
+  }
+}
+// [v43] 순수 계산(검사 golden.mjs가 Node에서 직접 부름): ats = 보관 시각(ms, 오래된 것부터). 지울 순번(0부터)을 오름차순으로 돌려줌.
+// 남김 = 최근 HIST_KEEP개 + 최근 HIST_DAYS일 안에서 하루(서울 날짜)의 마지막 버전 1개씩
+function histDropRows_(ats, now) {
+  var day = function (t) { return Math.floor((t + 9 * 3600000) / 86400000); }, lastOf = {}, drop = [];
+  ats.forEach(function (t, i) { if (!isNaN(t)) { var d = day(t); if (lastOf[d] === undefined || t >= ats[lastOf[d]]) lastOf[d] = i; } });
+  ats.forEach(function (t, i) {
+    if (i >= ats.length - HIST_KEEP) return;
+    if (!isNaN(t) && day(now) - day(t) < HIST_DAYS && lastOf[day(t)] === i) return;
+    drop.push(i);
+  });
+  return drop;
 }
 
 /* ---------- 읽기 쉬운 표 ---------- */
@@ -750,21 +774,28 @@ function writeCalMap_(ss, map) {
   Object.keys(map).forEach(function (id) { var x = map[id]; rows.push([id, x.ev, x.sig, x.date, x.time, x.place]); });
   sh.clearContents(); sh.getRange(1, 1, rows.length, 6).setNumberFormat('@').setValues(rows);   // v41: 글자 그대로(날짜 값으로 바뀌지 않게)
 }
-function delEvent_(cal, id) {
-  if (!id) return;
+// [v43] 일정이 "이미 없음"인지(성공으로 봄), 구글 일시 오류인지(실패로 봄) 구분. 실패는 부른 쪽이 맵에 남겨 다음 백업 때 다시 처리
+function evGone_(err) { return /does not exist|not found|already been deleted|존재하지|찾을 수 없|이미 삭제/i.test(String((err && err.message) || err)); }
+function evCals_(cal) {
   var cals = [cal];
   try { var lg = CalendarApp.getCalendarsByName(LEGACY_CAL_NAME); if (lg.length) cals.push(lg[0]); } catch (x) { /* 무시 */ }
+  return cals;
+}
+function delEvent_(cal, id) {
+  if (!id) return;
+  var cals = evCals_(cal), bad = null;
   for (var i = 0; i < cals.length; i++) {
-    try { var e = cals[i].getEventById(id); if (e) { e.deleteEvent(); return; } } catch (x) { /* 다음 캘린더 확인 */ }
+    try { var e = cals[i].getEventById(id); if (e) { e.deleteEvent(); return; } } catch (x) { if (!evGone_(x)) bad = x; }
   }
+  if (bad) throw bad;
 }
 function findEvent_(cal, id) {
   if (!id) return null;
-  var cals = [cal];
-  try { var lg = CalendarApp.getCalendarsByName(LEGACY_CAL_NAME); if (lg.length) cals.push(lg[0]); } catch (x) { /* 무시 */ }
+  var cals = evCals_(cal), bad = null;
   for (var i = 0; i < cals.length; i++) {
-    try { var e = cals[i].getEventById(id); if (e) return e; } catch (x) { /* 다음 캘린더 확인 */ }
+    try { var e = cals[i].getEventById(id); if (e) return e; } catch (x) { if (!evGone_(x)) bad = x; }
   }
+  if (bad) throw bad;
   return null;
 }
 function readEvent_(ev) {
@@ -836,8 +867,8 @@ function syncMedCalendar_(ss, md) {
   if (!md || !md.cfg || md.cfg.cal !== true) {
     // 껐으면 이미 만든 일정을 정리
     var old = readMedCalMap_(ss); if (!Object.keys(old).length) return '';
-    var c0 = getCal_(); Object.keys(old).forEach(function (id) { try { delEvent_(c0, old[id].ev); } catch (x) { /* 무시 */ } });
-    writeMedCalMap_(ss, {}); return '';
+    var c0 = getCal_(), left = {}; Object.keys(old).forEach(function (id) { try { delEvent_(c0, old[id].ev); } catch (x) { left[id] = old[id]; } });   // 못 지운 것은 맵에 남겨 다음에 다시
+    writeMedCalMap_(ss, left); return Object.keys(left).length ? ('의료비 캘린더 정리 실패 ' + Object.keys(left).length + '건') : '';
   }
   var items = md.items || [], claims = md.claims || [], del = md.del || {}, byId = {};
   items.forEach(function (i) { byId[i.id] = i; });
@@ -905,8 +936,8 @@ function syncAgendaCalendar_(ss, ag) {
   var map = readAgendaMap_(ss), cal, fail = 0, out = {};
   if (ag.on !== true) {                                  // 껐으면 이미 만든 일정을 정리
     if (!Object.keys(map).length) return '';
-    cal = getCal_(); Object.keys(map).forEach(function (k) { try { delEvent_(cal, map[k].ev); } catch (x) { /* 무시 */ } });
-    writeAgendaMap_(ss, {}); return '';
+    cal = getCal_(); Object.keys(map).forEach(function (k) { try { delEvent_(cal, map[k].ev); } catch (x) { out[k] = map[k]; } });   // 못 지운 것은 맵에 남겨 다음에 다시
+    writeAgendaMap_(ss, out); return Object.keys(out).length ? ('할 일 캘린더 정리 실패 ' + Object.keys(out).length + '건') : '';
   }
   cal = getCal_();
   var today = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'), items = (ag.items || []).slice(0, 60);
@@ -1247,19 +1278,4 @@ function writeTable_(ss, name, rows) {
 
 function json_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
-}
-
-/**
- * 배포 전 테스트용: 이 함수를 선택해서 ▶ 실행 버튼을 눌러보면
- * 권한 승인 팝업이 뜨고, 시트가 생성되는지 확인할 수 있습니다.
- * (주의: 실행하면 RAW_JSON 시트의 내용이 테스트 데이터로 바뀝니다. 실제 데이터가 있는 시트에서는 실행하지 마세요.)
- */
-function testSetup() {
-  var fake = { postData: { contents: JSON.stringify({
-    budgets: { '2026-08': 550000 },
-    expenses: [{ id: 'test1', date: '2026-08-04', cardType: 'MG', item: '테스트지출', amount: 10000 }],
-    priceCheck: { items: [], records: [], del: {} },
-    shopping: { items: [], del: {} }
-  }) } };
-  Logger.log(doPost(fake).getContent());
 }
