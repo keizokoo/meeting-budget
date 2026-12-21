@@ -203,6 +203,34 @@ add('합치기: 양쪽에만 있는 항목은 모두 남음(id 순서 무관)', 
   add('예약 캘린더맵: 날짜 값으로 바뀐 칸을 글자로(글자는 그대로)', ['18:00', '2026-12-21', '18:00'], [vm.runInContext('calMapCell_(new Date(0), "HH:mm")', G), vm.runInContext('calMapCell_(new Date(0), "yyyy-MM-dd")', G), G.calMapCell_('18:00', 'HH:mm')]);
 }
 
+/* ===== [2026-12-22] 서버 안전장치(Code.gs v43) — 가짜 시트·가짜 캘린더 ===== */
+{
+  const sheet = () => { const g = [], log = []; const at = (r, c) => (g[r - 1] || [])[c - 1] ?? '';
+    return { g, log, getLastRow: () => { let n = g.length; while (n && !(g[n - 1] || []).some(x => x !== '' && x != null)) n--; return n; },
+      getRange: (r, c, h = 1, w = 1) => ({ getValues: () => Array.from({ length: h }, (_, i) => Array.from({ length: w }, (_, k) => at(r + i, c + k))),
+        setValues: v => { log.push('set'); v.forEach((row, i) => row.forEach((x, k) => { (g[r - 1 + i] = g[r - 1 + i] || [])[c - 1 + k] = x; })); }, clearContent: () => { log.push('clear'); } }) }; };
+  const sh = sheet(), ss = { getSheetByName: () => sh, insertSheet: () => sh };
+  const G = loadGas('gas/Code.gs', { SpreadsheetApp: { flush() {}, getActiveSpreadsheet: () => ss }, CalendarApp: { getCalendarsByName: () => [] } });
+  const long = '{"a":"' + 'ㄱ'.repeat(100000) + '"}', short = '{"b":1}';
+  const i1 = G.saveRaw_(ss, long), r1 = G.readRaw_(sh) === long, i2 = G.saveRaw_(ss, short);
+  add('원본 저장: 긴 것·짧은 것 모두 그대로 읽히고 옛 조각이 안 남음', [3, true, 1, short, ''], [i1.chunks, r1, i2.chunks, G.readRaw_(sh), sh.g[1][0]]);
+  add('원본 저장: 지우기 없이 저장마다 쓰기 한 번', ['set', 'set'], sh.log);
+  add('원본 저장: 조각 수·저장 번호·글자 수·저장 시각 짝(C2~C5·B1)', [1, i2.ver, short.length, true], [sh.g[1][2], sh.g[2][2], sh.g[3][2], sh.g[0][1].getTime() === sh.g[4][2]]);
+  // 이전 버전: 하루 2개(오전 9시·오후 9시, 서울)씩 40일 = 80개 → 최근 12개(6일) + 최근 30일 중 나머지 24일의 오후 것 = 36개 남음
+  const H = 3600000, now = Date.parse('2027-03-10T12:30:00Z'), ats = [];
+  for (let d = 39; d >= 0; d--) { ats.push(now - d * 24 * H - 12.5 * H, now - d * 24 * H - 0.5 * H); }
+  const dr = G.histDropRows_(ats, now), kept = ats.filter((_, i) => dr.indexOf(i) < 0);
+  add('이전 버전: 최근 12개 + 30일 동안 하루 마지막 1개(80개 → 36개), 가장 오래된 것 = 29일 전', [44, 36, 29, true], [dr.length, kept.length, Math.round((now - kept[0]) / (24 * H)), kept.slice(-12).join() === ats.slice(-12).join()]);
+  add('이전 버전: 12개 이하면 안 지움', [], [...G.histDropRows_(ats.slice(-12), now)]);
+  // 캘린더: 이미 없는 일정 = 성공, 구글 일시 오류 = 실패로 알림
+  const cal = f => ({ getEventById: f }), tr = f => { try { return [f() ?? null]; } catch (e) { return String(e.message); } };
+  add('캘린더 지우기: 없는 일정·이미 지운 일정은 성공, 일시 오류는 실패로 알림', [[null], [null], '서비스 오류'], [
+    tr(() => G.delEvent_(cal(() => null), 'x')),
+    tr(() => G.delEvent_(cal(() => ({ deleteEvent() { throw new Error('The calendar event does not exist, or it has already been deleted.'); } })), 'x')),
+    tr(() => G.delEvent_(cal(() => { throw new Error('서비스 오류'); }), 'x'))]);
+  add('캘린더 찾기: 일시 오류를 "없음"으로 보지 않음(중복 생성 방지)', [[null], '서비스 오류'], [tr(() => G.findEvent_(cal(() => null), 'x')), tr(() => G.findEvent_(cal(() => { throw new Error('서비스 오류'); }), 'x'))]);
+  add('시험용 testSetup이 서버 코드에 없음', false, /function testSetup/.test(readFileSync('gas/Code.gs', 'utf8')));
+}
 /* ===== [2026-12-09] 동기화 시험 — 실제 앱(index.html)을 기기 여러 대로 열고, 시트 대신 가짜 서버(Code.gs v32처럼 답함)에 붙여
    받기·합치기·보내기를 끝까지 돌린다. 외부 주소는 모두 막아 실제 시트·서버에 닿지 않는다. 데이터는 가짜 예시. */
 const GAS = 'https://script.google.com/macros/s/GOLDEN_FAKE/exec';
@@ -361,6 +389,15 @@ try {
       const F = await device(browser, s3, 'F', on(), { ls: { shopping_history_app_v1: shop(PH) } }); await F.sync(); await F.sync();
       add('사진 되살리기: 다른 기기에서 직접 지운 사진은 안 되살림', ['', ''], [(await pics(F))[0], sheet(s3)[0]]);
       for (const x of [A, B, C, D, E, F]) { allErrs.push(...x.errs); await x.ctx.close(); }
+    }
+    { // ⑤-2 [2026-12-22] 고친 직후 다른 앱으로 넘어가면 1.5초를 기다리지 않고 바로 백업
+      const d = baseData(); d.settings.autoBackup = true; const srv = fakeServer(Object.assign(baseData(), { _rev: 'r0' }));
+      const A = await device(browser, srv, 'A', d); await A.page.waitForTimeout(800); await A.sync();
+      const n0 = srv.posts.length;
+      await A.page.evaluate(() => { window.AppMeeting.addMany([{ date: '2027-01-09', item: '가짜 마지막 입력', amount: 3000, cardType: 'MG' }]); Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
+      await A.page.waitForTimeout(900);
+      add('화면을 벗어날 때: 방금 고친 내용이 1.5초 안에 시트에 올라감', [true, true], [srv.posts.length > n0, srv.raw.includes('가짜 마지막 입력')]);
+      allErrs.push(...A.errs); await A.ctx.close();
     }
     { // ⑥ [2026-12-22] 회의비 화면: 예산 고친 뒤 달을 바꿔도 다른 달을 덮어쓰지 않음 · 지출 고치는 중 동기화가 와도 쓰던 내용 유지
       const srv = fakeServer(baseData()); const d = baseData(); d.budgets = { '2026-12': 400000, '2027-01': 300000 };
