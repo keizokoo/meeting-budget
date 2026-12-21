@@ -220,7 +220,9 @@ function fakeServer(init) {
     }
     if (act === 'meta') return send({ ok: true, meta: true, ver: s.ver, len: s.raw.length, inbox: s.inbox.length ? s.inbox.length + ':' + JSON.stringify(s.inbox).length : '', codeVersion: 'v32 (golden)' });
     if (act === 'phhas') { s.phCalls++; if (s.phFail > 0) { s.phFail--; return route.fulfill({ status: 500, headers: H, body: 'fail' }); } return send({ ok: true, ph: true, fps: Object.keys(s.photos), codeVersion: 'v32 (golden)' }); }
+    if (act === 'photos') { const o = {}; String(u.searchParams.get('fps') || '').split(',').forEach(f => { if (s.photos[f]) o[f] = s.photos[f]; }); return send({ ok: true, ph: true, photos: o, codeVersion: 'v32 (golden)' }); }
     if (act) return send({ ok: true });
+    s.gets = (s.gets || 0) + 1;   // 전체 받기 횟수
     const snap = s.raw, inbox = s.inbox.slice();
     if (s.hold && s.hold.who === who) { const h = s.hold; s.hold = null; h.arrived(); await h.wait; }   // 이 기기의 받기 응답만 잠시 붙잡아 "동시 저장"을 만든다
     const o = JSON.parse(snap); if (inbox.length) o.inbox = inbox;
@@ -264,6 +266,7 @@ try {
       const srv = fakeServer(Object.assign(baseData(), { _rev: 'r0' }));
       const A = await device(browser, srv, 'A', baseData([exp('eA', 7000, '2027-01-08T10:00:02.000Z')]));
       const B = await device(browser, srv, 'B', baseData([exp('eB', 5000, '2027-01-08T10:00:01.000Z')]));
+      await A.page.waitForTimeout(800); await A.page.evaluate(() => localStorage.removeItem('srv_ver_v1'));   // [2026-12-22] 앱 켤 때 받기가 저장 번호를 기억해 전체 받기를 건너뛰므로, 이 시험에선 지워서 받기부터 하게 함
       let release, arrived; const got = new Promise(r => { arrived = r; });
       srv.hold = { who: 'A', arrived, wait: new Promise(r => { release = r; }) };
       const pa = A.sync(); await got;                                  // A의 받기 요청이 서버에 닿은 것을 확인한 뒤(시간 기다리기 아님)
@@ -319,6 +322,69 @@ try {
         [b.posted, b.inline, b.calls, /사진 1장 원본에 포함: 사진 확인 실패/.test(String(b.st.log.why || '')), JSON.parse(b.st.warn || '{}').n === 1, /사진 1장을 시트 '사진' 탭 대신 원본에/.test(b.st.note)]);
       const c = await run('버전 기록 없음', 0, { noVer: true });
       add('사진: 서버 버전 기록 없는 기기도 phhas 응답으로 판단해 표시만 보냄', [true, false, true, true], [c.posted, c.inline, c.mark, /v32/.test(String(c.st.ver || ''))]);
+    }
+    { // ⑤ [2026-12-22] 앱을 켤 때 받기: 다른 기기에서 넣은 사진이 비지 않고, 그 뒤 저장해도 시트의 사진 표시가 남음 · 이미 빠진 사진은 양쪽에서 되살림(가짜 사진)
+      const PH = 'data:image/png;base64,' + 'R0xSTART'.repeat(300), CPH = 'data:image/png;base64,' + 'R0xCOUPN'.repeat(300);
+      const on = () => { const d = baseData(); d.settings.autoBackup = true; return d; };
+      const shop = photo => ({ items: [{ id: 'sh_st1', cat: 'fashion', item: '가짜 사진 자켓', purchaseDate: '2027-01-08', photo, u: T(5) }], del: {} });
+      const cps = img => ({ items: [{ id: 'cp_st1', name: '가짜 캡처 쿠폰', exp: '2027-02-28', img, u: T(5) }], del: {} });
+      const pics = d => d.page.evaluate(() => { const f = (k, id, c) => ((((JSON.parse(localStorage.getItem(k) || '{}')).items || []).find(x => x.id === id) || {})[c] || '').slice(0, 22); return [f('shopping_history_app_v1', 'sh_st1', 'photo'), f('coupons_app_v1', 'cp_st1', 'img')]; });
+      const sheet = srv => { const o = JSON.parse(srv.raw), f = (k, id, c) => String((((o[k] || {}).items || []).find(x => x.id === id) || {})[c] || '').slice(0, 3); return [f('shopping', 'sh_st1', 'photo'), f('coupons', 'cp_st1', 'img')]; };
+      const reopen = async d => { await d.page.reload({ waitUntil: 'load' }); await d.page.waitForTimeout(3200); };
+      const full = ['data:image/png;base64,', 'data:image/png;base64,'];
+      const srv = fakeServer(Object.assign(baseData(), { _rev: 'r0' }));
+      const B = await device(browser, srv, 'B', on()); await B.sync(); await B.sync();
+      const A = await device(browser, srv, 'A', on(), { ls: { shopping_history_app_v1: shop(PH), coupons_app_v1: cps(CPH) } }); await A.sync(); await A.sync();
+      await reopen(B);
+      add('사진: 다른 기기에서 넣은 사진·쿠폰 캡처가 앱을 켤 때 받기에서도 채워짐', full, await pics(B));
+      await B.page.evaluate(() => window.AppMeeting.addMany([{ date: '2027-01-09', item: '가짜 커피', amount: 5000, cardType: 'MG' }])); await B.sync(); await B.sync();
+      add('사진: 그 뒤 저장해도 시트에 사진 표시(ph:)가 남음', ['ph:', 'ph:', true], [...sheet(srv), srv.raw.includes('가짜 커피')]);
+      // 바뀐 게 없으면 켤 때 전체 받기를 건너뜀 · 시트가 바뀌면 받음
+      await reopen(B); const g0 = srv.gets, n0 = srv.posts.length; await reopen(B);
+      add('앱 켤 때: 바뀐 게 없으면 전체 받기·보내기 없음', [0, 0], [srv.gets - g0, srv.posts.length - n0]);
+      await A.sync(); await A.page.evaluate(() => window.AppMeeting.addMany([{ date: '2027-01-10', item: '가짜 점심', amount: 9000, cardType: 'MG' }])); await A.sync(); await reopen(B);
+      add('앱 켤 때: 시트가 바뀌었으면 받아서 합침', true, await B.page.evaluate(() => (localStorage.getItem('meeting_budget_app_v1') || '').includes('가짜 점심')));
+      // 사진을 못 받으면 합치지 않음(빈 칸으로 들어오지 않게)
+      const keep = srv.photos; srv.photos = {};
+      const C = await device(browser, srv, 'C', on()); await C.sync(); await reopen(C);
+      add('사진: 시트에서 사진을 못 받으면 켤 때도 합치지 않음', ['', ''], await pics(C));
+      srv.photos = keep; await reopen(C);
+      add('사진: 다음에 받을 수 있게 되면 사진까지 들어옴', full, await pics(C));
+      // 되살리기 ① 이 기기만 빈 칸(시트엔 표시 있음) ② 시트만 빈 칸(이 기기엔 사진 있음). 둘 다 수정 시각은 같음
+      const D = await device(browser, srv, 'D', on(), { ls: { shopping_history_app_v1: shop(''), coupons_app_v1: cps('ph:없는표시') } }); await D.sync(); await reopen(D);
+      add('사진 되살리기: 이 기기에서만 빠진 사진은 시트에서 채움', full, await pics(D));
+      const s2 = fakeServer(Object.assign(baseData(), { _rev: 'r0', shopping: shop(''), coupons: cps('') }));
+      const E = await device(browser, s2, 'E', on(), { ls: { shopping_history_app_v1: shop(PH), coupons_app_v1: cps(CPH) } }); await E.sync(); await E.sync();
+      add('사진 되살리기: 시트에서만 빠진 사진은 사진이 있는 기기가 다시 올림', [...full, 'ph:', 'ph:'], [...await pics(E), ...sheet(s2)]);
+      // 직접 지운 사진(수정 시각이 더 최근)은 되살리지 않음
+      const s3 = fakeServer(Object.assign(baseData(), { _rev: 'r0', shopping: Object.assign(shop(''), { items: [Object.assign(shop('').items[0], { u: T(6) })] }) }));
+      const F = await device(browser, s3, 'F', on(), { ls: { shopping_history_app_v1: shop(PH) } }); await F.sync(); await F.sync();
+      add('사진 되살리기: 다른 기기에서 직접 지운 사진은 안 되살림', ['', ''], [(await pics(F))[0], sheet(s3)[0]]);
+      for (const x of [A, B, C, D, E, F]) { allErrs.push(...x.errs); await x.ctx.close(); }
+    }
+    { // ⑥ [2026-12-22] 회의비 화면: 예산 고친 뒤 달을 바꿔도 다른 달을 덮어쓰지 않음 · 지출 고치는 중 동기화가 와도 쓰던 내용 유지
+      const srv = fakeServer(baseData()); const d = baseData(); d.budgets = { '2026-12': 400000, '2027-01': 300000 };
+      const A = await device(browser, srv, 'A', d), p = A.page;
+      await p.evaluate(() => { [...document.querySelectorAll('#modeBar button')].find(b => Object.values(b.dataset).includes('meeting')).click(); });
+      const bud = () => p.evaluate(() => { const b = JSON.parse(localStorage.getItem('meeting_budget_app_v1')).budgets; return [b['2026-12'], b['2027-01']]; });
+      await p.selectOption('#monthPick', '2027-01'); await p.click('#budgetCard'); await p.fill('#budgetView', '600000'); await p.keyboard.press('Enter');
+      await p.selectOption('#monthPick', '2026-12');
+      add('예산: 고친 뒤 달을 바꾸면 그 달 예산이 보임', ['DIV', '400,000원'], await p.evaluate(() => { const e = document.getElementById('budgetView'); return [e.tagName, e.textContent]; }));
+      await p.click('#budgetCard'); await p.evaluate(() => document.getElementById('budgetView').blur());
+      add('예산: 칸을 눌렀다 벗어나도 다른 달 예산이 안 바뀜(12월 40만 · 1월 60만)', [400000, 600000], await bud());
+      await p.click('#budgetCard'); await p.fill('#budgetView', '1'); await p.keyboard.press('Escape');
+      add('예산: Esc는 저장하지 않음', [400000, 600000], await bud());
+      await p.click('#budgetCard'); await p.fill('#budgetView', '450000'); await p.keyboard.press('Enter');
+      add('예산: 같은 칸을 두 번째로 고쳐도 보고 있는 달에 저장', [450000, 600000], await bud());
+      await A.sync(); await p.selectOption('#monthPick', '2027-01');
+      await p.evaluate(() => document.querySelector('[data-edit="e1"]').click()); await p.fill('.erow.editmode [data-f="memo"]', '쓰던 메모');
+      const B = await device(browser, srv, 'B', baseData()); await B.sync();
+      await B.page.evaluate(() => window.AppMeeting.addMany([{ date: '2027-01-09', item: '다른 기기 지출', amount: 7000, cardType: 'MG' }])); await B.sync();
+      await A.sync();
+      add('지출 고치는 중 동기화가 와도 쓰던 내용 유지(새 지출은 데이터에 들어옴)', ['쓰던 메모', true], await p.evaluate(() => [(document.querySelector('.erow.editmode [data-f="memo"]') || {}).value, localStorage.getItem('meeting_budget_app_v1').includes('다른 기기 지출')]));
+      await p.evaluate(() => document.querySelector('[data-save="e1"]').click());
+      add('그 뒤 저장하면 메모가 남고 목록에 새 지출도 보임', ['쓰던 메모', true, false], await p.evaluate(() => [JSON.parse(localStorage.getItem('meeting_budget_app_v1')).expenses.find(x => x.id === 'e1').memo, document.getElementById('expenseList').textContent.includes('다른 기기 지출'), !!document.querySelector('.erow.editmode')]));
+      for (const x of [A, B]) { allErrs.push(...x.errs); await x.ctx.close(); }
     }
     add('동기화 시험 중 화면 오류 없음', [], allErrs);
   }, { waitMs: 300 });
