@@ -231,6 +231,26 @@ add('합치기: 양쪽에만 있는 항목은 모두 남음(id 순서 무관)', 
   add('캘린더 찾기: 일시 오류를 "없음"으로 보지 않음(중복 생성 방지)', [[null], '서비스 오류'], [tr(() => G.findEvent_(cal(() => null), 'x')), tr(() => G.findEvent_(cal(() => { throw new Error('서비스 오류'); }), 'x'))]);
   add('시험용 testSetup이 서버 코드에 없음', false, /function testSetup/.test(readFileSync('gas/Code.gs', 'utf8')));
 }
+/* ===== [2026-12-23] 백업 밀림 감시(Code.gs v44) — 저장에 성공한 기기는 "못 올린 변경"이 남지 않아야 함 ===== */
+{
+  const { evaluate } = await import('../backup-watch/watch.mjs');
+  const props = {}, sh = { getRange: () => ({ getValue: () => '' }) }, ss = { getSheetByName: () => sh };
+  let saveFails = false;
+  const G = loadGas('gas/Code.gs', {
+    LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) }, SpreadsheetApp: { getActiveSpreadsheet: () => ss },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] ?? null, setProperty: (k, v) => { props[k] = v; } }) },
+    ContentService: { MimeType: { JSON: 'json' }, createTextOutput: t => ({ setMimeType: () => t }) } });
+  Object.assign(G, { archivePrev_() {}, writeReadable_() {}, saveRaw_() { if (saveFails) throw new Error('가짜 저장 실패'); return { chunks: 1, ver: 's1' }; },
+    syncCalendar_() {}, syncMedCalendar_() {}, syncAgendaCalendar_() {}, syncCouponCalendar_() {}, syncLeaveCalendar_() {} });
+  const H = 3600000, now = Date.now(), old = new Date(now - 7 * H).toISOString();
+  const late = () => evaluate(JSON.parse(JSON.stringify(G.healthInfo_())), now + 30 * H).alerts.length;   // 30시간 뒤 저녁 점검
+  const save = dev => JSON.parse(G.doPost({ postData: { contents: JSON.stringify({ _dev: dev, _rev: 'r1' }) } })).ok;
+  G.seenRecord_('가짜폰', old); G.seenRecord_('가짜PC', old);
+  saveFails = true; const bad = [save('가짜폰'), late()];
+  saveFails = false; const one = [save('가짜폰'), late()], two = [save('가짜PC'), late()];
+  add('백업 밀림: 저장에 실패하면 두 기기 모두 계속 알림', [false, 2], bad);
+  add('백업 밀림: 저장에 성공한 기기만 알림에서 빠짐', [[true, 1], [true, 0]], [one, two]);
+}
 /* ===== [2026-12-09] 동기화 시험 — 실제 앱(index.html)을 기기 여러 대로 열고, 시트 대신 가짜 서버(Code.gs v32처럼 답함)에 붙여
    받기·합치기·보내기를 끝까지 돌린다. 외부 주소는 모두 막아 실제 시트·서버에 닿지 않는다. 데이터는 가짜 예시. */
 const GAS = 'https://script.google.com/macros/s/GOLDEN_FAKE/exec';
