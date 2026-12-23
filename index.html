@@ -4231,9 +4231,9 @@ document.addEventListener('click', e => {   // 메모: 2줄로 줄여 보이다�
   const m = e.target.closest && e.target.closest('.mx'); if (!m) return;
   if (m.classList.contains('open') || m.scrollHeight > m.clientHeight + 1) { m.classList.toggle('open'); e.stopPropagation(); e.preventDefault(); }
 }, true);
-const APP_BUILD_VERSION = '2026-12-23-c (카드 문자 인식에 루피(LKR)·괄호 표기 추가, Code.gs v46과 짝)';
+const APP_BUILD_VERSION = '2026-12-24-a (의료비 입금 캡처 자동 등록, Code.gs v46과 짝)';
 window.APP_BUILD_VERSION = APP_BUILD_VERSION;
-const APP_RECENT = ['💳 해외 카드 문자에서 루피(LKR)와 "10.36(EUR)" 같은 표기도 읽어요.','🤖 Claude가 작업 뒤 "폰에서 확인해 주세요"라고 부탁하던 항목이 이제 오늘 화면 "Claude 확인함" 카드에 모여요. [정상]·[이상해요]를 누르면 다음 백업 때 Claude에게 결과가 전해져요.','📅 캘린더에서 앱이 만든 일정(인맥 예약·연차 알림·알림)을 옮기거나 지우면 앱 기록도 따라 바뀌어요. 오늘 화면에서 무엇이 바뀌었는지 보고 되돌릴 수 있어요.'];
+const APP_RECENT = ['🏥 통장 입금 캡처를 Claude 채팅에 올리면 의료비 신청이 「입금 확인」으로 바뀌어요. 금액이 안 맞거나 신청을 못 찾으면 넣지 않고 오늘 화면 확인함에 알려 드려요.','💳 해외 카드 문자에서 루피(LKR)와 "10.36(EUR)" 같은 표기도 읽어요.','🤖 Claude가 작업 뒤 "폰에서 확인해 주세요"라고 부탁하던 항목이 이제 오늘 화면 "Claude 확인함" 카드에 모여요. [정상]·[이상해요]를 누르면 다음 백업 때 Claude에게 결과가 전해져요.','📅 캘린더에서 앱이 만든 일정(인맥 예약·연차 알림·알림)을 옮기거나 지우면 앱 기록도 따라 바뀌어요. 오늘 화면에서 무엇이 바뀌었는지 보고 되돌릴 수 있어요.'];
 const APP_NAME = '마이라이프';
 const $ = id => document.getElementById(id);
 const PRICE_KEY = 'price_check_app_v2', SHOP_KEY = 'shopping_history_app_v1', MODE_KEY = 'app_mode_v1', NOTIFY_KEY = 'shopping_notify_v1';
@@ -7377,7 +7377,20 @@ const Med = (function () {
     });
     return out;
   }
-  return { DED, isDental, isPharm, oop, insGroup, gk, dueFor, dueNominal, effDue, coExp, insExp, dayTotal, elig, whyNo, index, status, alerts, placeCore, matchPlace, parseOne, parseSms, lastExtra, dayDiff };
+  /* [2026-12-24] 등록대기 'medpay'(입금 캡처) 한 줄 → 어느 신청의 입금인지. 진료(진료일·병원) 묶음이 똑같은 신청이 딱 1건이고 금액이 예상액과 맞을 때만 ok.
+     p = { t: 'co'|'in', amt, items: [{date, place}], diff(true면 예상액과 달라도 됨), u }. done = 이미 입금 확인됨(다시 읽어도 두 번 안 들어감) */
+  function payPick(items, claims, p) {
+    const key = (d, pl) => d + '|' + placeCore(pl), byId = {}; (items || []).forEach(i => { byId[i.id] = i; });
+    const want = (Array.isArray(p.items) ? p.items : []).map(x => key(x.date, x.place)).sort().join('\n');
+    const hit = want ? (claims || []).filter(c => c.t === p.t && (c.ids || []).map(id => byId[id]).filter(Boolean).map(i => key(i.date, i.place)).sort().join('\n') === want) : [];
+    if (hit.length !== 1) return { st: 'err', why: hit.length ? '맞는 신청이 여러 건이에요' : '맞는 신청을 못 찾았어요' };
+    const c = hit[0];
+    if (c.st === 'paid') return { st: 'done', c };
+    if (String(c.u || '') >= String(p.u || '')) return { st: 'err', why: '그사이 앱에서 신청 기록이 바뀌었어요' };
+    if (p.diff !== true && Math.abs(num(p.amt) - num(c.exp)) > (p.t === 'co' ? 20 : 10)) return { st: 'err', why: '예상액 ' + num(c.exp).toLocaleString('ko-KR') + '원과 달라요' };
+    return { st: 'ok', c };
+  }
+  return { DED, isDental, isPharm, payPick, oop, insGroup, gk, dueFor, dueNominal, effDue, coExp, insExp, dayTotal, elig, whyNo, index, status, alerts, placeCore, matchPlace, parseOne, parseSms, lastExtra, dayDiff };
 })();
 // </CALC>
 
@@ -8388,6 +8401,30 @@ window.AppExtras = {
       });
       if (fc) { CF = cfNorm(CF); cfSave(); ch = true; try { changed(); } catch (e) { /* 무시 */ }
         try { toast('🤖 Claude 확인함 ' + fc + '건이 등록대기에서 들어왔어요.'); } catch (e) { /* 무시 */ } }
+    }
+    if (Array.isArray(json && json.inbox)) {   /* [2026-12-24] 등록대기 'medpay'(의료비 입금): Claude가 통장 입금 캡처를 읽어 적어 둔 줄. item = {id, t('co' 회사 / 'in' 실비), amt, date 입금일, items:[{date 진료일, place 병원}], diff?, u}.
+         Med.payPick이 딱 1건으로 맞춘 미입금 신청만 '입금 확인'으로 바꿈(수정시각 = 줄의 u → 두 기기가 따로 처리해도 같은 결과, 앱에서 되돌리면 다시 안 들어감).
+         못 맞추면 넣지 않고 확인함에 한 번 알림(최근 7일 줄만 — 오래된 줄이 병원 이름 수정 등으로 뒤늦게 알리지 않게). 의료비·confirm 합치기 뒤에 처리 */
+      let mc = 0, sum = 0, fc = 0;
+      json.inbox.forEach(r => {
+        try {
+          if (!r || r.kind !== 'medpay' || !r.item || !r.item.id) return;
+          const o = r.item, uu = String(o.u || ''), am = Number(o.amt), dt = Calc.validDate(o.date);
+          if (!uu || !(am > 0) || !dt || (o.t !== 'co' && o.t !== 'in')) return;
+          const k = Med.payPick(MD.items, MD.claims, o);
+          if (k.st === 'ok') {
+            if (!mc) undoTake('의료비 입금 자동 등록');
+            Object.assign(k.c, { st: 'paid', pdate: dt, paid: am, u: uu }); mc++; sum += am;
+          } else if (k.st === 'err') {
+            const fid = 'cf_' + String(o.id); if (!(Date.now() - Date.parse(uu) < 7 * 864e5) || CF.del[fid] || CF.items.some(x => x.id === fid)) return;
+            CF.items.push({ id: fid, text: '의료비 입금 ' + won(am) + '(' + mdMD(dt) + ' ' + (o.t === 'co' ? '회사' : '실비') + ')을 등록하지 못했어요 — ' + k.why + '. 나 › 의료비에서 확인해 주세요.', status: 'pending', note: '', doneAt: '', u: uu }); fc++;
+          }
+        } catch (e) { /* 한 줄이 잘못돼도 나머지는 계속 */ }
+      });
+      if (fc) { CF = cfNorm(CF); cfSave(); ch = true; }
+      if (mc) { MD = mdNorm(MD); mdSave(); ch = true; }
+      if (mc || fc) { try { changed(); } catch (e) { /* 무시 */ } }
+      if (mc) { try { toast('🏥 의료비 입금 ' + mc + '건 · ' + won(sum) + '을 입금 확인으로 바꿨어요.'); } catch (e) { /* 무시 */ } }
     }
     if (Array.isArray(json && json.inbox)) {   /* [2026-12-15] 등록대기 'skinpkg'(피부관리 패키지 + 시술 기록)·'skinmem'(멤버십 적립금 + 사용 내역): Claude가 정희님 컨펌 뒤 적어 둔 줄.
          같은 id는 수정시각(u)이 더 최근일 때만 내용을 고침(그때 안에 든 시술·사용 내역도 id 기준으로 맞춤) / 앱에서 지운 id는 되살리지 않음 / u·이름이 없으면 무시. 들어오면 changed()로 바로 백업 */

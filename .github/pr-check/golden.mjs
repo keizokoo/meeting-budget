@@ -815,4 +815,34 @@ try {
   results.push({ name: '시술 예정일·반복 알림 앱 시험 실행', ok: false, expected: '실행됨', actual: String(e && e.message || e).slice(0, 300) });
 }
 
+/* ===== [2026-12-24] 등록대기 'medpay'(의료비 입금 캡처) — 실제 앱에서 신청 매칭 → 입금 확인, 가짜 기록만 =====
+   손계산 — 회사 예상 = 본인부담 − 세금 6.6%: 50,000 → 3,300 뺀 46,700 / 실비 = 50,000 − 5,000 = 45,000
+   m1·m3는 예상액이 똑같음(46,700) → 진료일로 m1만 골라야 함. m2(10,000 → 9,340)는 입금 12,000이라 안 맞음 → 확인함 */
+try {
+  await withApp('index.html', async (page, errs) => {
+    await page.clock.setFixedTime(new Date('2027-01-25T03:00:00Z'));
+    const r = await page.evaluate(() => {
+      const X = window.AppExtras, U0 = '2027-01-10T00:00:00.000Z', U = '2027-01-25T01:00:00.000Z', out = {};
+      const it = (id, date, total) => ({ id, date, who: '본인', place: '가짜의원', total, extra: 0, u: U0 }), cl = (id, t, iid, exp) => ({ id, t, ids: [iid], cdate: '2027-01-05', exp, st: 'claimed', u: U0 });
+      const pay = (id, t, amt, date, o) => ({ kind: 'medpay', item: Object.assign({ id, t, amt, date: '2027-01-25', items: [{ date, place: '가짜 의원' }], u: U }, o) });
+      const inbox = [pay('mp1', 'co', 46710, '2027-01-02'), pay('mp2', 'in', 45000, '2027-01-02'), pay('mp3', 'co', 12000, '2027-01-03'), pay('mp4', 'co', 30000, '2026-12-01'), pay('mp5', 'co', 30000, '2026-12-01', { u: '2027-01-11T00:00:00.000Z' })];
+      X.importSync({ medical: { items: [it('m1', '2027-01-02', 50000), it('m2', '2027-01-03', 10000), it('m3', '2027-01-04', 50000)], claims: [cl('c1', 'co', 'm1', 46700), cl('i1', 'in', 'm1', 45000), cl('c2', 'co', 'm2', 9340), cl('c3', 'co', 'm3', 46700)], cfg: {}, del: {} }, inbox });
+      const M = () => X.exportSync().medical, C = id => { const c = M().claims.find(x => x.id === id); return [c.st, c.paid, c.pdate]; }, F = () => X.exportSync().confirm.items.filter(x => /^cf_mp/.test(x.id)).map(x => x.id);
+      out.c = ['c1', 'i1', 'c2', 'c3'].map(C); out.f = F();
+      const b = JSON.stringify([M().claims, F()]); X.importSync({ inbox }); out.same = b === JSON.stringify([M().claims, F()]);
+      X.importSync({ inbox: [pay('mp6', 'co', 12000, '2027-01-03', { diff: true })] }); out.diff = C('c2');
+      X.importSync({ medical: { items: [], claims: [Object.assign(cl('c1', 'co', 'm1', 46700), { u: '2027-01-25T02:00:00.000Z' })], cfg: {}, del: {} }, inbox: inbox.slice(0, 1) }); out.undo = C('c1');
+      return out;
+    });
+    add('의료비 입금 등록대기: 금액이 같은 신청 중 진료일이 맞는 것만 입금 확인', [['paid', 46710, '2027-01-25'], ['paid', 45000, '2027-01-25'], ['claimed', null, ''], ['claimed', null, '']], r.c);
+    add('의료비 입금 등록대기: 금액이 다르거나 신청이 없으면 확인함에만(오래된 줄은 조용히)', ['cf_mp3', 'cf_mp4'], r.f);
+    add('의료비 입금 등록대기: 같은 줄을 다시 읽어도 그대로', true, r.same);
+    add('의료비 입금 등록대기: diff 표시가 있으면 예상액과 달라도 등록', ['paid', 12000, '2027-01-25'], r.diff);
+    add('의료비 입금 등록대기: 앱에서 입금 확인을 되돌리면 다시 안 들어감', ['claimed', null, ''], r.undo);
+    add('의료비 입금 등록대기 화면 오류 없음', [], errs);
+  }, { waitMs: 800 });
+} catch (e) {
+  results.push({ name: '의료비 입금 등록대기 앱 시험 실행', ok: false, expected: '실행됨', actual: String(e && e.message || e).slice(0, 300) });
+}
+
 report(results);
