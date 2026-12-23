@@ -4231,9 +4231,9 @@ document.addEventListener('click', e => {   // 메모: 2줄로 줄여 보이다�
   const m = e.target.closest && e.target.closest('.mx'); if (!m) return;
   if (m.classList.contains('open') || m.scrollHeight > m.clientHeight + 1) { m.classList.toggle('open'); e.stopPropagation(); e.preventDefault(); }
 }, true);
-const APP_BUILD_VERSION = '2026-12-23-b (🤖 오늘 화면 "Claude 확인함" 카드 추가, Code.gs v46과 짝)';
+const APP_BUILD_VERSION = '2026-12-23-c (카드 문자 인식에 루피(LKR)·괄호 표기 추가, Code.gs v46과 짝)';
 window.APP_BUILD_VERSION = APP_BUILD_VERSION;
-const APP_RECENT = ['🤖 Claude가 작업 뒤 "폰에서 확인해 주세요"라고 부탁하던 항목이 이제 오늘 화면 "Claude 확인함" 카드에 모여요. [정상]·[이상해요]를 누르면 다음 백업 때 Claude에게 결과가 전해져요.','📅 캘린더에서 앱이 만든 일정(인맥 예약·연차 알림·알림)을 옮기거나 지우면 앱 기록도 따라 바뀌어요. 오늘 화면에서 무엇이 바뀌었는지 보고 되돌릴 수 있어요.','💆 피부관리에서 관리를 눌러 “다음 시술 주기”를 정하면 마지막 시술일로 다음 예정일을 계산해 오늘 화면 할 일에 알려 드려요(7일 전부터).'];
+const APP_RECENT = ['💳 해외 카드 문자에서 루피(LKR)와 "10.36(EUR)" 같은 표기도 읽어요.','🤖 Claude가 작업 뒤 "폰에서 확인해 주세요"라고 부탁하던 항목이 이제 오늘 화면 "Claude 확인함" 카드에 모여요. [정상]·[이상해요]를 누르면 다음 백업 때 Claude에게 결과가 전해져요.','📅 캘린더에서 앱이 만든 일정(인맥 예약·연차 알림·알림)을 옮기거나 지우면 앱 기록도 따라 바뀌어요. 오늘 화면에서 무엇이 바뀌었는지 보고 되돌릴 수 있어요.'];
 const APP_NAME = '마이라이프';
 const $ = id => document.getElementById(id);
 const PRICE_KEY = 'price_check_app_v2', SHOP_KEY = 'shopping_history_app_v1', MODE_KEY = 'app_mode_v1', NOTIFY_KEY = 'shopping_notify_v1';
@@ -8758,13 +8758,13 @@ $('cp-photo-del').addEventListener('click', () => { cpPhoto = ''; cpPhotoUI(); }
    (마이라이프는 공개 저장소라 비공개인 이 원본과 자동 대조를 못 한다 → 고칠 때 세 곳(원본·Code.gs·마이라이프)을 같이 고칠 것).
    규칙: 순수 함수만(구글 서비스·화면·저장소에 손대지 않음), 이름은 모두 NP_로 시작, Apps Script·브라우저 둘 다에서 돌아가는 문법.
    코드박스 등록 후보. */
-var NP_VERSION = '2026-12-20a';   // 2026-12-20a: 해외 승인 외화 금액(fcur·famt) 읽기
+var NP_VERSION = '2026-12-23a';   // 2026-12-23a: LKR, 괄호 표기 "10.36(EUR)", 한글 통화명(유로·달러·파운드·루피), [Web발신] 없는 카드 줄("하나1*2* 해외승인")도 카드로 / 2026-12-20a: 해외 승인 외화 금액(fcur·famt) 읽기
 
 /* 대괄호 머리말 "[미래에셋증권]"처럼 금융사 이름이 든 것 */
 var NP_FIN_HEAD_RE = /\[[^\]\n]{0,20}(증권|은행|뱅크|투자|금고)[^\]\n]{0,20}\]/;
 var NP_FIN_NAME_RE = /(증권|은행|뱅크|투자|금고)/;
-var NP_CARD_WORD_RE = /(카드|체크|일시불|할부|Web발신|누적|승인번호)/;
-var NP_FX_RE = /\b(USD|EUR|GBP|JPY|CNY|HKD|SGD|THB|VND|TWD|AUD|CAD|CHF)\b|\d\s*(유로|달러|파운드|위안|엔)\b|해외\s*승인|해외/;
+var NP_CARD_WORD_RE = /(카드|체크|일시불|할부|Web발신|누적|승인번호|\d\*\d\*\s*(해외)?\s*(승인|취소))/;
+var NP_FX_RE = /(?:^|[^A-Za-z])(USD|EUR|GBP|JPY|CNY|HKD|SGD|THB|VND|TWD|AUD|CAD|CHF|LKR)(?![A-Za-z])|\d\s*(유로|달러|파운드|위안|엔|루피)|해외\s*승인|해외/;
 
 /* 저장 전에 가리기: ① 가려지지 않은 카드번호(4자리씩 12~19자리) → 뒤 4자리만 ② 잔액·누적·출금가능·이용가능·한도 "…원" 금액 → ***원
    (날짜·전화번호·이미 *로 가린 계좌번호·주식 수량은 건드리지 않음) */
@@ -8811,7 +8811,7 @@ function NP_classify(title, text, app) {
   if (NP_FIN_HEAD_RE.test(tx) || (NP_FIN_NAME_RE.test(ti) && /(입금|출금|배당|분배|체결|매수|매도|권리)/.test(tx))) {
     r.kind = 'money'; r.target = 'moneytrail'; r.why = '증권·은행 알림'; return r;
   }
-  var hasMoney = /[\d,.]+\s*(원|USD|EUR|GBP|JPY|CNY)|(USD|EUR|GBP|JPY|CNY)\s*\d|₩\s*[\d,]+/.test(all);
+  var hasMoney = /[\d,.]+\s*\(?\s*(원|USD|EUR|GBP|JPY|CNY|HKD|SGD|THB|VND|TWD|AUD|CAD|CHF|LKR)|(USD|EUR|GBP|JPY|CNY|HKD|SGD|THB|VND|TWD|AUD|CAD|CHF|LKR)\s*\d|[\d,.]+\s*(유로|달러|파운드|루피)|₩\s*[\d,]+/.test(all);
   if (hasMoney && /(승인|결제|취소)/.test(all) && (NP_CARD_WORD_RE.test(all) || /카드|card|pay/i.test(ti + ' ' + (app || '')))) {
     r.kind = 'card'; r.target = 'mylife'; r.foreign = NP_FX_RE.test(all); r.why = '카드 승인·취소'; return r;
   }
@@ -8887,8 +8887,18 @@ function NP_parseCard(text, recvIso) {
   if (r.foreign) { r.sure.amt = false; }   // 해외 승인은 원화 금액이 아직 없음 → 확실하지 않음
   // 2026-12-20a: 해외 승인의 외화 금액 — "JPY2,280", "USD 45.00", "45.00 USD"(원화 금액 r.amt는 그대로 비워 둠)
   if (r.foreign) {
-    var fx = t.match(/(?:^|[^A-Za-z])(USD|EUR|GBP|JPY|CNY|HKD|SGD|THB|VND|TWD|AUD|CAD|CHF)\s*([\d,]+(?:\.\d+)?)(?![\d.,/:])/) || t.match(/(?:^|[^\d.,])([\d,]+(?:\.\d+)?)\s*(USD|EUR|GBP|JPY|CNY|HKD|SGD|THB|VND|TWD|AUD|CAD|CHF)(?![A-Za-z])/);
-    if (fx) { var fcur = /^[A-Z]/.test(fx[1]) ? fx[1] : fx[2], fnum = parseFloat(String(/^[A-Z]/.test(fx[1]) ? fx[2] : fx[1]).replace(/,/g, '')); if (fnum > 0) { r.fcur = fcur; r.famt = fnum; } }
+    var CUR = '(USD|EUR|GBP|JPY|CNY|HKD|SGD|THB|VND|TWD|AUD|CAD|CHF|LKR)', NUM = '([\\d,]+(?:\\.\\d+)?)';
+    var fp = t.match(new RegExp('(?:^|[^\\d.,])' + NUM + '\\s*\\(\\s*' + CUR + '\\s*\\)'));   // "10.36(EUR)"
+    var fa = t.match(new RegExp('(?:^|[^A-Za-z])' + CUR + '\\s*' + NUM + '(?![\\d.,/:])'));           // "LKR4,500.00"
+    var fb = t.match(new RegExp('(?:^|[^\\d.,])' + NUM + '\\s*' + CUR + '(?![A-Za-z])'));              // "45.00 USD"
+    var fk = t.match(new RegExp('(?:^|[^\\d.,])' + NUM + '\\s*(유로|달러|파운드|스리랑카\\s*루피|루피)')); // "17.20 유로"
+    var fcur = '', fnum = '';
+    if (fp) { fcur = fp[2]; fnum = fp[1]; }
+    else if (fa) { fcur = fa[1]; fnum = fa[2]; }
+    else if (fb) { fcur = fb[2]; fnum = fb[1]; }
+    else if (fk) { fcur = /루피/.test(fk[2]) ? 'LKR' : ({ '유로': 'EUR', '달러': 'USD', '파운드': 'GBP' })[fk[2]]; fnum = fk[1]; }
+    fnum = parseFloat(String(fnum).replace(/,/g, ''));
+    if (fcur && fnum > 0) { r.fcur = fcur; r.famt = fnum; }
   }
   return r;
 }
