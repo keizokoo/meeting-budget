@@ -10,6 +10,10 @@
  *  3) 동시에 두 기기가 저장해도 섞이지 않도록 잠금(LockService) 사용
  *  4) 읽기 쉬운 표 정리에 문제가 생겨도 원본(RAW_JSON) 저장은 먼저 끝내고, 경고만 돌려줍니다.
  *
+ * v45 변경점 (2026-12-23) — 앱 2026-12-23-a와 짝 (캘린더 → 앱 반영)
+ *  1) 앱이 만든 인맥 예약·연차 알림·알림 일정을 캘린더에서 옮기거나 지우면 앱 기록에도 반영(calBack_). 바뀐 내용은 원본의 calLog에 30일 남아 앱에서 보고 되돌림.
+ *  2) 안전장치: 앱에서도 바뀐 기록은 앱 우선 · 지난 일정은 안 봄 · 5건 넘게 한꺼번에 사라지면 안 지움 · 쿠폰·의료비 알림, 반복·자동 알림의 삭제는 앱 기록을 안 건드림.
+ *
  * v44 변경점 (2026-12-23) — 앱 변경 없음 (백업 밀림 거짓 알림)
  *  1) 저장(doPost)이 끝나면 그 기기(_dev)의 "못 올린 변경" 기록을 지움. 전에는 저장 직전 가벼운 확인(meta) 때 적힌 시각이 저장에 성공해도 남아,
  *     그 뒤 앱을 하루 넘게 안 열면 이미 백업됐는데도 "백업이 밀려 있어요" 텔레그램이 왔음.
@@ -163,7 +167,8 @@
  * priceCheck(가격), shopping(쇼핑), golf(골프장), subs(구독·결제), people(인맥) 항목이 같이 들어 있습니다.
  */
 
-var CODE_VERSION = 'v44 (2026-12-23)';   // v44: 저장에 성공하면 그 기기의 '못 올린 변경' 기록을 지움(백업 밀림 거짓 알림 고침, 앱 변경 없음)
+var CODE_VERSION = 'v45 (2026-12-23)';   // v45: 캘린더에서 옮기거나 지운 앱 일정(인맥 예약·연차 알림·알림)을 앱 기록에도 반영하고 바뀐 내용을 남김(앱 2026-12-23-a와 짝)
+// (이전) v44: 저장에 성공하면 그 기기의 '못 올린 변경' 기록을 지움(백업 밀림 거짓 알림 고침, 앱 변경 없음)
 // (이전) v43 (2026-12-22)   // v43: 이전 버전 하루 1개씩 30일 보관 · 원본을 한 번에 저장 · 캘린더 지우기 실패는 다음 백업 때 재시도 · testSetup 삭제(앱 2026-12-22-b와 짝)
 // (이전) v42 (2026-12-21)   // v42: 연차 알림 캘린더 — 같은 제목·날짜 중복과 맵에 없는 고아 일정을 백업 때 정리, 맵이 가리키는 일정이 사라져도 있는 일정을 이어받음 / '캘린더연동' 칸이 이미 'Thu Jan 07 2027…' 글자로 굳어 있으면 날짜·시간으로 되돌림(캘린더에서 바꾼 시간이 앱에 안 들어오던 원인, 서버만·앱 변경 없음) / v41: '캘린더연동' 날짜·시간을 글자로 저장·읽기 — 캘린더에서 바꾼 예약 날짜·시간이 앱에 다시 반영됨(서버만, 앱 변경 없음) / v40: 시간 없는 인맥 예약은 방식별 기본 시간으로 캘린더에 올림(점심 11:30~12:30·저녁 18~21·커피 11~12, 골프는 종일 · 앱 2026-12-20-b와 짝) / v39: 인맥 예약 캘린더 — 방식·내용을 바꿔도 지우고 새로 만들지 않고 기존 일정을 고침(앱 2026-12-20-a와 짝) / v38: 피부관리_시술기록에 회차별 피부과·부위별 내역 열(앱 2026-12-15-b와 짝) / v37: 피부관리 멤버십 적립금 표 '피부관리_멤버십'·'피부관리_멤버십_사용내역' 추가(앱 2026-12-15-a와 짝) / v36: 구독 정기결제 캘린더 일정 정리 ?action=subcalclean(앱 2026-12-12-f와 짝) / v35: 의료비 공휴일 MED_HOL_에 2027-05-03(노동절 대체) 추가(앱 2026-12-11-a와 짝) / v34: 연차 예정 알림 → 캘린더(syncLeaveCalendar_, 앱 2026-12-10-c와 짝)
 // (이전) v33 (2026-12-09)   // v33: 의료비 공휴일 MED_HOL_에 2026-07-17·2027-07-17·2027-07-19(제헌절·대체) 추가(앱 2026-12-09-b와 짝)
@@ -202,7 +207,7 @@ function doPost(e) {
     // 3) 구글캘린더 동기화 (앱에서 켠 경우에만, 실패해도 백업에는 영향 없음)
     try { var cw = syncCalendar_(ss, payload.people); if (cw) warnings.push(cw); } catch (err) { warnings.push('캘린더 동기화 실패: ' + String(err)); }
     try { var mw = syncMedCalendar_(ss, payload.medical); if (mw) warnings.push(mw); } catch (err) { warnings.push('의료비 캘린더 동기화 실패: ' + String(err)); }
-    try { var aw = syncAgendaCalendar_(ss, payload._agenda); if (aw) warnings.push(aw); } catch (err) { warnings.push('할 일 캘린더 동기화 실패: ' + String(err)); }
+    try { var aw = syncAgendaCalendar_(ss, payload._agenda, payload.reminders); if (aw) warnings.push(aw); } catch (err) { warnings.push('할 일 캘린더 동기화 실패: ' + String(err)); }
     try { var kw = syncCouponCalendar_(ss, payload.coupons); if (kw) warnings.push(kw); } catch (err) { warnings.push('쿠폰 캘린더 동기화 실패: ' + String(err)); }
     try { var lw = syncLeaveCalendar_(ss, payload.leave); if (lw) warnings.push(lw); } catch (err) { warnings.push('연차 캘린더 동기화 실패: ' + String(err)); }
 
@@ -937,7 +942,13 @@ function writeAgendaMap_(ss, map) {
   sh.clearContents(); sh.getRange(1, 1, rows.length, 4).setValues(rows);
 }
 // ag = { on: true/false, items: [{ k, date, title, sub }] } — 앱이 백업할 때 함께 보냄. ag가 없으면(옛 앱) 아무것도 하지 않음.
-function syncAgendaCalendar_(ss, ag) {
+// [v45] 앱은 14일 안의 알림만 보내므로, 캘린더에서 그보다 뒤로 옮긴 알림 일정은 앱 알림과 그대로 맞는 동안 남겨 둠
+function agendaFarKeep_(k, x, rm, today) {
+  var d = String(x.sig || '').slice(0, 10);
+  if (k.indexOf('rm|') !== 0 || d <= dayShift_(today, 14) || !rm) return false;
+  return (rm.items || []).some(function (r) { return !r.done && !(rm.del || {})[r.id] && ('rm|' + r.title + '|' + d).slice(0, 120) === k && [r.date, '📌 ' + String(r.title).slice(0, 100), r.memo || ''].join('|') === x.sig; });
+}
+function syncAgendaCalendar_(ss, ag, rm) {
   if (!ag || typeof ag !== 'object') return '';
   var map = readAgendaMap_(ss), cal, fail = 0, out = {};
   if (ag.on !== true) {                                  // 껐으면 이미 만든 일정을 정리
@@ -962,6 +973,7 @@ function syncAgendaCalendar_(ss, ag) {
   // 앱 목록에서 빠진(확인 처리·삭제·날짜 지남) 항목의 일정 정리
   Object.keys(map).forEach(function (k) {
     if (out[k]) return;
+    if (agendaFarKeep_(k, map[k], rm, today)) { out[k] = map[k]; return; }
     try { delEvent_(cal, map[k].ev); } catch (err) { fail++; out[k] = map[k]; }
   });
   writeAgendaMap_(ss, out);
@@ -1162,31 +1174,160 @@ function agendaList_(calIds, days) {
   } catch (err) { return { ok: false, error: String(err) }; }
 }
 
-// 캘린더 → 앱 (앱이 서버에서 데이터를 가져갈 때): 캘린더에서 바꾼 날짜·시간·장소를 예약에 반영
+// [v45] 캘린더 → 앱 (앱이 서버에서 데이터를 가져갈 때): 앱이 만든 일정(인맥 예약·연차 알림·알림 복사)을 캘린더에서 옮기거나 지우면 앱 기록에도 반영.
+// 바꾼 것은 모두 payload.calLog에 남겨 앱 '오늘' 화면에 보여 주고 되돌릴 수 있게 함(조용히 지우지 않음).
+// 안전한 쪽 규칙: ① 앱에서도 바뀐 기록은 앱이 우선 ② 지난 일정은 안 봄 ③ 한 번에 5건 넘게 사라지면 아무것도 안 지움 ④ 쿠폰·의료비 알림은 앱 기록을 안 건드림
+var CALBACK_MAX_GONE_ = 5, CALLOG_DAYS_ = 30, CALLOG_MAX_ = 40;
+var AUTO_RM_ = /^rm_(tr|cc|car|cm|rs|sbe|mpb|mpl)_/;   // 앱의 rmIsAuto와 같은 목록
+function dayShift_(ymd, n) { var a = String(ymd).split('-').map(Number); return new Date(Date.UTC(a[0], a[1] - 1, a[2]) + n * 86400000).toISOString().slice(0, 10); }
+function dayGap_(from, to) { return Math.round((Date.parse(to + 'T00:00:00Z') - Date.parse(from + 'T00:00:00Z')) / 86400000); }
+// 맵에서 "앞으로의 일정"만 골라냄: [{ kind, k, ev, date }]
+function calWatch_(maps, today) {
+  var out = [];
+  Object.keys(maps.meet || {}).forEach(function (k) { var x = maps.meet[k]; if (x.ev && x.date >= today) out.push({ kind: 'meet', k: k, ev: x.ev, date: x.date }); });
+  Object.keys(maps.leave || {}).forEach(function (k) { var x = maps.leave[k], m = String(x.sig || '').match(/\|(\d{4}-\d{2}-\d{2})\|연차일: /); if (x.ev && m && m[1] >= today) out.push({ kind: 'leave', k: k, ev: x.ev, date: m[1] }); });
+  Object.keys(maps.agenda || {}).forEach(function (k) { var x = maps.agenda[k], d = String(x.sig || '').slice(0, 10); if (x.ev && k.indexOf('rm|') === 0 && d >= today) out.push({ kind: 'rm', k: k, ev: x.ev, date: d }); });
+  return out;
+}
+// 순수 계산(검사 golden.mjs가 Node에서 직접 부름). found = { 일정ID: { date, time, place } } — 캘린더에 지금 있는 일정. payload·maps를 그 자리에서 고치고,
+// 돌려주는 값: changed(원본을 다시 저장해야 함) · maps(어느 맵을 다시 써야 하는지) · ops(캘린더에 되써야 하는 것)
+function calBack_(payload, maps, found, today, now) {
+  var res = { changed: false, maps: {}, ops: [] };
+  var log = payload.calLog && Array.isArray(payload.calLog.items) ? payload.calLog.items : [];
+  var add = function (e) {
+    if (log.some(function (x) { return x && x.id === e.id; })) return;
+    e.at = now; e.u = now; log.unshift(e); res.changed = true;
+  };
+  var watch = calWatch_(maps, today), gone = watch.filter(function (w) { return !found[w.ev]; });
+  var hold = gone.length > CALBACK_MAX_GONE_;
+  if (hold) add({ id: 'cl_hold_' + today, kind: 'all', act: 'hold', title: gone.length + '건', why: '캘린더에서 한꺼번에 사라져 앱 기록은 건드리지 않았어요' });
+
+  watch.forEach(function (w) {
+    var cur = found[w.ev]; if (!cur && hold) return;
+    if (w.kind === 'meet') {
+      var pe = payload.people, mp = maps.meet[w.k];
+      if (!pe || !pe.cfg || pe.cfg.cal !== true) return;
+      var m = (pe.meets || []).filter(function (x) { return x.id === w.k; })[0];
+      if (!m || (pe.del || {})[m.id] || !isPlan_(m, today)) return;
+      var nm = {}; (pe.people || []).forEach(function (p) { nm[p.id] = p.name; });
+      var same = (m.date || '') === mp.date && (meetTime_(m) === mp.time || (m.time || '') === mp.time) && (m.place || '') === mp.place;
+      var title = meetTitle_(m, nm, pe.clubs || []);
+      if (!cur) {
+        delete maps.meet[w.k]; res.maps.meet = true;
+        if (!same) return;                                    // 앱에서도 바꾼 예약 → 앱 우선(다음 백업 때 일정을 새로 만듦)
+        add({ id: 'cl_del_' + m.id + '_' + now, kind: 'meet', act: 'del', title: title, from: mp.date, before: JSON.parse(JSON.stringify(m)) });
+        pe.meets = pe.meets.filter(function (x) { return x.id !== m.id; }); pe.del = pe.del || {}; pe.del[m.id] = now;
+        return;
+      }
+      if ((cur.date === mp.date && cur.time === mp.time && cur.place === mp.place) || !same) return;
+      var before = JSON.parse(JSON.stringify(m));
+      if (cur.date !== mp.date) m.date = cur.date;
+      if (cur.time !== mp.time) m.time = cur.time;
+      if (cur.place !== mp.place) m.place = cur.place;
+      m.u = now; mp.date = cur.date; mp.time = cur.time; mp.place = cur.place; mp.sig = meetSig_(m, title); res.maps.meet = true;
+      add({ id: 'cl_mv_' + m.id + '_' + now, kind: 'meet', act: 'move', title: title, from: [before.date, meetTime_(before), before.place || ''].join(' ').trim(), to: [m.date, meetTime_(m), m.place || ''].join(' ').trim(), before: before });
+      return;
+    }
+    if (w.kind === 'leave') {
+      var lv = payload.leave, lm = maps.leave[w.k];
+      if (!lv) return;
+      var r = (lv.items || []).filter(function (x) { return x.id === lm.lid; })[0];
+      if (!r || (lv.del || {})[r.id]) return;
+      var plan = leaveAlertPlans_({ items: [r], cfg: lv.cfg }, today)[0];
+      if (!plan || [plan.title, plan.date, plan.desc].join('|') !== lm.sig) return;   // 앱에서 바꾼 연차 → 다음 백업의 정리가 맞춤
+      var name = r.date + (Number(r.days) === 0.5 ? ' 반차' : ' 연차');
+      if (!cur) {
+        delete maps.leave[w.k]; res.maps.leave = true;
+        add({ id: 'cl_del_' + r.id + '_' + now, kind: 'leave', act: 'del', title: name, from: r.date, before: JSON.parse(JSON.stringify(r)) });
+        lv.items = lv.items.filter(function (x) { return x.id !== r.id; }); lv.del = lv.del || {}; lv.del[r.id] = now;
+        return;
+      }
+      if (cur.date === plan.date) return;                     // 시간만 바꾼 것은 연차와 무관
+      var nd = dayShift_(r.date, dayGap_(plan.date, cur.date));   // 알림을 옮긴 날 수만큼 연차일도 옮김
+      var used = (lv.items || []).reduce(function (a, x) { return x.id !== r.id && x.date === nd ? a + Number(x.days || 1) : a; }, 0);
+      if (nd <= today || used + Number(r.days || 1) > 1) {
+        res.ops.push({ ev: w.ev, date: plan.date });
+        add({ id: 'cl_rev_' + w.ev + '_' + cur.date, kind: 'leave', act: 'revert', title: name, to: nd, why: nd <= today ? '옮긴 연차일이 오늘이거나 지난 날' : '그 날짜에 이미 연차가 있음' });
+        return;
+      }
+      var old = JSON.parse(JSON.stringify(r)); r.date = nd; r.u = now;
+      var np = leaveAlertPlans_({ items: [r], cfg: lv.cfg }, today)[0];
+      if (np) { lm.sig = [np.title, np.date, np.desc].join('|'); res.maps.leave = true; res.ops.push({ ev: w.ev, title: np.title, desc: np.desc }); }
+      add({ id: 'cl_mv_' + r.id + '_' + now, kind: 'leave', act: 'move', title: name, from: old.date, to: nd, before: old });
+      return;
+    }
+    // 알림(reminders) 복사 일정
+    var rm = payload.reminders, am = maps.agenda[w.k];
+    if (!rm) return;
+    var hit = (rm.items || []).filter(function (x) { return !x.done && !(rm.del || {})[x.id] && ('rm|' + x.title + '|' + w.date).slice(0, 120) === w.k && x.date === w.date; });
+    if (hit.length !== 1) return;
+    var it = hit[0], at = '📌 ' + String(it.title).slice(0, 100);
+    if ([it.date, at, it.memo || ''].join('|') !== am.sig) return;
+    var auto = AUTO_RM_.test(it.id);
+    if (!cur) {
+      if (auto || Number(it.rep)) { add({ id: 'cl_keep_' + w.ev, kind: 'rm', act: 'keep', title: it.title, from: it.date, why: auto ? '앱이 자동으로 만드는 알림이라 앱 알림은 그대로 두었어요' : '반복 알림이라 앱 알림은 그대로 두었어요' }); return; }
+      delete maps.agenda[w.k]; res.maps.agenda = true;
+      add({ id: 'cl_del_' + it.id + '_' + now, kind: 'rm', act: 'del', title: it.title, from: it.date, before: JSON.parse(JSON.stringify(it)) });
+      rm.items = rm.items.filter(function (x) { return x.id !== it.id; }); rm.del = rm.del || {}; rm.del[it.id] = now;
+      return;
+    }
+    if (cur.date === it.date) return;
+    if (auto || cur.date < today) {
+      res.ops.push({ ev: w.ev, date: it.date });
+      add({ id: 'cl_rev_' + w.ev + '_' + cur.date, kind: 'rm', act: 'revert', title: it.title, to: cur.date, why: auto ? '앱이 날짜를 계산하는 알림' : '지난 날짜로는 옮기지 않음' });
+      return;
+    }
+    var was = JSON.parse(JSON.stringify(it));
+    it.date = cur.date; it.u = now; if (Number(it.rep)) { it.day = Number(cur.date.slice(8)); it.prev = ''; it.pat = ''; }
+    delete maps.agenda[w.k]; res.maps.agenda = true;
+    maps.agenda[('rm|' + it.title + '|' + it.date).slice(0, 120)] = { ev: w.ev, sig: [it.date, at, it.memo || ''].join('|'), date: it.date };
+    add({ id: 'cl_mv_' + it.id + '_' + now, kind: 'rm', act: 'move', title: it.title, from: was.date, to: it.date, before: was });
+  });
+  if (res.changed) {
+    var lim = new Date(Date.parse(now) - CALLOG_DAYS_ * 86400000).toISOString();
+    payload.calLog = { items: log.filter(function (e) { return e && String(e.at) >= lim; }).slice(0, CALLOG_MAX_) };
+  }
+  return res;
+}
+// 맵의 일정들이 지금 캘린더 어디에 있는지 읽음. 못 읽으면 오류를 던져 아무것도 안 건드리게 함. 돌려주는 값: { found, evs }
+function calFind_(cal, watch) {
+  var found = {}, evs = {}, want = {};
+  watch.forEach(function (w) { want[w.ev] = 1; });
+  var take = function (cals, from, to) {
+    cals.forEach(function (c) { c.getEvents(from, to).forEach(function (ev) { var id = ev.getId(); if (want[id] && !found[id]) { found[id] = readEvent_(ev); evs[id] = ev; } }); });
+  };
+  var all = function () { return watch.every(function (w) { return found[w.ev]; }); };
+  var ds = watch.map(function (w) { return w.date; }).sort(), at = function (d) { return Utilities.parseDate(d + ' 00:00', 'Asia/Seoul', 'yyyy-MM-dd HH:mm'); };
+  take(evCals_(cal), at(dayShift_(ds[0], -1)), at(dayShift_(ds[ds.length - 1], 2)));       // ① 원래 날짜 언저리
+  var now = Date.now(), from = new Date(now - 400 * 86400000), to = new Date(now + 750 * 86400000);
+  if (!all()) take(evCals_(cal), from, to);                                             // ② 멀리 옮긴 것
+  if (!all()) take(CalendarApp.getAllOwnedCalendars(), from, to);                       // ③ 다른 내 캘린더로 옮긴 것은 지운 게 아님
+  return { found: found, evs: evs };
+}
+function calOp_(ev, op) {
+  if (op.title) { ev.setTitle(op.title); ev.setDescription(op.desc); return; }
+  if (ev.isAllDayEvent()) { ev.setAllDayDate(Utilities.parseDate(op.date, Session.getScriptTimeZone(), 'yyyy-MM-dd')); return; }
+  var s = ev.getStartTime(), len = ev.getEndTime().getTime() - s.getTime();
+  var ns = Utilities.parseDate(op.date + ' ' + Utilities.formatDate(s, 'Asia/Seoul', 'HH:mm'), 'Asia/Seoul', 'yyyy-MM-dd HH:mm');
+  ev.setTime(ns, new Date(ns.getTime() + len));
+}
 function pullCalendar_(ss, sh) {
   var lock = LockService.getScriptLock(), locked = false;
   try {
     lock.waitLock(10000); locked = true;
-    var map = readCalMap_(ss);
-    if (!Object.keys(map).length) return;
+    var today = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
+    var maps = { meet: readCalMap_(ss), leave: readLeaveCalMap_(ss), agenda: readAgendaMap_(ss) };
+    var watch = calWatch_(maps, today);
+    if (!watch.length) return;
     var raw = readRaw_(sh);
     if (!raw || raw.charAt(0) !== '{') return;
-    var payload = JSON.parse(raw), pe = payload.people;
-    if (!pe || !pe.cfg || pe.cfg.cal !== true) return;
-    var nm = {}; (pe.people || []).forEach(function (p) { nm[p.id] = p.name; });
-    var cal = getCal_(), now = new Date().toISOString(), any = false;
-    (pe.meets || []).forEach(function (m) {
-      var mp = map[m.id];
-      if (!mp || !mp.ev || m.st !== 'plan') return;
-      var ev = null; try { ev = cal.getEventById(mp.ev); } catch (x) { /* 없음 */ }
-      if (!ev) return;                                                   // 캘린더에서 지운 일정은 앱에 반영하지 않음
-      var cur = readEvent_(ev);
-      if (cur.date === mp.date && cur.time === mp.time && cur.place === mp.place) return;     // 캘린더 쪽 변경 없음
-      if ((m.date || '') !== mp.date || meetTime_(m) !== mp.time || (m.place || '') !== mp.place) return;   // 앱에서도 바뀐 상태면 앱 값을 우선
-      m.date = cur.date; m.time = cur.time; m.place = cur.place; m.u = now; any = true;
-      mp.date = cur.date; mp.time = cur.time; mp.place = cur.place; mp.sig = meetSig_(m, meetTitle_(m, nm, pe.clubs || []));
-    });
-    if (any) { saveRaw_(ss, JSON.stringify(payload)); writeCalMap_(ss, map); }
+    var payload = JSON.parse(raw), f = calFind_(getCal_(), watch);
+    var res = calBack_(payload, maps, f.found, today, new Date().toISOString());
+    if (res.changed) saveRaw_(ss, JSON.stringify(payload));
+    res.ops.forEach(function (op) { try { if (f.evs[op.ev]) calOp_(f.evs[op.ev], op); } catch (x) { /* 못 되쓰면 다음 백업의 정리가 맞춤 */ } });
+    if (res.maps.meet) writeCalMap_(ss, maps.meet);
+    if (res.maps.leave) writeLeaveCalMap_(ss, maps.leave);
+    if (res.maps.agenda) writeAgendaMap_(ss, maps.agenda);
   } finally { if (locked) { try { lock.releaseLock(); } catch (x) { /* 무시 */ } } }
 }
 

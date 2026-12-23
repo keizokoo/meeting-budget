@@ -203,6 +203,40 @@ add('합치기: 양쪽에만 있는 항목은 모두 남음(id 순서 무관)', 
   add('예약 캘린더맵: 날짜 값으로 바뀐 칸을 글자로(글자는 그대로)', ['18:00', '2026-12-21', '18:00'], [vm.runInContext('calMapCell_(new Date(0), "HH:mm")', G), vm.runInContext('calMapCell_(new Date(0), "yyyy-MM-dd")', G), G.calMapCell_('18:00', 'HH:mm')]);
 }
 
+/* ===== [2026-12-23] 캘린더 → 앱(서버 calBack_, v45) — 가짜 기록·가짜 일정 번호. 오늘 = 2027-03-01 =====
+   연차 3/10의 알림은 3/9(1일 전). 알림을 3/11로 2일 뒤로 옮기면 연차도 3/12. 알림을 지우면 연차 삭제. */
+{
+  const G = loadGas('gas/Code.gs', {}), J = v => JSON.parse(JSON.stringify(v)), today = '2027-03-01', now = '2027-03-01T00:00:00.000Z';
+  const make = () => {
+    const payload = { leave: { items: [{ id: 'a', date: '2027-03-10', days: 1, memo: '', u: '' }], cfg: { al: 1 }, del: {} },
+      people: { cfg: { cal: true }, people: [{ id: 'p', name: '가짜' }], clubs: [], meets: [{ id: 'm', date: '2027-03-15', time: '', place: '', type: '저녁식사', pids: ['p'], st: 'plan', u: '' }], del: {} },
+      reminders: { items: [{ id: 'rm1', title: '가짜 알림', date: '2027-03-05', memo: '', done: false, rep: 0, u: '' }], del: {} } };
+    const pl = G.leaveAlertPlans_(payload.leave, today)[0];
+    const maps = { leave: { 'lv:a': { ev: 'L', sig: [pl.title, pl.date, pl.desc].join('|'), lid: 'a' } }, meet: { m: { ev: 'M', sig: 'x', date: '2027-03-15', time: '18:00', place: '' } },
+      agenda: { 'rm|가짜 알림|2027-03-05': { ev: 'R', sig: '2027-03-05|📌 가짜 알림|', date: '' } } };
+    return { payload, maps };
+  };
+  const same3 = { L: { date: '2027-03-09', time: '09:00', place: '' }, M: { date: '2027-03-15', time: '18:00', place: '' }, R: { date: '2027-03-05', time: '08:00', place: '' } };
+  let x = make(), r = G.calBack_(x.payload, x.maps, same3, today, now);
+  add('캘린더→앱: 그대로면 아무것도 안 바꿈', [false, 0], [r.changed, r.ops.length]);
+  x = make(); G.calBack_(x.payload, x.maps, Object.assign({}, same3, { L: { date: '2027-03-11', time: '09:00', place: '' } }), today, now);
+  add('캘린더→앱: 연차 알림을 2일 뒤로 옮기면 연차도 2일 뒤(3/12), 기록 남김', ['2027-03-12', 'move', '2027-03-10'], J([x.payload.leave.items[0].date, x.payload.calLog.items[0].act, x.payload.calLog.items[0].before.date]));
+  x = make(); G.calBack_(x.payload, x.maps, {}, today, now);
+  add('캘린더→앱: 세 일정을 지우면 앱 기록 3건 삭제 + 되돌릴 원본 보관', [0, 0, 0, 3, true], J([x.payload.leave.items.length, x.payload.people.meets.length, x.payload.reminders.items.length, x.payload.calLog.items.filter(e => e.act === 'del' && e.before).length, !!x.payload.leave.del.a]));
+  x = make(); x.payload.leave.items[0].date = '2027-03-20'; G.calBack_(x.payload, x.maps, { M: same3.M, R: same3.R }, today, now);
+  add('캘린더→앱: 앱에서도 바꾼 연차는 앱 우선(지우지 않음)', 1, x.payload.leave.items.length);
+  x = make(); x.payload.reminders.items[0].rep = 1; G.calBack_(x.payload, x.maps, { L: same3.L, M: same3.M }, today, now); G.calBack_(x.payload, x.maps, { L: same3.L, M: same3.M }, today, now);
+  add('캘린더→앱: 반복 알림 일정은 지워도 앱 알림 유지, 안내는 한 번만', [1, 1, 'keep'], J([x.payload.reminders.items.length, x.payload.calLog.items.length, x.payload.calLog.items[0].act]));
+  x = make(); for (let i = 0; i < 6; i++) x.maps.meet['z' + i] = { ev: 'Z' + i, date: '2027-04-01', time: '', place: '', sig: '' };
+  G.calBack_(x.payload, x.maps, {}, today, now);
+  add('캘린더→앱: 5건 넘게 한꺼번에 사라지면 아무것도 안 지움', [1, 1, 1, 'hold'], J([x.payload.leave.items.length, x.payload.people.meets.length, x.payload.reminders.items.length, x.payload.calLog.items[0].act]));
+  x = make(); r = G.calBack_(x.payload, x.maps, Object.assign({}, same3, { L: { date: '2027-02-28', time: '09:00', place: '' } }), today, now);
+  add('캘린더→앱: 연차일이 오늘 이전이 되는 옮기기는 반영 안 하고 일정을 되돌림', ['2027-03-10', '2027-03-09', 'revert'], J([x.payload.leave.items[0].date, r.ops[0].date, x.payload.calLog.items[0].act]));
+  x = make(); G.calBack_(x.payload, x.maps, Object.assign({}, same3, { R: { date: '2027-04-20', time: '08:00', place: '' } }), today, now);
+  const k = 'rm|가짜 알림|2027-04-20';
+  add('캘린더→앱: 알림을 14일 뒤로 옮기면 날짜 반영 + 그 일정은 정리에서 남김', ['2027-04-20', true, false], J([x.payload.reminders.items[0].date, G.agendaFarKeep_(k, x.maps.agenda[k], x.payload.reminders, today), G.agendaFarKeep_(k, x.maps.agenda[k], { items: [], del: {} }, today)]));
+}
+
 /* ===== [2026-12-22] 서버 안전장치(Code.gs v43) — 가짜 시트·가짜 캘린더 ===== */
 {
   const sheet = () => { const g = [], log = []; const at = (r, c) => (g[r - 1] || [])[c - 1] ?? '';
