@@ -2337,7 +2337,7 @@ try{ var __st = localStorage.getItem('mylife_style_v1'); var __mv = { blue:'ocea
    화면마다 삭제 코드가 달라(60여 곳) 저장 직전·직후를 비교하는 방식으로 한 곳에서 잡는다. 저장 자체는 절대 막지 않는다. */
 (function(){
   var TRASH_KEY = 'trash_v1', KEEP_MS = 30 * 86400000, MAX = 300, BIG = 30000;
-  var WATCH = { shopping_history_app_v1:'소비', meeting_budget_app_v1:'회의비', price_check_app_v2:'가격체크', people_v1:'인맥', skin_care_v1:'피부관리', manual_care_v1:'도수치료', gift_ledger_v1:'경조사', leave_v1:'연차', medical_exp_v1:'의료비', subscriptions_v1:'구독·보험', car_mgmt_v1:'내 차', golf_history_v1:'골프', size_chart_v1:'치수표', guide_v1:'가이드', salary_hist_v1:'연봉', reminders_v1:'알림', coupons_app_v1:'쿠폰', card_perf_v1:'카드' };
+  var WATCH = { shopping_history_app_v1:'소비', meeting_budget_app_v1:'회의비', price_check_app_v2:'가격체크', people_v1:'인맥', skin_care_v1:'피부관리', manual_care_v1:'도수치료', gift_ledger_v1:'경조사', leave_v1:'연차', medical_exp_v1:'의료비', subscriptions_v1:'구독·보험', car_mgmt_v1:'내 차', golf_history_v1:'골프', size_chart_v1:'치수표', guide_v1:'가이드', salary_hist_v1:'연봉', reminders_v1:'알림', coupons_app_v1:'쿠폰', card_perf_v1:'카드', confirm_items_v1:'Claude 확인함' };
   var prev = {}, paused = false, rawSet = Storage.prototype.setItem;
   function index(obj){
     var o = {}; if(!obj || typeof obj !== 'object') return o;
@@ -4231,9 +4231,9 @@ document.addEventListener('click', e => {   // 메모: 2줄로 줄여 보이다�
   const m = e.target.closest && e.target.closest('.mx'); if (!m) return;
   if (m.classList.contains('open') || m.scrollHeight > m.clientHeight + 1) { m.classList.toggle('open'); e.stopPropagation(); e.preventDefault(); }
 }, true);
-const APP_BUILD_VERSION = '2026-12-23-a (📅 캘린더에서 옮기거나 지운 일정을 앱에도 반영 · 되돌리기, Code.gs v45와 짝 / 머니트레일 서버 2026-12-20b와 짝)';
+const APP_BUILD_VERSION = '2026-12-23-b (🤖 오늘 화면 "Claude 확인함" 카드 추가, Code.gs v46과 짝)';
 window.APP_BUILD_VERSION = APP_BUILD_VERSION;
-const APP_RECENT = ['📅 캘린더에서 앱이 만든 일정(인맥 예약·연차 알림·알림)을 옮기거나 지우면 앱 기록도 따라 바뀌어요. 오늘 화면에서 무엇이 바뀌었는지 보고 되돌릴 수 있어요.','💆 피부관리에서 관리를 눌러 “다음 시술 주기”를 정하면 마지막 시술일로 다음 예정일을 계산해 오늘 화면 할 일에 알려 드려요(7일 전부터).','🔁 알림에 반복(매월·3개월·6개월·매년)을 더했어요. 완료를 누르면 다음 날짜로 넘어가고, 잘못 눌렀으면 되돌릴 수 있어요.'];
+const APP_RECENT = ['🤖 Claude가 작업 뒤 "폰에서 확인해 주세요"라고 부탁하던 항목이 이제 오늘 화면 "Claude 확인함" 카드에 모여요. [정상]·[이상해요]를 누르면 다음 백업 때 Claude에게 결과가 전해져요.','📅 캘린더에서 앱이 만든 일정(인맥 예약·연차 알림·알림)을 옮기거나 지우면 앱 기록도 따라 바뀌어요. 오늘 화면에서 무엇이 바뀌었는지 보고 되돌릴 수 있어요.','💆 피부관리에서 관리를 눌러 “다음 시술 주기”를 정하면 마지막 시술일로 다음 예정일을 계산해 오늘 화면 할 일에 알려 드려요(7일 전부터).'];
 const APP_NAME = '마이라이프';
 const $ = id => document.getElementById(id);
 const PRICE_KEY = 'price_check_app_v2', SHOP_KEY = 'shopping_history_app_v1', MODE_KEY = 'app_mode_v1', NOTIFY_KEY = 'shopping_notify_v1';
@@ -5770,6 +5770,39 @@ function tdLeaveCard(){
     return '<!--c:leave--><div class="td-card"><h3>🏖 연차</h3>' + td + rows + (up.length > 3 ? '<p class="td-note">90일 안 예정 외 ' + (up.length - 3) + '건</p>' : '') + '</div>';
   } catch (e) { return ''; }
 }
+
+/* ---------- Claude 확인함(2026-12-23): Claude가 작업 뒤 "폰에서 확인해 주세요"라고 남기던 항목을 등록대기 'confirm'으로 넣어 오늘 화면에 모아 보여 줌.
+   item = {id, text, u}. 같은 id는 u가 더 최근일 때만 문구(text)를 고치고, 정희님이 이미 누른 상태(status)·메모(note)·확인시각(doneAt)은 그대로 둠(importSync에서 처리).
+   [정상]·[이상해요]를 누르면 이 기기에서 상태를 바꾸고(u를 새로 찍음), 다음 백업 때 시트 '확인함' 표로 올라가 Claude가 읽을 수 있음. 텔레그램 알림은 보내지 않음(정희님 결정) */
+const CF_KEY = 'confirm_items_v1';
+function cfNorm(o){
+  o = o && typeof o === 'object' ? o : {};
+  const items = (Array.isArray(o.items) ? o.items : []).filter(x => x && x.id && String(x.text || '').trim()).map(x => ({
+    id: String(x.id), text: String(x.text).trim(),
+    status: (x.status === 'ok' || x.status === 'issue') ? x.status : 'pending',
+    note: String(x.note || ''), doneAt: String(x.doneAt || ''),
+    u: String(x.u || '') }));
+  return { items, del: cleanDel(o.del) };
+}
+let CF = loadK(CF_KEY, { items: [], del: {} }, cfNorm);
+function cfSave(){ saveK(CF_KEY, CF); }
+function cfCardHtml(){
+  try {
+    const L = CF.items.filter(x => x.status === 'pending');
+    if (!L.length) return '';
+    const row = x => '<div class="td-ckrow"><div class="td-row" style="cursor:default"><span class="ic">🤖</span><span class="tx"><b>' + esc(x.text) + '</b></span></div><button type="button" class="pc-btn small primary" data-cf="ok" data-id="' + esc(x.id) + '">정상</button><button type="button" class="pc-btn small" data-cf="issue" data-id="' + esc(x.id) + '">이상해요</button></div>';
+    const head = L.slice(0, 5), rest = L.slice(5);
+    return '<!--c:confirm--><div class="td-card"><h3>🤖 Claude 확인함 <span class="td-note">' + L.length + '건</span></h3>' + head.map(row).join('') +
+      (rest.length ? '<details class="td-ckg"><summary>외 ' + rest.length + '건 더보기</summary>' + rest.map(row).join('') + '</details>' : '') +
+      '<p class="td-note">Claude가 작업 뒤 확인을 부탁한 항목이에요. 다음 ☁ 백업 때 결과가 Claude에게 전해져요.</p></div>';
+  } catch (e) { return ''; }
+}
+$('todayView').addEventListener('click', e => {
+  const okB = e.target.closest('[data-cf="ok"]'), badB = e.target.closest('[data-cf="issue"]'); if (!okB && !badB) return;
+  const it = CF.items.find(x => x.id === (okB || badB).dataset.id); if (!it) return;
+  if (okB) { it.status = 'ok'; it.note = ''; it.doneAt = nowIso(); it.u = nowIso(); cfSave(); changed(); toast('정상으로 표시했어요.'); renderToday(true); }
+  else { const note = window.prompt('무엇이 이상한가요? (한 줄로 적어 주세요)', ''); if (note === null) return; it.status = 'issue'; it.note = note.trim(); it.doneAt = nowIso(); it.u = nowIso(); cfSave(); changed(); toast('이상해요로 표시했어요. 다음 백업 때 Claude가 확인할 수 있어요.'); renderToday(true); }
+});
 
 /* ---------- 공유 받기 (다른 앱에서 공유 → 마이라이프) ---------- */
 let rcCat = 'price';
@@ -8211,10 +8244,10 @@ $('todayView').addEventListener('click', ev => {
 });
 
 window.AppExtras = {
-  keys: ['priceCheck', 'shopping', 'golf', 'subs', 'people', 'skin', 'sizes', 'manual', 'medical', 'guide', 'pay', 'reminders', 'opts', 'car', 'gift', 'leave', 'coupons', 'cards', 'calLog'],
+  keys: ['priceCheck', 'shopping', 'golf', 'subs', 'people', 'skin', 'sizes', 'manual', 'medical', 'guide', 'pay', 'reminders', 'opts', 'car', 'gift', 'leave', 'coupons', 'cards', 'calLog', 'confirm'],
   exportSync(){
     return { priceCheck: { items: S.items, records: S.records, del: S.del }, shopping: { items: SH.items, del: SH.del },
-      golf: { courses: G.courses, rounds: G.rounds, del: G.del }, subs: { items: SB.items, pays: SB.pays, cfg: SB.cfg, del: SB.del }, car: { ins: CAR.ins, wash: CAR.wash, maint: CAR.maint, cfg: CAR.cfg, del: CAR.del }, gift: { items: FE.items, del: FE.del }, leave: { items: LV.items, cfg: LV.cfg, del: LV.del }, people: { people: Q.people, meets: Q.meets, clubs: Q.clubs, cfg: Q.cfg, del: Q.del }, skin: { items: SK.items, sessions: SK.sessions, mems: SK.mems, uses: SK.uses, del: SK.del }, sizes: { items: SZ.items, del: SZ.del }, manual: { items: MP.items, del: MP.del }, medical: { items: MD.items, claims: MD.claims, cfg: MD.cfg, del: MD.del }, guide: { items: GD.items, del: GD.del }, reminders: { items: RM.items, del: RM.del }, opts: OPT, coupons: { items: CP.items, del: CP.del }, cards: { cards: CD.cards, txs: CD.txs, refs: CD.refs, del: CD.del }, calLog: { items: CG.items }, ...(pyNoSync() ? {} : { pay: { items: PY.items, del: PY.del } }) };
+      golf: { courses: G.courses, rounds: G.rounds, del: G.del }, subs: { items: SB.items, pays: SB.pays, cfg: SB.cfg, del: SB.del }, car: { ins: CAR.ins, wash: CAR.wash, maint: CAR.maint, cfg: CAR.cfg, del: CAR.del }, gift: { items: FE.items, del: FE.del }, leave: { items: LV.items, cfg: LV.cfg, del: LV.del }, people: { people: Q.people, meets: Q.meets, clubs: Q.clubs, cfg: Q.cfg, del: Q.del }, skin: { items: SK.items, sessions: SK.sessions, mems: SK.mems, uses: SK.uses, del: SK.del }, sizes: { items: SZ.items, del: SZ.del }, manual: { items: MP.items, del: MP.del }, medical: { items: MD.items, claims: MD.claims, cfg: MD.cfg, del: MD.del }, guide: { items: GD.items, del: GD.del }, reminders: { items: RM.items, del: RM.del }, opts: OPT, coupons: { items: CP.items, del: CP.del }, cards: { cards: CD.cards, txs: CD.txs, refs: CD.refs, del: CD.del }, calLog: { items: CG.items }, confirm: { items: CF.items, del: CF.del }, ...(pyNoSync() ? {} : { pay: { items: PY.items, del: PY.del } }) };
   },
   strip(obj){ this.keys.forEach(k => { delete obj[k]; }); delete obj.inbox; },
   importSync(json){
@@ -8317,6 +8350,10 @@ window.AppExtras = {
       const r = json.coupons, m = Shop.mergeById(CP.items, r.items, CP.del, cleanDel(r.del));
       CP = cpNorm({ items: m.items, del: m.del }); cpSave(); ch = true;
     }
+    if (ok('confirm')) {
+      const r = json.confirm, m = Shop.mergeById(CF.items, r.items, CF.del, cleanDel(r.del));
+      CF = cfNorm({ items: m.items, del: m.del }); cfSave(); ch = true;
+    }
     if (Array.isArray(json && json.inbox)) {   /* [2026-12-03 B4] 등록대기 '쿠폰' 줄: Claude가 쿠폰 캡처를 읽어 적어 둔 쿠폰을 쿠폰함에 등록(쿠폰 동기화 뒤에 처리).
          같은 id는 수정시각(u)이 더 최근일 때만 내용(이름·브랜드·조건·만료일·금액·출처)을 고치고, 사용완료 표시·캡처·캘린더 연결은 그대로 둠. 앱에서 지운 쿠폰은 되살리지 않음. u가 없거나 이름·만료일이 없으면 무시 */
       let kc = 0;
@@ -8335,6 +8372,22 @@ window.AppExtras = {
       });
       if (kc) { CP = cpNorm(CP); cpSave(); ch = true; try { changed(); } catch (e) { /* 무시 */ }   /* 시트에도 올려야 서버가 만료 알림 일정을 만듦 */
         try { toast('🎟 쿠폰 ' + kc + '건이 등록대기에서 들어왔어요.'); } catch (e) { /* 무시 */ } }
+    }
+    if (Array.isArray(json && json.inbox)) {   /* [2026-12-23] 등록대기 'confirm'(Claude 확인함 항목): Claude가 작업 뒤 정희님이 폰에서 확인해야 할 일을 적어 둔 줄. item = {id, text, u}.
+         같은 id는 u가 더 최근일 때만 문구(text)를 고치고, 이미 누른 상태(status)·메모(note)·확인시각(doneAt)은 그대로 둠(정희님이 확인한 걸 되돌리지 않기 위함). 앱에서 지운 id는 되살리지 않음. u·text가 없으면 무시. 들어오면 changed()로 바로 백업 */
+      let fc = 0;
+      json.inbox.forEach(r => {
+        try {
+          if (!r || r.kind !== 'confirm' || !r.item || !r.item.id) return;
+          const o = r.item, id = String(o.id), uu = String(o.u || ''), tx = String(o.text || '').trim();
+          if (!uu || !tx || CF.del[id]) return;
+          const ex = CF.items.find(x => x.id === id); if (ex && String(ex.u || '') >= uu) return;
+          if (ex) { ex.text = tx; ex.u = uu; } else CF.items.push({ id, text: tx, status: 'pending', note: '', doneAt: '', u: uu });
+          fc++;
+        } catch (e) { /* 한 줄이 잘못돼도 나머지는 계속 */ }
+      });
+      if (fc) { CF = cfNorm(CF); cfSave(); ch = true; try { changed(); } catch (e) { /* 무시 */ }
+        try { toast('🤖 Claude 확인함 ' + fc + '건이 등록대기에서 들어왔어요.'); } catch (e) { /* 무시 */ } }
     }
     if (Array.isArray(json && json.inbox)) {   /* [2026-12-15] 등록대기 'skinpkg'(피부관리 패키지 + 시술 기록)·'skinmem'(멤버십 적립금 + 사용 내역): Claude가 정희님 컨펌 뒤 적어 둔 줄.
          같은 id는 수정시각(u)이 더 최근일 때만 내용을 고침(그때 안에 든 시술·사용 내역도 id 기준으로 맞춤) / 앱에서 지운 id는 되살리지 않음 / u·이름이 없으면 무시. 들어오면 changed()로 바로 백업 */
@@ -9383,7 +9436,7 @@ window.AppLife = {
 
 if (window.AppMeeting) window.AppMeeting.refresh();   // 회의비 목록에 인맥 연결 이름 반영
 /* ---- 저장공간 · 백업 ---- */
-const STORE_NAMES = { shopping_history_app_v1: '소비(사진 포함)', meeting_budget_app_v1: '회의비', price_check_app_v2: '가격체크', people_v1: '인맥', skin_care_v1: '피부관리', manual_care_v1: '도수치료', gift_ledger_v1: '경조사', leave_v1: '연차', medical_exp_v1: '의료비', subscriptions_v1: '구독·보험', car_mgmt_v1: '내 차', golf_history_v1: '골프', size_chart_v1: '치수표', guide_v1: '가이드', salary_hist_v1: '연봉', reminders_v1: '알림', coupons_app_v1: '쿠폰', card_perf_v1: '카드 실적', cal_log_v1: '캘린더에서 바뀐 것', meeting_snap_v1: '회의비 동기화용 사본' };
+const STORE_NAMES = { shopping_history_app_v1: '소비(사진 포함)', meeting_budget_app_v1: '회의비', price_check_app_v2: '가격체크', people_v1: '인맥', skin_care_v1: '피부관리', manual_care_v1: '도수치료', gift_ledger_v1: '경조사', leave_v1: '연차', medical_exp_v1: '의료비', subscriptions_v1: '구독·보험', car_mgmt_v1: '내 차', golf_history_v1: '골프', size_chart_v1: '치수표', guide_v1: '가이드', salary_hist_v1: '연봉', reminders_v1: '알림', coupons_app_v1: '쿠폰', card_perf_v1: '카드 실적', cal_log_v1: '캘린더에서 바뀐 것', meeting_snap_v1: '회의비 동기화용 사본', confirm_items_v1: 'Claude 확인함' };
 const OTHER_APPS = { brc_backuphistory_v1: '바디리컴포지션 백업이력(다른 앱)', travel_budget_app_v1: '여행경비(다른 앱)' };
 const otherApp = k => !STORE_NAMES[k] && (OTHER_APPS[k] || /^(brc_|travel_|moneytrail|mt_|codebox)/.test(k));
 function storageInfo(){
@@ -9672,7 +9725,7 @@ $('gSearch').addEventListener('click', () => { $('gs-dlg').showModal(); $('gs-q'
 $('gs-res').addEventListener('click', e => { const b = e.target.closest('[data-gs]'); if (!b) return; const h = $('gs-res')._hits && $('gs-res')._hits[Number(b.dataset.gs)]; if (h) gsGo(h); });
 
 /* A9 오늘 화면 카드 켜기/끄기 (이 기기에만 저장) */
-const TD_CARDS = [['direction', '나의 방향 한 줄'], ['timeline', '오늘 시간표'], ['tasks', '할 일 · 일정'], ['leave', '연차 (오늘·다가오는 연차)'], ['sublate', '구독·보험 결제 확인 (결제일 지남)'], ['coupon', '쿠폰 만료 임박'], ['med', '의료비 정산'], ['meeting', '이번 달 회의비'], ['cards', '카드별 이번 달 결제'], ['trend', '최근 6개월 회의비 추이'], ['assets', '자산 합계'], ['body', '오늘 체중·식단'], ['conn', '캘린더·요약 연결 설정'], ['quick', '빠른 입력'], ['review', '이번 달 돌아보기'], ['backup', '백업'], ['check', '데이터 점검']];
+const TD_CARDS = [['direction', '나의 방향 한 줄'], ['timeline', '오늘 시간표'], ['tasks', '할 일 · 일정'], ['confirm', 'Claude 확인함 (확인할 일)'], ['leave', '연차 (오늘·다가오는 연차)'], ['sublate', '구독·보험 결제 확인 (결제일 지남)'], ['coupon', '쿠폰 만료 임박'], ['med', '의료비 정산'], ['meeting', '이번 달 회의비'], ['cards', '카드별 이번 달 결제'], ['trend', '최근 6개월 회의비 추이'], ['assets', '자산 합계'], ['body', '오늘 체중·식단'], ['conn', '캘린더·요약 연결 설정'], ['quick', '빠른 입력'], ['review', '이번 달 돌아보기'], ['backup', '백업'], ['check', '데이터 점검']];
 function tdPrefs(){ try { const o = JSON.parse(localStorage.getItem('td_cards_v1') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
 const TD_ORD_KEY = 'td_order_v1', TD_PRE_KEY = 'td_presets_v1';
 function tdOrderGet(){ try { const a = JSON.parse(localStorage.getItem(TD_ORD_KEY) || '[]'); return Array.isArray(a) ? a.filter((k, i) => TD_CARDS.some(c => c[0] === k) && a.indexOf(k) === i) : []; } catch (e) { return []; } }
@@ -10048,6 +10101,7 @@ function renderToday(quiet){
       (tasks.length ? '<p class="td-note">🔔 지금 확인할 일은 다른 탭 위쪽 알림에도 떠요(구글 캘린더 일정은 오늘 화면에만). 🗓 곧 다가오는 일은 오늘 화면에만 보여요.' + (tasks.some(x => x.act === 'cal') ? ' “숨기기”는 이 앱에서만 가려요.' : '') + '</p>' : '') +
       (hid ? '<p class="td-note">숨긴 캘린더 일정 ' + hid + '건 · <button type="button" class="pc-btn small" data-ag="undo">다시 보기</button></p>' : '') +
       (calOn ? (() => { const ca = agCache().cal || {}; return '<p class="td-note' + (ca.err ? ' td-warn' : '') + '">📅 캘린더 ' + (ca.at ? agFmtAt(ca.at) + ' 기준' : '아직 불러오지 못했어요') + (ca.err ? ' · 불러오기 실패(' + esc(ca.err) + ') — 지난 일정이 보일 수 있어요' : '') + ' · <button type="button" class="pc-btn small" data-ag="refresh" data-id="cal">새로고침</button></p>'; })() : '') + '</div>'; }
+  h += cfCardHtml();
   h += tdLeaveCard();
   h += sbLateCard();
   h += agMoneyCard() + agBodyCard();
