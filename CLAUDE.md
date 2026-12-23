@@ -56,6 +56,8 @@
   - **읽는 길(앱 → Claude)**: 정희님이 카드에서 [정상] 또는 [이상해요](메모 한 줄 입력) 를 누르면 `confirm_items_v1`(`CF`)의 그 항목 `status`(ok/issue)·`note`·`doneAt`이 바뀌고 다음 ☁ 백업 때 시트에 올라간다. 서버는 항목이 하나라도 있으면 읽기 쉬운 표 **'확인함'**(내용·상태·메모·확인시각, 확인 전 항목이 위로 정렬)을 만든다 — Claude는 이 표를 Google Sheets 연결로 읽어 결과를 확인한다(원본 RAW_JSON을 직접 읽지 않음).
   - 새 "폰에서 확인해 주세요" 항목이 생기면 이 경로로 등록대기에 넣고, 완료 체크리스트에 "확인함에 넣음"을 추가할 것. PR 설명·▶ 칸에는 넣은 사실만 한 줄로 적고 항목 전문을 중복해서 나열하지 않는다.
 
+- 여행경비가 읽는 저장 키(2026-12-23): 여행경비 앱이 같은 출처의 `ag_cfg_v1`(`moneyUrl`·`moneyKey`)과 `subscriptions_v1`(`items`의 name·kw·al·active)을 읽는다. 이 키·칸 이름을 바꾸면 travel-budget도 같이 고칠 것. 공통 파서 2026-12-23a(LKR·괄호 표기).
+
 ## 배포
 - GitHub Pages(main 브랜치). 주소: https://keizokoo.github.io/meeting-budget/ (2026-11-15 확인). 정희님 폰에 PWA로 설치해 앱처럼 사용 중.
 
