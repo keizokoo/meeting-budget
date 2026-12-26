@@ -774,23 +774,24 @@ try {
     const r = await page.evaluate(() => {
       const out = {}, E = window.AppExtras, $ = i => document.getElementById(i), q = s => document.querySelector(s), t = '2026-12-22', U = '2027-01-01T00:00:00.000Z';   // U: 이 시험이 고친 것(2026-12-22)보다 늦은 시각 = 상황 바꿔 넣기용
       const put = (i, v) => { $(i).value = v; $(i).dispatchEvent(new Event('input', { bubbles: true })); };
-      const seed = o => E.importSync(o), sk = id => E.exportSync().skin.items.find(x => x.id === id), rows = () => [...document.querySelectorAll('#td-body [data-act="skin"]')].map(x => [x.querySelector('b').textContent, x.querySelector('.dd').textContent, x.classList.contains('soon')]);
+      const seed = o => E.importSync(o), sk = id => E.exportSync().skin.items.find(x => x.id === id), rows = () => [...document.querySelectorAll('#td-body .td-row[data-k^="skin:"]')].map(x => [x.querySelector('b').textContent, x.querySelector('i').textContent.replace('피부 시술 · ', ''), false]).concat([...document.querySelectorAll('#td-body [data-act="skin"]')].map(x => [x.querySelector('b').textContent, x.querySelector('.dd').textContent, x.classList.contains('soon')]));   // 지금 할 것(오늘·지남) + 곧 다가오는 일
+      const openNow = () => { q('#td-body .td-row[data-k^="skin:"]').click(); [...document.querySelectorAll('[data-ux="do"]')].find(x => x.textContent === '날짜 고르기' && x.offsetParent).click(); };
       const today = () => { q('[data-mode="today"], [data-nav="today"], [data-m="today"]').click(); };
       const ses = a => a.map(x => ({ id: 'ss_' + x[0], itemId: 'sk_' + x[0], date: x[1], u: x[2] || '2026-01-01' }));
       seed({ skin: { items: ['a', 'b', 'c', 'd'].map(k => ({ id: 'sk_' + k, name: '가짜시술' + k, total: 5, cost: 1000, date: '2026-01-01', cyc: k === 'a' ? '' : 'd14', u: '2026-01-01' })), sessions: ses([['a', '2026-12-13'], ['b', '2026-12-08'], ['c', '2026-12-19'], ['d', '2026-12-21']]), mems: [], uses: [], del: {} } });
       today(); out.first = rows();
-      q('#td-body [data-act="skin"]').click(); out.opened = $('sk-dlg').open && $('sk-f-name').value; q('[data-sk="d-cancel"]').click();
+      openNow(); out.opened = $('sk-dlg').open && $('sk-f-name').value; q('[data-sk="d-cancel"]').click();
       const open = id => q('.sk-card[data-id="' + id + '"]').click(), save = () => q('[data-sk="d-save"]').click();
       open('sk_a'); q('#sk-f-cyc [data-v="d7"]').click(); out.preview = $('sk-f-next').textContent.indexOf('2일 지남') >= 0; save(); out.cyc = sk('sk_a').cyc;
       open('sk_a'); $('sk-f-memo').value = '메모만'; save(); out.keep = sk('sk_a').cyc;
-      today(); out.rows = rows(); q('#td-body [data-act="skin"]').click(); q('[data-sk="d-cancel"]').click();
+      today(); out.rows = rows(); openNow(); q('[data-sk="d-cancel"]').click();
       q('[data-sk="today"][data-id="sk_b"]').click(); today(); out.after = rows();
       seed({ skin: { items: ['a', 'b', 'c'].map(k => ({ id: 'sk_' + k, name: '가짜시술' + k, total: 5, cost: 1000, date: '2026-01-01', cyc: 'd14', u: U })), sessions: ses([['a', '2026-12-12', U], ['c', '2026-12-12', U]]).concat([{ id: 'ss_b', itemId: 'sk_b', date: '2026-12-08', u: U }]), mems: [], uses: [], del: Object.fromEntries(E.exportSync().skin.sessions.filter(x => x.itemId === 'sk_b' && x.id !== 'ss_b').map(x => [x.id, U])) } });
       seed({ skin: { items: [], sessions: ses([['b', '2026-12-12', '2027-01-02']]), mems: [], uses: [], del: {} } }); today(); out.group = rows();
       seed({ reminders: { items: [{ id: 'rm_one', title: '가짜 한 번', date: t, lead: 0, u: '2026-01-01' }, { id: 'rm_e', title: '말일', date: '2027-02-28', rep: 1, day: 31, u: '2026-01-01' }], del: {} } });
       const rm = f => E.exportSync().reminders.items.find(f), it = () => rm(x => x.title === '가짜 반복'), btn = () => q('#rm-list button[data-id="' + it().id + '"]'), edit = id => q('#rm-list .rm-main[data-id="' + id + '"]').click(), rsave = () => q('[data-rm="f-save"]').click();
       const one = rm(x => x.id === 'rm_one'); out.old = [one.rep, one.day];
-      $('gRemind').click(); q('[data-rm="add"]').click(); put('rm-f-title', '가짜 반복'); put('rm-f-date', t); $('rm-f-lead').value = '1'; q('#rm-f-rep [data-v="12"]').click(); rsave();
+      $('set-rm-open').click(); q('[data-rm="add"]').click(); put('rm-f-title', '가짜 반복'); put('rm-f-date', t); $('rm-f-lead').value = '1'; q('#rm-f-rep [data-v="12"]').click(); rsave();
       btn().click(); out.done = [it().done, it().date, it().prev, btn().textContent];
       edit(it().id); $('rm-f-memo').value = '메모만'; rsave(); out.memo = [it().prev, it().rep];
       btn().click(); out.undo = [it().date, it().prev, btn().textContent];
@@ -798,7 +799,7 @@ try {
       edit('rm_e'); out.note = $('rm-f-repnote').textContent.indexOf('2027.02.28 → 2027.03.31 → 2027.04.30') >= 0; $('rm-f-memo').value = 'x'; rsave(); out.day = rm(x => x.id === 'rm_e').day;
       return out;
     });
-    add('오늘 할 일의 시술을 누르면 그 관리가 열림', [[['가짜시술b', '오늘', false]], '가짜시술b'], [r.first, r.opened]);
+    add('지금 할 것의 시술에서 날짜 고르기를 누르면 그 관리가 열림', [[['가짜시술b', '오늘', false]], '가짜시술b'], [r.first, r.opened]);
     add('피부관리: 주기 고르면 바로 예정일 표시·저장, 다른 칸만 고쳐도 유지', [true, 'd7', 'd7'], [r.preview, r.cyc, r.keep]);
     add('오늘 할 일: 7일 안·지난 시술만', [['가짜시술a', '2일 지남', false], ['가짜시술b', '오늘', false]], r.rows);
     add('오늘 받았어요를 누르면 할 일에서 빠짐', [['가짜시술a', '2일 지남', false]], r.after);
