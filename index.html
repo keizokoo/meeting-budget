@@ -998,6 +998,7 @@ body{ word-break:keep-all; font-variant-numeric:tabular-nums; padding-bottom:cal
 .ux-todo .td-row b{ font-weight:600; font-size:14.5px; }
 .ux-acts{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; } .ux-acts button{ min-height:46px; border:0; border-radius:12px; background:var(--soft); color:var(--accent-ink); font-size:14.5px; font-weight:700; } .ux-acts button:first-child{ grid-column:1/-1; background:var(--accent); color:var(--on-accent); } .ux-acts button:nth-child(2):last-child{ grid-column:1/-1; }
 .ux-tiles{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; } .ux-tiles button{ min-width:0; min-height:80px; padding:10px 14px; text-align:left; border:.5px solid var(--line); border-radius:18px; background:var(--surface); color:var(--ink); } .ux-tiles b{ display:block; font-size:18px; letter-spacing:-.4px; } .ux-tiles span{ font-size:12.5px; color:var(--ink2); } .ux-tiles .td-bar{ margin:6px 0 0; }
+.td-cf .ux-todo .tx{ flex:1; min-width:0; font-size:14px; overflow-wrap:anywhere; }
 .ux-gd{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 16px; font-size:14.5px; font-weight:600; } .ux-gd div{ display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
 #ux-dlg, #ux-add-dlg{ border:0; padding:18px; width:100%; max-width:430px; margin:auto auto 0; border-radius:20px 20px 0 0; background:var(--surface); color:var(--ink); } #ux-dlg::backdrop, #ux-add-dlg::backdrop{ background:rgba(0,0,0,.38); }
 .ux-addg{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; } .ux-addg .pc-btn{ min-height:52px; }
@@ -1399,6 +1400,7 @@ body{ word-break:keep-all; font-variant-numeric:tabular-nums; padding-bottom:cal
     <p class="pc-sync" id="sk-sync"></p>
   </div>
   <div id="mp-panel" hidden>
+   <button type="button" class="pc-btn small" id="mp-back">← 의료비</button>
    <div class="ux-cols"><div class="ux-col">
    <div id="mp-status"></div>
    <details class="ux-fold" data-uxf="mpsum"><summary><span>전체 진료 · 청구 · 지급 합계</span></summary><div class="strip" id="mp-summary"></div></details>
@@ -1425,7 +1427,7 @@ body{ word-break:keep-all; font-variant-numeric:tabular-nums; padding-bottom:cal
  <div class="pc-wrap">
   <div class="ux-cols"><div class="ux-col">
   <div class="ux-card" id="md-net"></div>
-  <div class="md-acts"><button class="pc-btn primary" data-md="sms">의료비 입력</button><button class="pc-btn" data-md="bk">입금 일괄 확인</button></div>
+  <div class="md-acts"><button class="pc-btn primary" data-md="sms">의료비 입력</button><button class="pc-btn" data-md="bk">입금 일괄 확인</button><button type="button" class="pc-btn" id="md-manual" style="grid-column:1/-1">도수치료</button></div>
   <div class="ux-card ux-wide ux-stick" id="ux-md-dt" hidden></div>
   <details class="ux-fold" data-uxf="mdsum"><summary><span>입금 대기 · 올해 받은 돈</span></summary><div class="strip" id="md-summary"></div></details>
   <details class="ux-fold" data-uxf="mdmore"><summary><span>직접 등록 · 묶음 신청 · 정산표</span></summary><div class="md-acts" style="margin:0"><button class="pc-btn" data-md="add">직접 등록</button><button class="pc-btn" data-md="selmode" id="md-selmode">여러 건 선택</button><button class="pc-btn" data-md="wz" id="md-wz-btn" hidden>누락 정리</button><button class="pc-btn" data-md="lk">도수치료 연동</button><button class="pc-btn" data-md="rp">연간 리포트</button><button class="pc-btn" data-md="undo" id="md-undo-btn" hidden>되돌리기</button></div></details>
@@ -2351,7 +2353,11 @@ body{ word-break:keep-all; font-variant-numeric:tabular-nums; padding-bottom:cal
     </div>
     <div class="block">
       <h4>보이는 기능 선택</h4>
-      <label class="nv-fab"><input type="checkbox" id="nav-hide-coupon"> 쇼핑 > 쿠폰 탭 보이기</label>
+      <p class="note">끄면 메뉴에서만 빠져요. 기록은 그대로 남아요. 이 기기에만 저장돼요.</p>
+      <label class="nv-fab"><input type="checkbox" data-navshow="people"> 생활 › 인맥 (오늘 화면의 만남·연락 알림도)</label>
+      <label class="nv-fab"><input type="checkbox" data-navshow="leave"> 생활 › 연차 (오늘 화면의 남은 연차 칸도)</label>
+      <label class="nv-fab"><input type="checkbox" data-navshow="guide"> 생활 › 가이드</label>
+      <label class="nv-fab"><input type="checkbox" data-navshow="coupon"> 쇼핑 › 쿠폰</label>
     </div>
     <div class="dsec">알림</div>
     <div class="block">
@@ -4386,9 +4392,9 @@ document.addEventListener('click', e => {   // 메모: 2줄로 줄여 보이다�
   const m = e.target.closest && e.target.closest('.mx'); if (!m) return;
   if (m.classList.contains('open') || m.scrollHeight > m.clientHeight + 1) { m.classList.toggle('open'); e.stopPropagation(); e.preventDefault(); }
 }, true);
-const APP_BUILD_VERSION = '2026-12-27-b (새 앱 아이콘 · 화면 개편, Code.gs v46과 짝)';
+const APP_BUILD_VERSION = '2026-12-27-c (메뉴 4개로 덜어내기, Code.gs v46과 짝)';
 window.APP_BUILD_VERSION = APP_BUILD_VERSION;
-const APP_RECENT = ['앱 아이콘을 파란 고리와 체크 모양으로 바꿨어요.','화면을 새로 정리했어요. 메뉴는 오늘 · 돈 · 건강 · 쇼핑 · 생활 5개, 폰을 펼치면 두 칸으로 보여요. 기록과 계산은 그대로예요.','오늘 화면은 「지금 할 것」부터 보여요. 누르면 그 자리에서 처리하고, 잘못 눌러도 되돌릴 수 있어요.','백업 · 데이터 점검 · 연결 설정 · 다크 모드는 오른쪽 위 설정으로 모았어요. 예전 바이올렛 색은 설정 → 앱 스타일에서 고를 수 있어요.','🏥 통장 입금 캡처를 Claude 채팅에 올리면 의료비 신청이 「입금 확인」으로 바뀌어요. 금액이 안 맞거나 신청을 못 찾으면 넣지 않고 오늘 화면 확인함에 알려 드려요.','💳 해외 카드 문자에서 루피(LKR)와 "10.36(EUR)" 같은 표기도 읽어요.','🤖 Claude가 작업 뒤 "폰에서 확인해 주세요"라고 부탁하던 항목이 이제 오늘 화면 "Claude 확인함" 카드에 모여요. [정상]·[이상해요]를 누르면 다음 백업 때 Claude에게 결과가 전해져요.','📅 캘린더에서 앱이 만든 일정(인맥 예약·연차 알림·알림)을 옮기거나 지우면 앱 기록도 따라 바뀌어요. 오늘 화면에서 무엇이 바뀌었는지 보고 되돌릴 수 있어요.'];
+const APP_RECENT = ['메뉴를 오늘 · 돈 · 건강 · 쇼핑 4개로 줄였어요. 도수치료는 의료비 안의 버튼으로, 인맥·연차·가이드·쿠폰은 설정 › 보이는 기능 선택에서 켜요. Claude 확인함은 설정으로 옮겼어요.','앱 아이콘을 파란 고리와 체크 모양으로 바꿨어요.','화면을 새로 정리했어요. 메뉴는 오늘 · 돈 · 건강 · 쇼핑 · 생활 5개, 폰을 펼치면 두 칸으로 보여요. 기록과 계산은 그대로예요.','오늘 화면은 「지금 할 것」부터 보여요. 누르면 그 자리에서 처리하고, 잘못 눌러도 되돌릴 수 있어요.','백업 · 데이터 점검 · 연결 설정 · 다크 모드는 오른쪽 위 설정으로 모았어요. 예전 바이올렛 색은 설정 → 앱 스타일에서 고를 수 있어요.','🏥 통장 입금 캡처를 Claude 채팅에 올리면 의료비 신청이 「입금 확인」으로 바뀌어요. 금액이 안 맞거나 신청을 못 찾으면 넣지 않고 오늘 화면 확인함에 알려 드려요.','💳 해외 카드 문자에서 루피(LKR)와 "10.36(EUR)" 같은 표기도 읽어요.','🤖 Claude가 작업 뒤 "폰에서 확인해 주세요"라고 부탁하던 항목이 이제 오늘 화면 "Claude 확인함" 카드에 모여요. [정상]·[이상해요]를 누르면 다음 백업 때 Claude에게 결과가 전해져요.','📅 캘린더에서 앱이 만든 일정(인맥 예약·연차 알림·알림)을 옮기거나 지우면 앱 기록도 따라 바뀌어요. 오늘 화면에서 무엇이 바뀌었는지 보고 되돌릴 수 있어요.'];
 const APP_NAME = '마이라이프';
 const $ = id => document.getElementById(id);
 const PRICE_KEY = 'price_check_app_v2', SHOP_KEY = 'shopping_history_app_v1', MODE_KEY = 'app_mode_v1', NOTIFY_KEY = 'shopping_notify_v1';
@@ -6973,26 +6979,30 @@ const FEATURES = [
   { k: 'sub', label: '구독·보험', ic: '🔁', id: 'modeSub' }, { k: 'car', label: '내 차', ic: '🚗', id: 'modeCar' }, { k: 'people', label: '인맥', ic: '👥', id: 'modePeople' }, { k: 'med', label: '의료비', ic: '🏥', id: 'modeMed' }, { k: 'manual', label: '도수치료', ic: '🦵', id: 'modeManual' }, { k: 'skin', label: '피부관리', ic: '🧴', id: 'modeSkin' },
   { k: 'pay', label: '연봉', ic: '💼', id: 'modePay' }, { k: 'leave', label: '연차', ic: '🏖', id: 'modeLeave' }, { k: 'guide', label: '가이드', ic: '📌', id: 'modeGuide' }, { k: 'coupon', label: '쿠폰', ic: '🎟', id: 'modeCoupon' }];   // 2026-12-13: 💳 카드 탭 삭제(정희님 요청) — 카드 결제 기록은 구독 자동 체크용으로 화면 없이 유지
 const NAV_KEY = 'nav_cfg_v1';
-const GROUPS = [{ g: 'home', label: '오늘', ks: ['today'] }, { g: 'money', label: '돈', ks: ['meeting', 'sub', 'car', 'pay'] }, { g: 'health', label: '건강', ks: ['med', 'manual', 'skin'] }, { g: 'things', label: '쇼핑', ks: ['shop', 'price', 'coupon'] }, { g: 'life', label: '생활', ks: ['people', 'leave', 'guide'] }];   // 2026-12-27: 메뉴 5개(정희님 확정). 보이기 설정 NAV.hidden은 화면 키 기준이라 그대로
+const GROUPS = [{ g: 'home', label: '오늘', ks: ['today'] }, { g: 'money', label: '돈', ks: ['meeting', 'sub', 'car', 'pay'] }, { g: 'health', label: '건강', ks: ['med', 'skin'] }, { g: 'things', label: '쇼핑', ks: ['shop', 'price', 'coupon'] }, { g: 'life', label: '생활', ks: ['people', 'leave', 'guide'] }];   // 2026-12-27: 메뉴 5개(정희님 확정). 보이기 설정 NAV.hidden은 화면 키 기준이라 그대로
 const UXF = (function () { try { const o = JSON.parse(localStorage.getItem('ux_fold_v1') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } })();   // 접어 둔 칸(이 기기에만 기억)
 const uxFold = (key, title, body, open) => '<details class="ux-fold" data-uxf="' + key + '"' + ((key in UXF ? UXF[key] : open) ? ' open' : '') + '><summary><span>' + title + '</span></summary>' + body + '</details>';
 const uxTxt = x => String(x || '').replace(/^[^\p{L}\p{N}]+/u, '');   // 이름 앞 그림문자 빼기(표시용)
-const groupOf = k => GROUPS.find(x => x.ks.indexOf(k) >= 0), lastIn = {};
+const SUB_OF = { manual: 'med' };   // 메뉴에는 없고 다른 화면 안에서 여는 화면(도수치료 → 의료비)
+const menuKey = k => SUB_OF[k] || k;
+const groupOf = k => GROUPS.find(x => x.ks.indexOf(menuKey(k)) >= 0), lastIn = {};
+const NAV_OPT = ['people', 'leave', 'guide', 'coupon'];   // 설정에서 켜고 끄는 화면(2026-12-27: 기기마다 한 번 기본 숨김)
 function navNorm(o){
   o = o && typeof o === 'object' ? o : {};
   const keys = FEATURES.map(f => f.k);
-  return { hidden: Array.isArray(o.hidden) ? o.hidden.filter(k => keys.indexOf(k) >= 0) : [], fab: o.fab2 === true, fab2: o.fab2 === true };
+  return { hidden: Array.isArray(o.hidden) ? o.hidden.filter(k => keys.indexOf(k) >= 0) : [], fab: o.fab2 === true, fab2: o.fab2 === true, m4: o.m4 === true };
 }
 let NAV = (function () { try { return navNorm(JSON.parse(localStorage.getItem(NAV_KEY) || 'null')); } catch (e) { return navNorm(null); } })();
 function navSave(){ try { localStorage.setItem(NAV_KEY, JSON.stringify(NAV)); } catch (e) { /* 무시 */ } }
-const navVisible = k => NAV.hidden.indexOf(k) < 0;
+if (!NAV.m4) { NAV.hidden = NAV.hidden.concat(NAV_OPT.filter(k => NAV.hidden.indexOf(k) < 0)); NAV.m4 = true; navSave(); }   // 한 번만 — 그 뒤 설정에서 켠 것은 그대로
+const navVisible = k => NAV.hidden.indexOf(k) < 0;   // 숨긴 화면도 알림·검색·버튼으로는 열림. 메뉴·시작 화면에서만 빠짐
 const grpVisible = g => g.ks.filter(navVisible);
 function markNav(){
   const cg = groupOf(mode);
   document.querySelectorAll('.grpbtn').forEach(b => { const on = !!cg && b.dataset.grp === cg.g; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-  { const d = new Date(); $('uxTitle').innerHTML = mode === 'today' ? '오늘 <small>' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + '일월화수목금토'[d.getDay()] + ')</small>' : cg ? cg.label : ''; }
-  document.querySelectorAll('.modesub').forEach(d => { d.hidden = d.dataset.grp === 'home' || !(cg && d.dataset.grp === cg.g); });
-  document.querySelectorAll('.modebtn[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
+  { const d = new Date(); $('uxTitle').innerHTML = mode === 'today' ? '오늘 <small>' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + '일월화수목금토'[d.getDay()] + ')</small>' : (SUB_OF[mode] || !navVisible(mode)) ? (FEATURES.find(x => x.k === mode) || {}).label || '' : cg ? cg.label : ''; }
+  document.querySelectorAll('.modesub').forEach(d => { d.hidden = d.dataset.grp === 'home' || !d.children.length || !(cg && d.dataset.grp === cg.g); });
+  document.querySelectorAll('.modebtn[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === menuKey(mode)));
 }
 function renderNav(){
   $('modeBarIn').innerHTML = GROUPS.filter(g => grpVisible(g).length).map(g => '<button type="button" class="grpbtn" data-grp="' + g.g + '"><svg class="ux-i" aria-hidden="true"><use href="#ux-' + g.g + '"/></svg>' + g.label + (g.g === 'home' ? '<span class="ux-badge" id="uxBadge" hidden></span>' : '') + '</button>').join('');
@@ -7029,9 +7039,10 @@ function optDel(g, k){
 const START_KEY = 'start_mode_v1';
 function renderSetCfg(){
   const sel = $('start-mode'); if (sel) { let cur = 'today'; try { const sv = localStorage.getItem(START_KEY); cur = sv === null ? 'today' : (sv || 'last'); } catch (e) { /* 무시 */ }
-    sel.innerHTML = '<option value="last">마지막으로 보던 화면</option>' + GROUPS.map(g => g.ks.map(k => { const f = FEATURES.find(x => x.k === k); return '<option value="' + f.k + '">' + g.label + ' › ' + f.label + '</option>'; }).join('')).join(''); sel.value = MODE_VIEWS[cur] ? cur : 'last'; }
+    const opt = (g, k, pre) => { const f = FEATURES.find(x => x.k === k); return '<option value="' + f.k + '">' + g.label + ' › ' + (pre || '') + f.label + '</option>'; };
+    sel.innerHTML = '<option value="last">마지막으로 보던 화면</option>' + GROUPS.map(g => grpVisible(g).map(k => opt(g, k) + (k === 'med' ? opt(g, 'manual', '의료비 › ') : '')).join('')).join(''); sel.value = [...sel.options].some(o => o.value === cur) ? cur : 'last'; }
   const fb = $('nav-fab'); if (fb) fb.checked = !!NAV.fab;
-  const nhc = $('nav-hide-coupon'); if (nhc) nhc.checked = navVisible('coupon');
+  document.querySelectorAll('[data-navshow]').forEach(c => { c.checked = navVisible(c.dataset.navshow); });
   const nb = $('set-rm-notify'); if (nb) nb.textContent = rmNotifyOn && 'Notification' in window && Notification.permission === 'granted' ? '🔕 기기 알림 끄기' : '🔔 기기 알림 켜기';
   renderOptCfg(); renderCarCfg();
 }
@@ -7193,7 +7204,7 @@ function renderQuick(){
   if (kinds.indexOf(qkKind) < 0) qkKind = kinds[0] || 'golf';
   $('qk-tabs').innerHTML = kinds.map(k => '<button type="button" class="' + (qkKind === k ? 'on' : '') + '" data-qk="' + k + '">' + GD_KINDS[k] + '</button>').join('');
   const list = gdSorted(GD.items.filter(i => i.kind === qkKind));
-  $('qk-body').innerHTML = list.length ? list.map(i => gdCardHtml(i, false)).join('') : '<div class="gd-empty">가이드 카드가 없어요. 생활 › 가이드에서 추가해 주세요.</div>';
+  $('qk-body').innerHTML = (list.length ? list.map(i => gdCardHtml(i, false)).join('') : '<div class="gd-empty">가이드 카드가 없어요.</div>') + '<button type="button" class="pc-btn wide" data-ux="gdedit" data-k="' + esc(list.length ? qkKind : '') + '">✎ 고치기 · 카드 추가</button>';
 }
 function openQuick(kind){ if (kind) qkKind = kind; renderQuick(); $('quickSheet').hidden = false; }
 
@@ -9404,7 +9415,7 @@ const cdResText = r => [r.upd ? '고침 ' + r.upd + '건' : '', r.ok ? '자동 �
 /* 머니트레일 서버에서 마이라이프 몫 카드 알림 가져오기(요약 연결의 주소·키 그대로). 넣은 뒤에 처리 표시 → 실패해도 다음에 같은 id는 건너뜀 */
 async function cdFetch(force){
   const c = agCfg();
-  if (!c.moneyUrl || !c.moneyKey) { if (force) toast('머니트레일 연결(오늘 화면 › 🔗 캘린더 · 요약 연결 설정)이 있는 기기에서만 문자를 받아요.'); return; }
+  if (!c.moneyUrl || !c.moneyKey) { if (force) toast('머니트레일 연결(설정 › 캘린더 · 요약 연결 설정)이 있는 기기에서만 문자를 받아요.'); return; }
   if (cdBusy || (!force && Date.now() - cdLastTry < 3 * 60 * 1000)) return;
   cdBusy = true; cdLastTry = Date.now();
   try {
@@ -9902,7 +9913,7 @@ $('gSearch').addEventListener('click', () => { $('gs-dlg').showModal(); $('gs-q'
 $('gs-res').addEventListener('click', e => { const b = e.target.closest('[data-gs]'); if (!b) return; const h = $('gs-res')._hits && $('gs-res')._hits[Number(b.dataset.gs)]; if (h) gsGo(h); });
 
 /* A9 오늘 화면 카드 켜기/끄기 (이 기기에만 저장) */
-const TD_CARDS = [['tasks', '할 일 (알림·시술·만남·혜택)'], ['confirm', 'Claude 확인함'], ['sublate', '구독·보험 결제 확인'], ['coupon', '쿠폰 만료 임박'], ['timeline', '오늘 일정'], ['guide', '가이드 바로 열기'], ['meeting', '작은 칸: 회의비 남음'], ['med', '작은 칸: 받을 의료비'], ['leave', '작은 칸: 남은 연차'], ['sub', '작은 칸: 구독·보험'], ['direction', '나의 방향 한 줄'], ['review', '이번 달 돌아보기'], ['assets', '자산 합계'], ['body', '오늘 체중·식단']];
+const TD_CARDS = [['tasks', '할 일 (알림·시술·혜택·만남)'], ['sublate', '구독·보험 결제 확인'], ['coupon', '쿠폰 만료 임박'], ['timeline', '오늘 일정'], ['guide', '가이드 바로 열기'], ['meeting', '작은 칸: 회의비 남음'], ['med', '작은 칸: 받을 의료비'], ['leave', '작은 칸: 남은 연차'], ['sub', '작은 칸: 구독·보험'], ['direction', '나의 방향 한 줄'], ['review', '이번 달 돌아보기']];
 function tdPrefs(){ try { const o = JSON.parse(localStorage.getItem('td_cards_v1') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
 const TD_ORD_KEY = 'td_order_v1', TD_PRE_KEY = 'td_presets_v1';
 function tdOrderGet(){ try { const a = JSON.parse(localStorage.getItem(TD_ORD_KEY) || '[]'); return Array.isArray(a) ? a.filter((k, i) => TD_CARDS.some(c => c[0] === k) && a.indexOf(k) === i) : []; } catch (e) { return []; } }
@@ -10079,87 +10090,15 @@ async function agRefresh(kind, force){
   try {
     const j = await agGet(url);
     if (!j || j.ok === false) throw new Error((j && j.error) || '응답 이상');
-    if (kind === 'body') agIbRecord(j.inbody);
     agCacheSet(kind, Object.assign({}, j, { at: new Date().toISOString(), tryAt: now, err: '' }));
   } catch (e) { ent.err = e && e.message ? String(e.message) : '실패'; agCacheSet(kind, ent); }
   finally { agBusy[kind] = false; if (mode === 'today') renderToday(true); if (agPend[kind]) { agPend[kind] = false; agRefresh(kind, true); } }
 }
-/* 인바디 변화(어제·직전 / 7회 평균 대비): 서버가 prev·ma7를 주면 그것을 쓰고, 없으면 이 기기가 본 기록으로 계산 */
-const AG_IBH = 'ag_ibh_v1';
-const IB_KEYS = { w: ['weight', 'wt'], m: ['skeletalMuscle', 'skeletalMuscleMass', 'smm', 'muscle'], f: ['fatMass', 'bodyFatMass', 'fatKg', 'fat'], p: ['fatPct', 'pbf', 'bodyFatPct'] };
-function agIbNum(v){ if (v == null || v === '') return null; const n = Number(v); return isNaN(n) ? null : n; }
-function agIbSnap(o){
-  if (!o || typeof o !== 'object') return null;
-  const r = {}; Object.keys(IB_KEYS).forEach(k => { r[k] = null; IB_KEYS[k].some(n => { const v = agIbNum(o[n]); if (v != null) { r[k] = v; return true; } return false; }); });
-  if (r.f == null && r.w != null && r.p != null) r.f = Math.round(r.w * r.p) / 100;   // 체지방량 = 체중 × 체지방률
-  return r;
-}
-function agIbRecord(ib){
-  if (!ib || !/^\d{4}-\d{2}-\d{2}/.test(String(ib.date || ''))) return;
-  const sn = agIbSnap(ib); if (!sn || sn.w == null) return;
-  const h = agJ(AG_IBH, {}); h[String(ib.date).slice(0, 10)] = sn;
-  Object.keys(h).sort().slice(0, -40).forEach(k => { delete h[k]; });
-  try { localStorage.setItem(AG_IBH, JSON.stringify(h)); } catch (e) { /* 무시 */ }
-}
-function agIbDelta(b){
-  const ib = b && b.inbody, cur = agIbSnap(ib); if (!cur) return null;
-  const dt = String(ib.date || '').slice(0, 10), h = agJ(AG_IBH, {}), ds = Object.keys(h).sort();
-  let prev = null, prevDate = '';
-  const sp = agIbSnap(b.inbodyPrev || b.prev);
-  if (sp && sp.w != null) { prev = sp; prevDate = String((b.inbodyPrev || b.prev).date || '').slice(0, 10); }
-  else { const pd = ds.filter(d => d < dt).pop(); if (pd) { prev = h[pd]; prevDate = pd; } }
-  const sm = agIbSnap(b.ma7 || b.inbodyMA7) || {}, ma = {}; let n = 0;
-  const last7 = ds.filter(d => d <= dt).slice(-7); n = last7.length;
-  Object.keys(IB_KEYS).forEach(k => {
-    let v = sm[k]; if (k === 'p' && v == null) v = agIbNum(b.fatPctMA7);
-    if (v == null && n >= 3) { const xs = last7.map(d => h[d] && h[d][k]).filter(x => x != null); if (xs.length >= 3) v = xs.reduce((a, c) => a + c, 0) / xs.length; }
-    ma[k] = v == null ? null : v;
-  });
-  const dd = prevDate && dt ? Math.round((Date.parse(dt + 'T00:00:00Z') - Date.parse(prevDate + 'T00:00:00Z')) / 86400000) : null;
-  const srvMa = sm.w != null || sm.p != null; if (srvMa) { const mc = b.ma7Count && agIbNum(b.ma7Count.weight); n = mc || 7; }
-  return { cur, prev, ma, prevLabel: !prev ? '직전' : (dd === 1 ? '어제' : '직전 ' + Number(prevDate.slice(5, 7)) + '/' + Number(prevDate.slice(8))), n };
-}
-function agIbTable(b){
-  const d = agIbDelta(b); if (!d) return '';
-  const rows = [['w', '체중', 'kg', -1, 1], ['m', '골격근', 'kg', 1, 1], ['f', '체지방', 'kg', -1, 1], ['p', '체지방률', '%', -1, 1]];
-  const cell = (v, base, good, dec) => {
-    if (v == null || base == null) return '<div class="z">—</div>';
-    const x = Math.round((v - base) * Math.pow(10, dec)) / Math.pow(10, dec);
-    if (x === 0) return '<div class="z">±0</div>';
-    return '<div class="' + (x * good > 0 ? 'g' : 'w') + '">' + (x > 0 ? '+' : '−') + Math.abs(x).toFixed(dec) + '</div>';
-  };
-  let h = '<div class="td-ib"><div class="h">인바디</div><div class="h">' + esc(d.prevLabel) + ' 대비</div><div class="h">7회 평균 대비' + (d.n && d.n < 7 ? '(' + d.n + '회)' : '') + '</div>';
-  rows.forEach(r => {
-    const k = r[0], v = d.cur[k];
-    h += '<div class="l"><b>' + (v == null ? '-' : v.toFixed(1)) + r[2] + '</b><small>' + r[1] + '</small></div>' + cell(v, d.prev && d.prev[k], r[3], r[4]) + cell(v, d.ma[k], r[3], r[4]);
-  });
-  h += '</div>';
-  const notes = [];
-  if (d.cur.m == null) notes.push('골격근량은 바디 서버 요약에 아직 없어서 표시되지 않아요.');
-  if (!d.prev || d.ma.w == null) notes.push('바디 서버 요약에 어제·7회 평균 값이 없어서, 이 기기가 본 기록으로만 계산해요(매일 앱을 열면 쌓여요).');
-  return h + (notes.length ? '<p class="td-note">' + notes.join(' ') + '</p>' : '') + '<p class="td-note">초록 = 좋은 방향(체중·지방은 감소, 골격근은 증가). 서버가 이전·평균값을 주지 않으면 이 기기가 본 기록으로 계산해요.</p>';
-}
-/* 시장이 닫힌 날/시간이면 이유를 돌려줘요(아니면 ''). 한국 거래소 휴장일은 아래 목록에 추가하세요(YYYY-MM-DD). */
+/* 한국 거래소 휴장일 표(YYYY-MM-DD). 머니트레일과 함께 맞춤 */
 /* [2026-11-14] 머니트레일 KRX_HOLIDAYS와 같은 목록(2027년까지). 바꿀 때는 머니트레일 앱·서버, 아래 의료비 HOL도 함께 맞출 것. 5/3 노동절 대체·7/19 제헌절 대체 모두 2027 월력요항으로 확정(2026-12-11).
    [2026-12-03] 세 곳이 어긋나면 PR 자동 검사(.github/pr-check/golden.mjs · holidays.json)가 병합을 막는다 — 표를 바꾸면 holidays.json도 같이 고칠 것. */
 const AG_HOLIDAYS = ['2026-12-25', '2026-12-31', '2027-01-01', '2027-02-08', '2027-02-09', '2027-03-01', '2027-05-03', '2027-05-05', '2027-05-13', '2027-07-19', '2027-08-16', '2027-09-14', '2027-09-15', '2027-09-16', '2027-10-04', '2027-10-11', '2027-12-27', '2027-12-31'];
 const HOLIDAY_LAST_YEAR = 2027;   // 공휴일·휴장일 표가 들어 있는 마지막 해(의료비 지급일 HOL도 2027년까지)
-function agMarketWhy(now){
-  const dw = now.getDay(), p = n => String(n).padStart(2, '0'), ds = now.getFullYear() + '-' + p(now.getMonth() + 1) + '-' + p(now.getDate());
-  if (dw === 0 || dw === 6) return '주말이라 장이 닫혀 있어서';
-  if (AG_HOLIDAYS.indexOf(ds) >= 0) return '휴장일이라';
-  if (now.getHours() < 9) return '장 시작 전이라';
-  return '';
-}
-function agMoneyCard(){
-  const c = agCfg(); if (!c.moneyUrl || !c.moneyKey) return '';
-  let m = agCache().money || {}; const ok = typeof m.total === 'number';
-  /* 장 시작 전(평일 09시 전)에 서버가 오늘 날짜로 준 값은 옛 시세로 만든 임시 값일 수 있어요 → 직전 마감 값(= 합계 − 전일 대비)을 보여줘요 */
-  let pre = false, preWhy = '';
-  if (ok && typeof m.diff === 'number' && m.asOf === todayStr()) { const why = agMarketWhy(new Date()); if (why) { pre = true; preWhy = why; m = Object.assign({}, m, { total: m.total - m.diff, diff: null }); } }
-  return '<!--c:assets--><div class="td-card"><h3>자산 합계</h3>' + (ok ? '<div class="td-big">' + won(m.total) + '</div><p class="td-note">' + (pre ? preWhy + ' 오늘 값은 제외하고 <b>직전 마감 기준</b>으로 보여줘요 · ' : '') + (typeof m.diff === 'number' ? '전일 대비 <b style="color:' + (m.diff >= 0 ? 'var(--good)' : 'var(--warn)') + '">' + (m.diff >= 0 ? '+' : '-') + won(Math.abs(m.diff)) + '</b> · ' : '') + (pre ? '' : '기준일 ' + esc(m.asOf || '') + ' · ') + '대시보드 기준(숨김 계좌 제외)</p>' : '<p class="td-note">아직 불러온 값이 없어요.</p>') +
-    '<p class="td-note' + (m.err ? ' td-warn' : '') + '">' + (m.at ? '마지막 불러온 시각 ' + agFmtAt(m.at) : '') + (m.err ? ' · 불러오기 실패(' + esc(m.err) + ') — ' + (/unauthorized/.test(m.err) ? '입력한 키 ' + String(c.moneyKey).length + '자(서버가 받은 글자 수와 같아야 해요)' : '회사 PC에서는 막힐 수 있어요') : '') + ' <button type="button" class="pc-btn small" data-ag="refresh" data-id="money">새로고침</button></p></div>';
-}
 /* [2026-12-05 E-5] 오늘 화면 ☁ 백업 카드의 "세 앱 백업" 한 줄 — 마이라이프는 이 기기 백업 상태(bkView·동기화 기록),
    머니트레일·바디는 이미 불러오는 요약(agCache money·body)의 app 칸(서버가 기록한 "앱이 마지막으로 저장·연결한 시각").
    🟢 3일 안 · 🟡 3일 넘음(그 앱을 한 번 열면 됨) · ⚪ 아직 모름(요약 연결 전·서버 업데이트 전·불러오기 실패). 기기마다 연결한 앱만 보여요. */
@@ -10189,17 +10128,6 @@ function agBk3(){
   return '<p class="td-note' + (warn ? ' td-warn' : '') + '">🛡 세 앱 백업: ' + out.map(esc).join(' · ') + '</p>' +
     (warnOther ? '<p class="td-note">🟡 머니트레일·바디 = 3일 넘게 그 앱이 시트에 저장·연결하지 않았어요. 그 앱을 한 번 열면 알아서 백업돼요.</p>' : '');
 }
-function agBodyCard(){
-  const c = agCfg(); if (!c.bodyUrl) return '';
-  const b = agCache().body || {}, ib = b.inbody, ml = b.mealToday, ok = !!b.at && (ib || ml);
-  let h = '<!--c:body--><div class="td-card"><h3>오늘 체중 · 식단</h3>';
-  if (ok) {
-    h += '<div class="td-qk" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
-      '<div><div class="td-note">인바디' + (ib ? '(' + esc(String(ib.date || '').slice(5).replace('-', '/')) + ')' : '') + '</div><div class="td-big">' + (ib && ib.weight != null ? esc(ib.weight) + 'kg' : '-') + '</div><div class="td-note">' + (ib && ib.fatPct != null ? '체지방률 ' + esc(ib.fatPct) + '%' : '') + '</div></div>' +
-      '<div><div class="td-note">오늘 식단</div><div class="td-big">' + (ml && ml.recorded ? Math.round(ml.calories || 0).toLocaleString('ko-KR') + 'kcal' : '미기록') + '</div><div class="td-note">' + (ml && ml.recorded ? '단백질 ' + Math.round(ml.protein || 0) + 'g' + (ml.estimated ? ' · 추정 포함' : '') : '') + '</div></div></div>' + (ib ? agIbTable(b) : '');
-  } else h += '<p class="td-note">아직 불러온 값이 없어요.</p>';
-  return h + '<p class="td-note' + (b.err ? ' td-warn' : '') + '">' + (b.at ? '마지막 불러온 시각 ' + agFmtAt(b.at) : '') + (b.err ? ' · 불러오기 실패(' + esc(b.err) + ')' : '') + ' <button type="button" class="pc-btn small" data-ag="refresh" data-id="body">새로고침</button></p></div>';
-}
 function agConnCard(){
   const c = agCfg(), cs = (agCache().cals || {}).list || [], sel = c.cals || [], hasUrl = !!(window.AppSync && window.AppSync.url());
   return '<!--c:conn--><details class="td-card td-ag"><summary>캘린더 · 요약 연결 설정</summary>' +
@@ -10210,7 +10138,7 @@ function agConnCard(){
     '<div class="td-ag-f"><span>머니트레일 서버 주소</span><input type="url" data-ag="moneyUrl" value="' + esc(c.moneyUrl || '') + '" placeholder="https://script.google.com/macros/s/.../exec"></div>' +
     '<div class="td-ag-f"><span>머니트레일 키(SYNC_KEY)</span><input type="password" data-ag="moneyKey" value="' + esc(c.moneyKey || '') + '" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false"></div>' +
     '<div class="td-ag-f"><span>바디 서버 주소</span><input type="url" data-ag="bodyUrl" value="' + esc(c.bodyUrl || '') + '" placeholder="https://script.google.com/macros/s/.../exec"></div>' +
-    '<p class="td-note">주소·키를 비우면 해당 카드는 숨겨져요. 회사 PC처럼 script.google.com이 막힌 곳에서는 마지막으로 불러온 값이 표시돼요.</p></details>';
+    '<p class="td-note">머니트레일 주소·키는 카드 문자 받기(구독 자동 체크)와 세 앱 백업 확인에, 바디 주소는 백업 확인에 써요.</p></details>';
 }
 onTd('change', e => {
   const x = e.target.closest('[data-ag]'); if (!x) return; const k = x.dataset.ag;
@@ -10242,9 +10170,10 @@ function tdTasks(noCal){
   Shop.dueBenefits(SH.items, t).forEach(b => L.push({ now: 1, pri: 0, d: Life.dd(t, b.date) || 0, ic: '🎁', title: b.item + ' — ' + b.name + ' ' + won(b.amount), sub: '소비 혜택 지급일이 됐어요', when: b.date.slice(5).replace('-', '/'), act: 'shop', id: b.id }));
   Life.upcoming(SB.items, Life.payMap(SB.pays), t, 7).forEach(u => L.push({ now: u.diff <= 2 && u.amount == null, pri: u.diff <= 2 ? 0 : 1, d: u.diff, ic: '💳', title: u.name + ' ' + (u.amount == null ? '(금액 입력 필요)' : won(u.amount)), sub: '정기결제', when: u.diff === 0 ? '오늘' : 'D-' + u.diff, act: 'sub', id: u.id }));
   { const nm = window.AppSync && window.AppSync.newMonth ? window.AppSync.newMonth() : ''; if (nm) L.push({ now: 1, pri: 0, d: -2, ic: '📅', title: '회의비: ' + nm, sub: '', when: '새 달', act: 'meeting' }); }
-  Life.overduePlans(Q.meets, t).forEach(m => L.push({ now: 1, pri: 0, d: -1, ic: '👥', title: meetNames(m) + ' — 지난 예약', sub: '만났는지 확인해 주세요', when: m.date.slice(5).replace('-', '/'), act: 'people' }));
-  Life.upcomingPlans(Q.meets, t).filter(m => Life.dd(t, m.date) <= 7).forEach(m => { const d = Life.dd(t, m.date); L.push({ pri: d <= 1 ? 0 : 1, d, ic: '👥', title: meetNames(m), sub: '만남 예약', when: d === 0 ? '오늘' : 'D-' + d, act: 'people' }); });
-  Life.dueList(Q.people, Q.meets, Q.cfg, t).filter(x => x.state === 'over').slice(0, 3).forEach(x => L.push({ pri: 1, d: 99, ic: '🙂', title: x.p.name + ' — 만난 지 ' + x.since + '일', sub: '연락할 때가 됐어요 (주기 ' + x.cycle + '일) · 예약이 있으면 나오지 않아요', when: '연락', act: 'people', pid: x.p.id }));
+  const pp = navVisible('people');   // 인맥을 숨기면 만남·연락 알림도 빠짐
+  if (pp) Life.overduePlans(Q.meets, t).forEach(m => L.push({ now: 1, pri: 0, d: -1, ic: '👥', title: meetNames(m) + ' — 지난 예약', sub: '만났는지 확인해 주세요', when: m.date.slice(5).replace('-', '/'), act: 'people' }));
+  if (pp) Life.upcomingPlans(Q.meets, t).filter(m => Life.dd(t, m.date) <= 7).forEach(m => { const d = Life.dd(t, m.date); L.push({ pri: d <= 1 ? 0 : 1, d, ic: '👥', title: meetNames(m), sub: '만남 예약', when: d === 0 ? '오늘' : 'D-' + d, act: 'people' }); });
+  if (pp) Life.dueList(Q.people, Q.meets, Q.cfg, t).filter(x => x.state === 'over').slice(0, 3).forEach(x => L.push({ pri: 1, d: 99, ic: '🙂', title: x.p.name + ' — 만난 지 ' + x.since + '일', sub: '연락할 때가 됐어요 (주기 ' + x.cycle + '일) · 예약이 있으면 나오지 않아요', when: '연락', act: 'people', pid: x.p.id }));
   { const sk = skDueList(), by = {}; sk.forEach(x => { (by[x.date] = by[x.date] || []).push(x); });   // 피부 시술 예정: 같은 날 3건 이상이면 한 줄로
     const put = (d, title, sub, id) => L.push({ now: d <= 0, pri: d <= 0 ? 0 : 1, d, ic: '💆', title, sub, when: d === 0 ? '오늘' : d > 0 ? 'D-' + d : -d + '일 지남', act: 'skin', id });
     Object.keys(by).sort().forEach(k => { const g = by[k]; if (g.length >= 3) put(g[0].d, '피부 시술 ' + g.length + '건', g.map(x => x.name).join(' · '), ''); else g.forEach(x => put(x.d, x.name, '피부 시술 예정 · ' + Cyc.cycLabel(x.cyc) + '마다', x.id)); }); }
@@ -10278,7 +10207,7 @@ function uxReview(){
     const net = Med.oop(MD.items, MD.claims, MD.cfg), mo = m => { let v = 0, n = 0, est = false; MD.items.forEach(i => { if (i.date.slice(0, 7) === m && net[i.id]) { v += net[i.id].oop; n++; if (!net[i.id].sure) est = true; } }); return { v, n, est }; }, m1 = mo(mk), m0 = mo(pm);
     if (m1.n || m0.n) rows.push(['의료비 실부담', won(m1.v) + (m1.est ? ' (예상 포함)' : ''), won(m0.v) + (m0.est ? ' (예상 포함)' : ''), '진료 ' + m1.n + '건']);
     const c1 = Life.monthCount(Q.meets, mk), c0 = Life.monthCount(Q.meets, pm), e1 = Life.energyShares(Q.meets, mk + '-01', mk + '-31');
-    if (c1 || c0) rows.push(['만남', c1 + '번' + (Q.cfg.target > 0 ? ' / 목표 ' + Q.cfg.target : ''), c0 + '번', e1.charge + e1.normal + e1.drain ? '충전 ' + e1.charge + ' · 방전 ' + e1.drain : '']);
+    if (navVisible('people') && (c1 || c0)) rows.push(['만남', c1 + '번' + (Q.cfg.target > 0 ? ' / 목표 ' + Q.cfg.target : ''), c0 + '번', e1.charge + e1.normal + e1.drain ? '충전 ' + e1.charge + ' · 방전 ' + e1.drain : '']);
     const sk1 = SK.sessions.filter(x => x.date.slice(0, 7) === mk).length, sk0 = SK.sessions.filter(x => x.date.slice(0, 7) === pm).length;
     if (sk1 || sk0) rows.push(['피부 시술', sk1 + '회', sk0 + '회', '']);
     const pr = m => { let v = 0, n = 0; SH.items.forEach(i => { if (i.status === 'sold' && String(i.saleDate || '').slice(0, 7) === m) { const p = Shop.itemProfit(i); if (p !== null) { v += p; n++; } } }); return { v, n }; }, p1 = pr(mk), p0 = pr(pm);
@@ -10296,7 +10225,7 @@ function uxTiles(){
   part('meeting', () => { const m = window.AppMeeting.summary(), rem = m.budget - m.spent; return m.budget > 0 ? tile('meeting', rem >= 0 ? '회의비 남음' : '회의비 초과', won(Math.abs(rem)), '<div class="td-bar' + (rem < 0 ? ' warn' : '') + '"><i style="width:' + Math.min(100, Math.round(m.spent / m.budget * 100)) + '%"></i></div>') : tile('meeting', '이번 달 회의비', won(m.spent), '<span>예산이 아직 없어요</span>'); });
   part('med', () => { const net = Med.oop(MD.items, MD.claims, MD.cfg), al = Med.alerts(MD.items, MD.claims, MD.cfg, t), n = al.coNone.length + al.insNone.length, w = MD.claims.filter(c => c.st !== 'paid' && c.ids.some(mdItem)).length;
     return tile('med', '받을 의료비', won(mdRows().reduce((a, r) => a + (net[r.it.id] ? uxMedMoney(r.s, net[r.it.id]).wait : 0), 0)), '<span>신청 전 ' + n + ' · 입금 대기 ' + w + '건</span>'); });
-  part('leave', () => { const y = LvCalc.yearOf(t), left = lvTotal(y) - lvUsedYear(y) - lvSchedYear(y), nx = LV.items.filter(r => r.date >= t).sort((a, b) => a.date.localeCompare(b.date))[0]; return tile('leave', '남은 연차', left + '일', '<span>' + (!nx ? '예정 없음' : nx.date === t ? '오늘 ' + (nx.days < 1 ? '반차' : '연차') + '예요' : '다음 ' + nfMd(nx.date) + (nx.days < 1 ? ' 반차' : '')) + '</span>'); });
+  if (navVisible('leave')) part('leave', () => { const y = LvCalc.yearOf(t), left = lvTotal(y) - lvUsedYear(y) - lvSchedYear(y), nx = LV.items.filter(r => r.date >= t).sort((a, b) => a.date.localeCompare(b.date))[0]; return tile('leave', '남은 연차', left + '일', '<span>' + (!nx ? '예정 없음' : nx.date === t ? '오늘 ' + (nx.days < 1 ? '반차' : '연차') + '예요' : '다음 ' + nfMd(nx.date) + (nx.days < 1 ? ' 반차' : '')) + '</span>'); });
   part('sub', () => { const mk = t.slice(0, 7), pm = Life.payMap(SB.pays), x = Life.monthTotals(SB.items, pm, mk, SB.cfg.costIsNet), act = SB.items.filter(i => i.active !== false); return tile('sub', '이번 달 구독·보험', won(x.net), '<span>결제 확인 ' + act.filter(i => (pm[pk(i.id, mk)] || {}).done).length + ' / ' + act.length + '</span>'); });
   return o;
 }
@@ -10307,12 +10236,12 @@ function renderToday(quiet){
     show.map(x => '<div class="ux-todo"><button type="button" class="td-row" data-ux="sel" data-k="' + esc(x.k) + '"><span class="tx"><b>' + esc(x.t) + '</b><i>' + esc(x.s) + '</i></span></button><button type="button" class="pc-btn small" data-ux="' + (x.q ? 'quick' : 'sel') + '" data-k="' + esc(x.k) + '">' + (x.q || '확인') + '</button></div>').join('') +
     (now.length > 3 ? '<button type="button" class="ux-more" data-ux="more">' + (uxMore ? '접기' : (now.length - 3) + '개 더 보기') + '</button>' : '') + (now.length ? '' : '<p class="td-note">확인할 것이 없어요. 편안한 하루 보내세요.</p>') + '</div>';
   if (on('timeline')) a += tlCardHtml();
-  { const kinds = Object.keys(GD_KINDS).filter(k => GD.items.some(i => i.kind === k)).slice(0, 4); if (on('guide') && kinds.length) a += '<div class="ux-card ux-gd"><span>가이드</span><div>' + kinds.map(k => '<button type="button" class="pc-btn small" data-ux="guide" data-k="' + esc(k) + '">' + esc(uxTxt(GD_KINDS[k])) + '</button>').join('') + '</div></div>'; }
+  { const kinds = Object.keys(GD_KINDS).filter(k => GD.items.some(i => i.kind === k)).slice(0, 4); if (on('guide')) a += '<div class="ux-card ux-gd"><span>가이드</span><div>' + kinds.map(k => '<button type="button" class="pc-btn small" data-ux="guide" data-k="' + esc(k) + '">' + esc(uxTxt(GD_KINDS[k])) + '</button>').join('') + '<button type="button" class="pc-btn small" data-ux="gdedit">✎ 전체·수정</button></div></div>'; }
   { const row = x => x.act === 'cal' ? agRow(x) : '<div class="ux-todo"><button type="button" class="td-row' + (x.pri ? ' soon' : '') + '" data-td="go" data-act="' + x.act + '" data-id="' + esc(x.pid ? '' : x.id || '') + '"><span class="tx"><b>' + esc(x.title) + '</b>' + (x.sub ? '<i>' + esc(x.sub) + '</i>' : '') + '</span><span class="dd">' + esc(x.when) + '</span></button>' + (x.pid ? '<button type="button" class="pc-btn small" data-td="snz" data-id="' + esc(x.pid) + '">미루기</button>' : '') + '</div>';
     const hid = agHiddenN(), ca = agCache().cal || {}, cal = agCfg().calOn ? '<p class="td-note' + (ca.err ? ' td-warn' : '') + '">캘린더 ' + (ca.at ? agFmtAt(ca.at) + ' 기준' : '아직 불러오지 못했어요') + (ca.err ? ' · 불러오기 실패(' + esc(ca.err) + ') — 지난 일정이 보일 수 있어요' : '') + ' · <button type="button" class="pc-btn small" data-ag="refresh" data-id="cal">새로고침</button></p>' : '';
     if (soon.length || hid || cal) a += uxFold('soon', '곧 다가오는 일' + (soon.length ? ' <small>' + soon.length + '건</small>' : ''), (soon.map(row).join('') || '<p class="td-note">일주일 안에 다가오는 일이 없어요.</p>') + (hid ? '<p class="td-note">숨긴 캘린더 일정 ' + hid + '건 · <button type="button" class="pc-btn small" data-ag="undo">다시 보기</button></p>' : '') + cal); }
   const tiles = uxTiles(), strip = x => x.replace(/<!--c:\w+-->/g, ''), rv = (on('direction') ? strip(dirCardHtml()) : '') + (on('review') ? strip(uxReview()) : '');
-  const folds = { review: rv ? uxFold('review', '이번 달 돌아보기', rv) : '', assets: on('assets') && agMoneyCard() ? uxFold('assets', '자산 합계', strip(agMoneyCard())) : '', body: on('body') && agBodyCard() ? uxFold('body', '오늘 체중 · 식단', strip(agBodyCard())) : '' };
+  const folds = { review: rv ? uxFold('review', '이번 달 돌아보기', rv) : '' };
   const ts = full.filter(k => tiles[k] && on(k)).map(k => tiles[k]).join('');
   const b = (sel ? '<div class="ux-card ux-wide">' + uxDetail(sel) + '</div>' : '') + (ts ? '<div class="ux-tiles">' + ts + '</div>' : '') + full.map(k => folds[k] || '').join('');
   $('td-body').innerHTML = '<div class="ux-cols"><div class="ux-col">' + a + '</div><div class="ux-col">' + b + '</div></div>';
@@ -10448,8 +10377,8 @@ const autoIn = $('autoBackupToggle'); if (autoIn) autoIn.addEventListener('chang
 let mode = 'meeting';
 const MODE_VIEWS = { today: 'todayView', meeting: 'mtgView', price: 'priceView', shop: 'shopView', sub: 'subView', car: 'carView', leave: 'leaveView', people: 'peopleView', skin: 'skinView', manual: 'skinView', med: 'medView', pay: 'payView', guide: 'guideView', coupon: 'couponView' };
 function setMode(m){
-  if (!MODE_VIEWS[m] || !navVisible(m)) m = firstVisibleMode();
-  mode = m; { const g = groupOf(m); if (g) lastIn[g.g] = m; }
+  if (!MODE_VIEWS[m]) m = firstVisibleMode();
+  mode = m; { const g = groupOf(m); if (g) lastIn[g.g] = menuKey(m); }
   { const vid = MODE_VIEWS[m]; Object.keys(MODE_VIEWS).forEach(k => { $(MODE_VIEWS[k]).hidden = MODE_VIEWS[k] !== vid; }); }
   if (m === 'skin' || m === 'manual') { skTab = m; try { localStorage.setItem('sk_tab_v1', skTab); } catch (er) { /* 무시 */ } }
   markNav(); $('quickFab').hidden = !NAV.fab || m === 'guide';
@@ -10478,6 +10407,7 @@ function renderAll(){
   else if (mode === 'coupon') renderCoupon();
   else if (mode === 'today') renderToday();
   else if (mode === 'meeting') uxMtgExtra();
+  if (mode !== 'today' && $('drawer').classList.contains('show')) uxSetRender(true);   // 설정에서 처리·되돌리기 한 결과를 바로 반영
   syncNote(); renderGlobal();
 }
 
@@ -10554,10 +10484,9 @@ function uxNow(){
       acts: [['썼어요', () => { const snap = { used: c.used, usedAt: c.usedAt, calPending: true }; cpToggleUsed(c.id); uxUndo('쓴 쿠폰으로 옮겼어요', () => CP.items.find(x => x.id === c.id), snap, cpSave); }], ['쿠폰 자세히', () => openCoupon(c.id)]] }); }));
   if (on('tasks')) part(() => skDueList().filter(x => x.d <= 0).forEach(x => { const it = SK.items.find(i => i.id === x.id), st = Skin.stats(it, SK.sessions);
     L.push({ k: 'skin:' + x.id, t: x.name, s: '피부 시술 · ' + whenTxt(x.d), big: it.open ? '' : st.remain + '회 남음', d: (st.last ? '마지막으로 받은 날은 ' + md(st.last) + ', ' : '') + '정한 주기는 ' + Cyc.cycLabel(x.cyc) + '이에요.', acts: [['오늘 받았어요', () => uxSkinDone(x.id)], ['날짜 고르기', () => { setMode('skin'); openSkin(x.id); }], ['피부관리 열기', () => setMode('skin')]] }); }));
-  if (on('tasks')) part(() => Life.overduePlans(Q.meets, t).forEach(m => { const get = () => Q.meets.find(x => x.id === m.id), snap = { st: m.st };
+  if (on('tasks') && navVisible('people')) part(() => Life.overduePlans(Q.meets, t).forEach(m => { const get = () => Q.meets.find(x => x.id === m.id), snap = { st: m.st };
     L.push({ k: 'meet:' + m.id, t: meetNames(m) + ' 만남 확인', s: md(m.date) + ' 예약이 지났어요', d: [m.type, m.place, m.memo].filter(Boolean).join(' · '), acts: [['만났어요', () => { planDone(m.id); uxUndo('만남 이력으로 옮겼어요', get, snap, qSave); }], ['취소됐어요', () => { planCancel(m.id); uxUndo('취소로 정리했어요', get, snap, qSave); }], ['날짜 바꾸기', () => openMeet(m.id, null)]] }); }));
   if (on('tasks')) part(() => Shop.dueBenefits(SH.items, t).forEach(b => L.push({ k: 'ben:' + b.id + ':' + b.k, t: b.name + ' 혜택 받는 날', s: b.item, big: won(b.amount), d: b.item + ' · 지급일 ' + md(b.date), acts: [['받았어요', () => { const f = b.k + 'done', get = () => SH.items.find(x => x.id === b.id), snap = {}; snap[f] = get()[f]; toggleBenefitDone(b.id, b.k); uxUndo('받음 완료로 표시했어요', get, snap, sSave); }], ['품목 열기', () => gotoShop(b.id)]] })));
-  if (on('confirm')) part(() => CF.items.filter(x => x.status === 'pending').forEach(x => L.push({ k: 'cf:' + x.id, t: x.text, s: 'Claude가 확인을 부탁했어요', d: '누르면 다음 백업 때 Claude에게 전해져요.', acts: [['정상이에요', () => uxCfDone(x.id, false)], ['이상해요', () => uxCfDone(x.id, true)]] })));
   part(() => CG.items.filter(e => !e.seen).forEach(e => { const x = clgText(e), ok = un => { if (un) { if (!clgUndo(e)) return; e.undone = true; } e.seen = true; e.u = nowIso(); clgSave(); changed(); renderAll(); if (un) toast('되돌렸어요. 캘린더 일정도 다음 백업 때 다시 맞춰져요.'); };
     L.push({ k: 'clg:' + e.id, t: x.h, s: '캘린더에서 바뀌었어요', d: x.s, q: '확인', acts: [['확인했어요', () => ok(false)]].concat((e.act === 'del' || e.act === 'move') && e.before ? [['되돌리기', () => ok(true)]] : []) }); }));
   part(() => { const v = bkView(); if (!v || (v.dot !== 'warn' && v.k !== 'none')) return; const key = 'ux:' + v.k + (v.k === 'none' ? '' : ':' + t); if (dismissed(key)) return;
@@ -10572,15 +10501,17 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-ux]'); if (!b) return; const a = b.dataset.ux, k = b.dataset.k;
   if (a === 'more') { uxMore = !uxMore; renderToday(true); return; }
   if (a === 'guide') { openQuick(k); return; }
+  if (a === 'gdedit') { gdFilter = k || 'all'; $('quickSheet').hidden = true; setMode('guide'); return; }
   if (a === 'add') { $('ux-add-dlg').close(); if (k === 'coupon') openCoupon(null); else if (k === 'rm') { rmOpen(); rmForm(null); } else tdGo(k); return; }
   if (a === 'cut') { if (uxCut.has(k)) uxCut.delete(k); else uxCut.add(k); uxCutRender(); return; }
   if (a === 'shall') { uxShAll = true; renderShop(); return; }
+  if (a === 'cfok' || a === 'cfbad') { uxCfDone(k, a === 'cfbad'); return; }
   const x = uxNow().find(y => y.k === k); if (!x) { renderAll(); return; }
   if (a === 'sel') { if (uxWide()) { uxSel = k; renderToday(true); } else { $('ux-dlg-body').innerHTML = uxDetail(x); $('undo-bar').hidden = true; $('ux-dlg').showModal(); } return; }
   if (a === 'do' || a === 'quick') { if ($('ux-dlg').open) $('ux-dlg').close(); x.acts[a === 'do' ? Number(b.dataset.i) : 0][1](); if (mode === 'today') renderToday(true); }
 });
 ['ux-dlg', 'ux-add-dlg'].forEach(id => $(id).addEventListener('click', e => { if (e.target === $(id)) $(id).close(); }));   // 바깥을 누르면 닫힘
-$('uxAdd').addEventListener('click', () => $('ux-add-dlg').showModal());
+$('uxAdd').addEventListener('click', () => { $('ux-add-dlg').querySelector('[data-k="qk-meet"]').hidden = !navVisible('people'); $('ux-add-dlg').showModal(); });
 /* 접어 두기: 접은 상태를 이 기기에 기억 */
 document.addEventListener('toggle', e => { const d = e.target, k = d && d.dataset && d.dataset.uxf; if (!k) return; UXF[k] = d.open; try { localStorage.setItem('ux_fold_v1', JSON.stringify(UXF)); } catch (er) { /* 무시 */ } }, true);
 document.querySelectorAll('details[data-uxf]').forEach(d => { if (d.dataset.uxf in UXF) d.open = !!UXF[d.dataset.uxf]; });
@@ -10631,6 +10562,9 @@ function uxSetRender(quiet){
   const box = $('ux-set'), act = document.activeElement;
   if (quiet === true && act && act.closest && act.closest('#ux-set .td-ag, #ux-set .td-cfg') && /INPUT|TEXTAREA/.test(act.tagName)) return;   // 입력 중이면 자동 갱신으로 다시 그리지 않음
   const keep = [...box.querySelectorAll('details[open]')].map(d => d.className); let h = '';
+  // Claude 확인함(2026-12-27 오늘 화면에서 옮김 — 오늘 배지에는 세지 않음)
+  const cfs = CF.items.filter(x => x.status === 'pending');
+  if (cfs.length) h += '<div class="td-card td-cf"><h3>Claude 확인함 ' + cfs.length + '건</h3>' + cfs.map(x => '<div class="ux-todo"><span class="tx">' + esc(x.text) + '</span><button type="button" class="pc-btn small" data-ux="cfok" data-k="' + esc(x.id) + '">정상</button><button type="button" class="pc-btn small" data-ux="cfbad" data-k="' + esc(x.id) + '">이상해요</button></div>').join('') + '<p class="td-note">누르면 다음 백업 때 Claude에게 전해져요.</p></div>';
   // 백업 · 저장공간
   const A = window.AppSync, st = storageInfo();
   if (A) {
@@ -10991,11 +10925,12 @@ $('quickSheet').addEventListener('click', e => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('quickSheet').hidden = true; });
 $('quickFab').addEventListener('click', () => openQuick());
 $('nav-fab').addEventListener('change', e => { NAV.fab2 = e.target.checked; NAV = navNorm(NAV); navSave(); renderNav(); });
-$('nav-hide-coupon').addEventListener('change', e => {
-  NAV.hidden = e.target.checked ? NAV.hidden.filter(k => k !== 'coupon') : NAV.hidden.concat('coupon');
-  NAV = navNorm(NAV); navSave(); renderNav();
-  if (!navVisible('coupon') && mode === 'coupon') setMode(firstVisibleMode());
-});
+document.querySelectorAll('[data-navshow]').forEach(c => c.addEventListener('change', () => {
+  const k = c.dataset.navshow;
+  NAV.hidden = c.checked ? NAV.hidden.filter(x => x !== k) : NAV.hidden.concat(k);
+  NAV = navNorm(NAV); navSave(); renderNav(); renderSetCfg();
+  if (!navVisible(k) && mode === k) setMode('today'); else renderAll();
+}));
 $('start-mode').addEventListener('change', e => { try { localStorage.setItem(START_KEY, e.target.value); } catch (er) { /* 무시 */ } toast('다음에 앱을 열 때부터 적용돼요.'); });
 $('set-rm-open').addEventListener('click', () => { $('drawerClose').click(); rmOpen(); });
 $('set-rm-notify').addEventListener('click', () => { rmToggleNotify(); setTimeout(renderSetCfg, 600); });
@@ -11006,6 +10941,8 @@ $('skinView').addEventListener('click', e => {
   skTab = t.dataset.t === 'manual' ? 'manual' : 'skin'; try { localStorage.setItem('sk_tab_v1', skTab); } catch (er) { /* 무시 */ }
   renderSkin();
 });
+$('md-manual').addEventListener('click', () => setMode('manual'));
+$('mp-back').addEventListener('click', () => setMode('med'));
 $('mp-panel').addEventListener('click', e => {
   const el = e.target.closest('[data-mp]'); if (!el) return;
   const a = el.dataset.mp;
@@ -11180,7 +11117,7 @@ setTimeout(() => { try { const L = rpLoad(); if (!L.length || Date.now() - Date.
 migrateQ(); migrateR(); migrateS(); migrateT(); migrateU(); migrateV(); migrateW(); migrateX(); migrateY(); migrateZ(); migrateAA(); migrateAB(); migrateAC(); migrateAD(); migrateAE(); migrateAF(); migrateAG(); migrateAH(); migrateAI(); try { mpAlertSync(); mpbSync(); carAlertSync(); rsAlertSync(); sbEndSync(); } catch (e) { /* 무시 */ }
 rmPurge();
 let startMode = 'today';
-try { const st = localStorage.getItem(START_KEY), v = st === null ? 'today' : (st && st !== 'last' && MODE_VIEWS[st] ? st : localStorage.getItem(MODE_KEY)); startMode = MODE_VIEWS[v] ? v : 'today'; } catch (e) { /* 기본값 */ }
+try { const st = localStorage.getItem(START_KEY), v = st === null ? 'today' : (st && st !== 'last' && MODE_VIEWS[st] ? st : localStorage.getItem(MODE_KEY)); startMode = MODE_VIEWS[v] && navVisible(v) ? v : 'today'; } catch (e) { /* 기본값 */ }
 setMode(startMode);
 try { rcInit(); } catch (e) { /* 공유 받기 오류가 앱을 막지 않게 */ }
 })();
