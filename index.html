@@ -1045,6 +1045,11 @@ body{ word-break:keep-all; font-variant-numeric:tabular-nums; padding-bottom:cal
 .cr-hero, .cr-hero .l, .cr-hero .sub{ color:var(--text-dim); } .cr-hero .v, .cr-hero b{ color:var(--text); }
 .wrap > .strip > .scard:last-child:nth-child(odd), .ux-col > .strip > .scard:last-child:nth-child(odd), .ux-fold .strip > .scard:last-child:nth-child(odd){ grid-column:1/-1; }
 @media (prefers-reduced-motion:reduce){ .ux-i, .td-bar i{ transition:none; } }
+/* 피부과 예약 이력(2026-12-27) */
+.skr-row{ padding:8px 0; } .skr-row + .skr-row{ border-top:1px solid var(--line); }
+.skr-top{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.skr-row.off .skr-top b{ text-decoration:line-through; color:var(--ink2); }
+.skr-text{ white-space:pre-wrap; word-break:break-all; }
 </style>
 </head>
 <body>
@@ -1386,6 +1391,8 @@ body{ word-break:keep-all; font-variant-numeric:tabular-nums; padding-bottom:cal
   <details class="ux-fold" data-uxf="sksum"><summary><span>결제 · 남은 횟수 합계</span></summary><div class="strip" id="sk-summary"></div></details>
   <div class="sectionhead"><h3>멤버십 적립금</h3><span class="sh-hbtns"><button class="pc-btn small primary" data-sk="mem-add">+ 멤버십 추가</button></span></div>
   <div id="sk-mem-list"></div>
+  <div class="sectionhead"><h3>예약 이력</h3><span class="ux-lab" id="sk-resv-at"></span></div>
+  <div id="sk-resv"></div>
   </div><div class="ux-col">
   <div class="sectionhead"><h3>피부관리 패키지</h3><span class="sh-hbtns"><button class="pc-btn small" data-fold="sk" id="fold-sk">▾ 접기</button><button class="pc-btn small primary" data-sk="add">+ 관리 추가</button></span></div>
   <div id="sk-fold">
@@ -4392,9 +4399,9 @@ document.addEventListener('click', e => {   // 메모: 2줄로 줄여 보이다�
   const m = e.target.closest && e.target.closest('.mx'); if (!m) return;
   if (m.classList.contains('open') || m.scrollHeight > m.clientHeight + 1) { m.classList.toggle('open'); e.stopPropagation(); e.preventDefault(); }
 }, true);
-const APP_BUILD_VERSION = '2026-12-27-e (숨긴 연차는 오늘 일정 줄에서도 뺌, Code.gs v46과 짝)';
+const APP_BUILD_VERSION = '2026-12-27-f (피부과 예약 이력, Code.gs v46과 짝 · 머니트레일 서버 2026-12-27a와 짝)';
 window.APP_BUILD_VERSION = APP_BUILD_VERSION;
-const APP_RECENT = ['연차를 숨긴 기기에서는 오늘 일정의 “오늘 연차” 줄도 안 나와요. 설정에서 연차를 켜면 다시 보여요.','메뉴를 오늘 · 돈 · 건강 · 쇼핑 4개로 줄였어요. 도수치료는 의료비 안의 버튼으로, 인맥·연차·가이드·쿠폰은 설정 › 보이는 기능 선택에서 켜요. Claude 확인함은 설정으로 옮겼어요.','앱 아이콘을 파란 고리와 체크 모양으로 바꿨어요.','화면을 새로 정리했어요. 메뉴는 오늘 · 돈 · 건강 · 쇼핑 · 생활 5개, 폰을 펼치면 두 칸으로 보여요. 기록과 계산은 그대로예요.','오늘 화면은 「지금 할 것」부터 보여요. 누르면 그 자리에서 처리하고, 잘못 눌러도 되돌릴 수 있어요.','백업 · 데이터 점검 · 연결 설정 · 다크 모드는 오른쪽 위 설정으로 모았어요. 예전 바이올렛 색은 설정 → 앱 스타일에서 고를 수 있어요.','🏥 통장 입금 캡처를 Claude 채팅에 올리면 의료비 신청이 「입금 확인」으로 바뀌어요. 금액이 안 맞거나 신청을 못 찾으면 넣지 않고 오늘 화면 확인함에 알려 드려요.','💳 해외 카드 문자에서 루피(LKR)와 "10.36(EUR)" 같은 표기도 읽어요.','🤖 Claude가 작업 뒤 "폰에서 확인해 주세요"라고 부탁하던 항목이 이제 오늘 화면 "Claude 확인함" 카드에 모여요. [정상]·[이상해요]를 누르면 다음 백업 때 Claude에게 결과가 전해져요.','📅 캘린더에서 앱이 만든 일정(인맥 예약·연차 알림·알림)을 옮기거나 지우면 앱 기록도 따라 바뀌어요. 오늘 화면에서 무엇이 바뀌었는지 보고 되돌릴 수 있어요.'];
+const APP_RECENT = ['건강 › 피부에 「예약 이력」이 생겼어요. 피부과 예약·변경·취소 알림을 최신순으로 보여 줘요(시술 횟수는 그대로).','연차를 숨긴 기기에서는 오늘 일정의 “오늘 연차” 줄도 안 나와요. 설정에서 연차를 켜면 다시 보여요.','메뉴를 오늘 · 돈 · 건강 · 쇼핑 4개로 줄였어요. 도수치료는 의료비 안의 버튼으로, 인맥·연차·가이드·쿠폰은 설정 › 보이는 기능 선택에서 켜요. Claude 확인함은 설정으로 옮겼어요.','앱 아이콘을 파란 고리와 체크 모양으로 바꿨어요.','화면을 새로 정리했어요. 메뉴는 오늘 · 돈 · 건강 · 쇼핑 · 생활 5개, 폰을 펼치면 두 칸으로 보여요. 기록과 계산은 그대로예요.','오늘 화면은 「지금 할 것」부터 보여요. 누르면 그 자리에서 처리하고, 잘못 눌러도 되돌릴 수 있어요.','백업 · 데이터 점검 · 연결 설정 · 다크 모드는 오른쪽 위 설정으로 모았어요. 예전 바이올렛 색은 설정 → 앱 스타일에서 고를 수 있어요.','🏥 통장 입금 캡처를 Claude 채팅에 올리면 의료비 신청이 「입금 확인」으로 바뀌어요. 금액이 안 맞거나 신청을 못 찾으면 넣지 않고 오늘 화면 확인함에 알려 드려요.','💳 해외 카드 문자에서 루피(LKR)와 "10.36(EUR)" 같은 표기도 읽어요.','🤖 Claude가 작업 뒤 "폰에서 확인해 주세요"라고 부탁하던 항목이 이제 오늘 화면 "Claude 확인함" 카드에 모여요. [정상]·[이상해요]를 누르면 다음 백업 때 Claude에게 결과가 전해져요.','📅 캘린더에서 앱이 만든 일정(인맥 예약·연차 알림·알림)을 옮기거나 지우면 앱 기록도 따라 바뀌어요. 오늘 화면에서 무엇이 바뀌었는지 보고 되돌릴 수 있어요.'];
 const APP_NAME = '마이라이프';
 const $ = id => document.getElementById(id);
 const PRICE_KEY = 'price_check_app_v2', SHOP_KEY = 'shopping_history_app_v1', MODE_KEY = 'app_mode_v1', NOTIFY_KEY = 'shopping_notify_v1';
@@ -6638,7 +6645,7 @@ function delMem(){
 }
 function renderSkin(){
   foldApply(); skTabApply(); if (skTab === 'manual') { renderManual(); return; }
-  renderSkinMem(); uxSkinDays();
+  renderSkinMem(); uxSkinDays(); skResvRender(); skResvFetch();
   const items = SK.items, ses = SK.sessions, sm = Skin.summarize(items, ses), ms0 = Skin.memSummarize(SK.mems, SK.uses);
   $('sk-summary').innerHTML = '<div class="scard"><div class="l">총 결제금</div><div class="v tabular">' + won(sm.cost) + '</div><div class="sub">패키지 ' + sm.count + '개</div></div>' +
     '<div class="scard"><div class="l">진행중 · 남은 횟수</div><div class="v tabular" style="color:var(--accent-ink)">' + sm.active + '개 · ' + sm.remain + '회</div></div>' +
@@ -6668,6 +6675,40 @@ function renderSkin(){
   $('sk-list').innerHTML = rows.length ? live.map(skCard).join('') + (used.length ? uxFold('skdone', '다 쓴 패키지 <small>' + used.length + '개</small>', used.map(skCard).join('')) : '') : '<div class="empty">' + (items.length ? '조건에 맞는 관리가 없어요.' : '아직 등록된 관리가 없어요. “+ 관리 추가”로 시작해 보세요.') + '</div>';
   const dl = $('sk-clinic-list'), cl = []; items.forEach(i => { if (i.clinic && cl.indexOf(i.clinic) < 0) cl.push(i.clinic); }); dl.innerHTML = cl.map(c => '<option value="' + esc(c) + '">').join('');
   const fl = Skin.FUNCS.concat(funcs.filter(f => Skin.FUNCS.indexOf(f) < 0)); $('sk-func-list').innerHTML = fl.map(f => '<option value="' + esc(f) + '">').join('');
+}
+/* 예약 이력(2026-12-27): 머니트레일 서버가 받은 피부과 예약·변경·취소 알림(지우지 않는 시트 HospitalLog)을 카드 알림과 같은 요약 연결로 읽어 보여 주기만 한다.
+   시술 횟수는 건드리지 않음. skin_resv_v1 = 이 기기 보관본(동기화 안 함, 원본은 서버) */
+const SKR_KEY = 'skin_resv_v1';
+let skrBusy = false, skrTry = 0, skrErr = '';
+function skResvCache(){ try { const o = JSON.parse(localStorage.getItem(SKR_KEY) || 'null'); return o && Array.isArray(o.items) ? o : null; } catch (e) { return null; } }
+function skResvRow(x){
+  const s = String(x.start || ''), wd = s ? '일월화수목금토'[new Date(s.slice(0, 10) + 'T00:00:00Z').getUTCDay()] : '', off = x.status === '취소', chk = x.status === '확인 필요';
+  return '<div class="skr-row' + (off ? ' off' : '') + '"><div class="skr-top"><b>' + (s ? esc(s.slice(0, 10).replace(/-/g, '.') + ' (' + wd + ') ' + s.slice(11, 16)) : '일시를 못 읽음') + '</b>' +
+    '<span class="sk-badge' + (off || chk ? ' over' : '') + '">' + esc(x.status) + '</span></div>' +
+    '<div class="sk-meta">' + esc(x.clinic || '') + (x.kind ? ' · ' + esc(x.kind) : '') + ' · ' + esc(String(x.at || '').slice(5, 16).replace('-', '/')) + ' 받음</div>' +
+    (chk && x.text ? '<div class="sk-meta skr-text">' + esc(x.text) + '</div>' : '') + '</div>';
+}
+function skResvRender(){
+  const box = $('sk-resv'); if (!box) return;
+  const c = agCfg(), d = skResvCache(), items = d ? d.items : [], n = d ? Number(d.check) || 0 : 0;
+  $('sk-resv-at').textContent = n ? '확인 필요 ' + n + '건' : '';
+  if (!d && !(c.moneyUrl && c.moneyKey)) { box.innerHTML = '<div class="empty">머니트레일 연결(설정 › 캘린더 · 요약 연결 설정)이 있는 기기에서 보여요.</div>'; return; }
+  const note = skrErr ? '<div class="sk-meta">새로 받지 못했어요: ' + esc(skrErr) + '</div>' : '';
+  if (!items.length) { box.innerHTML = '<div class="empty">' + (d ? '아직 쌓인 예약 알림이 없어요.' : '불러오는 중…') + '</div>' + note; return; }
+  box.innerHTML = '<div class="ux-card">' + items.slice(0, 5).map(skResvRow).join('') + '</div>' +
+    (items.length > 5 ? uxFold('skresv', '지난 이력 <small>' + (items.length - 5) + '건</small>', items.slice(5).map(skResvRow).join('')) : '') + note;
+}
+async function skResvFetch(){
+  const c = agCfg();
+  if (!c.moneyUrl || !c.moneyKey || skrBusy || Date.now() - skrTry < 3 * 60 * 1000) return;
+  skrBusy = true; skrTry = Date.now();
+  try {
+    const j = await agGet(c.moneyUrl + '?action=hospitalHist&key=' + encodeURIComponent(c.moneyKey));
+    if (!j || j.ok !== true || !Array.isArray(j.items)) throw new Error((j && j.error) || '응답 이상');
+    skrErr = '';
+    try { localStorage.setItem(SKR_KEY, JSON.stringify({ items: j.items, check: j.check || 0 })); } catch (e) { /* 저장 공간 부족: 화면은 다음에 다시 받음 */ }
+  } catch (e) { skrErr = String(e && e.message || e).slice(0, 60); }
+  finally { skrBusy = false; skResvRender(); }
 }
 // 회차 체크 칸: 이미 받은 칸(날짜 있는 것은 눌러서 취소, 날짜 모르는 이전 분은 회색)과 남은 칸(눌러서 오늘 날짜로 체크)
 function skChecks(i, t){
