@@ -74,18 +74,6 @@
           "type": "image/png"
         }
       ]
-    },
-    {
-      "name": "만남 기록",
-      "short_name": "만남",
-      "url": "./?go=meet",
-      "icons": [
-        {
-          "src": "icon-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
     }
   ]
 }
