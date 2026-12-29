@@ -864,6 +864,33 @@ try {
     add('캘린더 반영 요청 글: 중복 금지 안내·예약과 예정일 구분', [true, true, true], [/이미 있으면 새로 만들지 말고/.test(tx), tx.includes('- 2027-03-12 (금) 15:00 · 가짜의원 예약 [병원 예약]'), tx.includes('- 2027-03-20 (토) 종일 · 가짜시술 [주기로 계산한 예정일, 병원 예약 아님]')]);
   }
 }
+/* ===== [2026-12-30] 옷 사이즈 — 의류군 · 바지 밴딩 분리 · 단면↔둘레 · 신호등 · 붙여넣기 · 성공 사이즈(FITCALC, 가짜 치수) ===== */
+{
+  const fc = {}; vm.createContext(fc);
+  vm.runInContext(blk('FITCALC') + '\n;globalThis.__f = typeof Fit !== "undefined" ? Fit : null;', fc);
+  const F = fc.__f, J = x => JSON.parse(JSON.stringify(x));
+  add('옷 사이즈 계산 구간(<FITCALC>)을 찾음', true, !!F);
+  if (F) {
+    const p = (o) => Object.assign({ kind: '바지', name: '', note: '', size: '', m: {} }, o);
+    add('바지 분리: 낱말·글자 사이즈·직접 고름·숫자 사이즈', ['pants_b', 'pants_b', 'pants_b', 'pants', 'pants', 'pants', 'pants_b'],
+      [p({ name: '가짜 밴딩 팬츠' }), p({ note: '조거' }), p({ size: 'M', m: { 허리: 76 } }), p({ size: 'M', m: { 허리: 84 } }), p({ size: '32', m: { 허리: 76 } }), p({ name: '가짜 밴딩 팬츠', fitType: 'standard' }), p({ fitType: 'banding', size: '34' })].map(F.group));
+    const t = (o) => Object.assign({ kind: '티셔츠', name: '', note: '', m: {} }, o);
+    add('티셔츠 반팔·긴팔: 소매길이 → 이름, 직접 고름 우선', ['tee_s', 'tee_l', 'tee_l', 'tee_s'], [t({ m: { 소매: 23 } }), t({ m: { 소매: 61 } }), t({ name: '가짜 긴소매 티' }), t({ m: { 소매: 61 }, sleeve: 'short' })].map(F.group));
+    add('단면 58 → 둘레 116(상의 가슴·바지 허리), 둘레 그대로', [116, 84, 116], [F.convert('티셔츠', '가슴', 58, 'flat'), F.convert('바지', '허리', 42, 'flat'), F.convert('티셔츠', '가슴', 116, 'round')]);
+    add('바지 밑단·허벅지는 단면 저장: 단면 그대로, 둘레는 ÷2', [23, 23, 31], [F.convert('바지', '밑단', 23, 'flat'), F.convert('바지', '밑단', 46, 'round'), F.convert('바지', '허벅지', 31, 'flat')]);
+    add('어깨·기장·소매·총장은 환산 없음', [50, 70, 60, 104], [F.convert('셔츠', '어깨', 50, 'flat'), F.convert('셔츠', '기장', 70, 'flat'), F.convert('셔츠', '소매', 60, 'flat'), F.convert('바지', '총장', 104, 'flat')]);
+    add('신호등 경계: ±2 추천 · ±4 주의 · 초과 비추천', ['ok', 'ok', 'warn', 'warn', 'bad', 'bad'], [2, -2, 2.1, -4, 4.1, -6].map(F.grade));
+    const c = F.compare(['어깨', '가슴', '소매'], { 어깨: 52, 가슴: 113, 소매: 23 }, { 어깨: 50, 가슴: 116, 소매: 61 });
+    add('비교: 반팔↔긴팔이면 소매 제외, 가장 나쁜 항목이 판정', [true, 'warn', 5, [2, -3]], [c.skipSleeve, c.worst, c.sum, J(c.rows.map(r => r.d))]);
+    const rows = F.parse('사이즈 총장 어깨너비 가슴단면 소매길이\nM 70 50 58 22\n95 72 52 60 23', '티셔츠', ['어깨', '가슴', '기장', '소매']);
+    add('붙여넣기(표): 열 이름·단면 표기 읽음', [['M', '95'], { 기장: 70, 어깨: 50, 가슴: 58, 소매: 22 }, { 가슴: 'flat' }], J([rows.map(r => r.label), rows[0] && rows[0].m, rows[0] && rows[0].b]));
+    const line = F.parse('32 허리둘레 84 밑위 30 총기장: 104cm', '바지', ['허리', '밑위', '총장']);
+    add('붙여넣기(한 줄): 둘레 표기·총장', [['32'], { 허리: 84, 밑위: 30, 총장: 104 }, { 허리: 'round' }], J([line.map(r => r.label), line[0] && line[0].m, line[0] && line[0].b]));
+    add('붙여넣기: 읽을 게 없으면 빈 목록', 0, F.parse('가짜 문장', '바지', ['허리']).length);
+    add('성공 사이즈: 딱맞음만 브랜드·의류군·사이즈별 건수', [{ brand: '가', g: 'tee_s', size: 'S', n: 2 }],
+      J(F.success([{ brand: '가', g: 'tee_s', size: 'S', fit: 'ok' }, { brand: '가', g: 'tee_s', size: 's', fit: 'ok' }, { brand: '가', g: 'tee_s', size: 'M', fit: 'big' }, { brand: '가', g: null, size: 'S', fit: 'ok' }])));
+  }
+}
 try {
   const { seed } = await import('./ux-seed.mjs');
   await withApp('index.html', async (page, errs) => {
