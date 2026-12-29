@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>마이라이프</title>
-<link rel="manifest" href="mylife.webmanifest?v=20261227b">
+<link rel="manifest" href="mylife.webmanifest?v=20261229a">
 <meta name="theme-color" content="#F2F2F7">
 <meta name="application-name" content="마이라이프">
 <meta name="apple-mobile-web-app-title" content="마이라이프">
@@ -1050,6 +1050,11 @@ body{ word-break:keep-all; font-variant-numeric:tabular-nums; padding-bottom:cal
 .skr-top{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
 .skr-row.off .skr-top b{ text-decoration:line-through; color:var(--ink2); }
 .skr-text{ white-space:pre-wrap; word-break:break-all; }
+/* 2026-12-29 홈 요약 4칸 · 구독 상태 · 경조사만 보기 */
+.ux-t4 b small{ font-size:12.5px; font-weight:600; letter-spacing:0; color:var(--ink2); } .ux-t4 .ux-1l{ display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ux-todo .td-row i em{ font-style:normal; font-weight:700; color:var(--accent-ink); } .sb-st{ margin-left:4px; white-space:nowrap; } #sk-seg{ margin-top:4px; }
+#peopleView.ux-gift .pc-tabs, #mtgView .miniicon[data-meet]{ display:none; }
+@media (min-width:700px){ .ux-t4{ grid-template-columns:repeat(4,minmax(0,1fr)); } }
 </style>
 </head>
 <body>
@@ -1064,7 +1069,7 @@ body{ word-break:keep-all; font-variant-numeric:tabular-nums; padding-bottom:cal
 <symbol id="ux-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
 <symbol id="ux-gear" viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></symbol>
 </defs></svg>
-<!-- ===== 화면 제목 + 단추, 메뉴 5개(오늘 · 돈 · 건강 · 쇼핑 · 생활) + 하위 화면 전환 ===== -->
+<!-- ===== 화면 제목 + 단추, 메뉴 4개(홈 · 돈 · 관리 · 일상) + 하위 화면 전환 ===== -->
 <div class="gbar" id="gBar">
   <div class="gbar-in"><h1 id="uxTitle"></h1><button class="gbtn" id="uxAdd" type="button" aria-label="기록 추가" title="기록 추가"><svg class="ux-i" aria-hidden="true"><use href="#ux-plus"/></svg></button><button class="gbtn" id="gSearch" type="button" aria-label="검색" title="검색"><svg class="ux-i" aria-hidden="true"><use href="#ux-search"/></svg></button><button class="gbtn" id="gMask" type="button" aria-pressed="false" title="금액 숨김 (이 기기에만 기억)" aria-label="금액 숨김"><svg class="ux-i" aria-hidden="true"><use href="#ux-eye"/></svg></button><button class="gbtn" id="gSettings" type="button" aria-label="설정" title="설정"><svg class="ux-i" aria-hidden="true"><use href="#ux-gear"/></svg><span class="gdot" id="gDot"></span></button></div>
 </div>
@@ -1380,14 +1385,19 @@ body{ word-break:keep-all; font-variant-numeric:tabular-nums; padding-bottom:cal
 <!-- ===== [신규] 피부관리 영역 ===== -->
 <div id="skinView" hidden>
  <div class="pc-wrap">
-  <div class="pc-tabs" id="sk-tabs" style="display:none"><button type="button" class="on" data-sk="tab" data-t="skin">피부관리</button><button type="button" data-sk="tab" data-t="manual">도수치료</button></div>
   <div id="sk-skin">
-  <div class="ux-cols"><div class="ux-col">
+  <div class="cr-seg" id="sk-seg"><button type="button" data-sk="seg" data-t="today">오늘</button><button type="button" data-sk="seg" data-t="plan">일정</button><button type="button" data-sk="seg" data-t="pkg">시술권</button></div>
+  <div id="sk-p-today"></div>
+  <div id="sk-p-plan" hidden><div class="ux-cols"><div class="ux-col">
+  <div id="sk-plan-list"></div>
+  </div><div class="ux-col">
   <div class="ux-card" id="uxSkCard" hidden>
     <div class="ux-hd"><span>언제 받을까</span><span class="ux-lab" id="uxSkAt"></span></div>
     <input type="range" class="ux-range" id="uxSkDay" min="0" max="60" value="0" aria-label="며칠 뒤">
     <div id="uxSkRows"></div>
   </div>
+  </div></div></div>
+  <div class="ux-cols" id="sk-p-pkg" hidden><div class="ux-col">
   <details class="ux-fold" data-uxf="sksum"><summary><span>결제 · 남은 횟수 합계</span></summary><div class="strip" id="sk-summary"></div></details>
   <div class="sectionhead"><h3>멤버십 적립금</h3><span class="sh-hbtns"><button class="pc-btn small primary" data-sk="mem-add">+ 멤버십 추가</button></span></div>
   <div id="sk-mem-list"></div>
@@ -1516,10 +1526,10 @@ body{ word-break:keep-all; font-variant-numeric:tabular-nums; padding-bottom:cal
   <div id="bulk-list"></div>
   <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end"><button type="button" class="pc-btn" id="bulk-cancel">취소</button><button type="button" class="pc-btn primary" id="bulk-save">저장</button></div>
 </dialog>
-<dialog id="ux-dlg" aria-label="지금 할 것"><div id="ux-dlg-body"></div></dialog>
+<dialog id="ux-dlg" aria-label="지금 할 일"><div id="ux-dlg-body"></div></dialog>
 <dialog id="ux-add-dlg">
   <h3 style="margin:0">기록 추가</h3>
-  <div class="ux-addg"><button type="button" class="pc-btn" data-ux="add" data-k="qk-exp">회의비</button><button type="button" class="pc-btn" data-ux="add" data-k="qk-med">의료비</button><button type="button" class="pc-btn" data-ux="add" data-k="qk-meet">만남</button><button type="button" class="pc-btn" data-ux="add" data-k="qk-skin">피부 시술</button><button type="button" class="pc-btn" data-ux="add" data-k="coupon">쿠폰</button><button type="button" class="pc-btn" data-ux="add" data-k="rm">알림</button></div>
+  <div class="ux-addg"><button type="button" class="pc-btn" data-ux="add" data-k="qk-exp">회의비</button><button type="button" class="pc-btn" data-ux="add" data-k="qk-med">의료비</button><button type="button" class="pc-btn" data-ux="add" data-k="qk-meet" hidden>만남</button><button type="button" class="pc-btn" data-ux="add" data-k="qk-skin">피부 시술</button><button type="button" class="pc-btn" data-ux="add" data-k="rm">알림</button></div>
 </dialog>
 <div id="undo-bar" hidden><span id="undo-msg">삭제했어요</span><button type="button" id="undo-do">되돌리기</button><button type="button" id="undo-x" aria-label="닫기">✕</button></div>
 
@@ -1684,7 +1694,7 @@ body{ word-break:keep-all; font-variant-numeric:tabular-nums; padding-bottom:cal
 </dialog>
 
 <dialog id="dir-dlg">
-  <h3>오늘 화면에 보일 내용 고르기</h3>
+  <h3>홈에 보일 내용 고르기</h3>
   <p class="td-note">가이드의 카드·문장 중 보고 싶은 것을 눌러 고르세요. 여러 개를 고르면 아래 방식으로 보여요.</p>
   <input id="dir-q" type="search" placeholder="문장·카드 검색" autocomplete="off">
   <div id="dir-list"></div>
@@ -1708,7 +1718,7 @@ body{ word-break:keep-all; font-variant-numeric:tabular-nums; padding-bottom:cal
   <label class="mp-chk"><input type="checkbox" id="gd-f-ordered"> 1, 2, 3 번호로 보기 (순서가 중요한 루틴)</label>
   <label class="mp-chk"><input type="checkbox" id="gd-f-tx"> 글 형식으로 보기 (편지·다짐글: 점·번호 없이 문단 그대로 · 아래에서 문장을 눌러 ★ 로 고르면 굵은 카드로 강조)</label>
   <div id="gd-f-pick-w" hidden><div class="gd-pk-h">★ 카드로 강조할 문장 고르기 <span>(눌러서 켜고 끄기 · 내용을 고치면 목록도 바뀌어요)</span></div><div id="gd-f-pick"></div></div>
-  <label class="pc-f">오늘 화면에 보일 한 줄 (비워 두면 안 보여요 · 둘째 줄은 작은 글씨)<textarea id="gd-f-hl" placeholder="예: 오늘도 천천히, 꾸준히."></textarea></label>
+  <label class="pc-f">홈에 보일 한 줄 (비워 두면 안 보여요 · 둘째 줄은 작은 글씨)<textarea id="gd-f-hl" placeholder="예: 오늘도 천천히, 꾸준히."></textarea></label>
   <div class="pc-row2" style="margin-top:14px"><button class="pc-btn" data-gd="d-cancel">취소</button><button class="pc-btn primary" data-gd="d-save">저장</button></div>
   <button id="gd-d-delete" class="pc-btn danger wide" data-gd="d-delete">이 카드 삭제</button>
 </dialog>
@@ -2028,7 +2038,7 @@ body{ word-break:keep-all; font-variant-numeric:tabular-nums; padding-bottom:cal
 
 <dialog id="snz-dlg">
   <h3 id="snz-title">연락 알림 미루기</h3>
-  <p class="td-note">언제까지 오늘 화면에서 가릴까요? 그 사이 만남을 기록하거나 예약을 잡으면 자동으로 정리돼요.</p>
+  <p class="td-note">언제까지 홈에서 가릴까요? 그 사이 만남을 기록하거나 예약을 잡으면 자동으로 정리돼요.</p>
   <div class="pc-row2"><button type="button" class="pc-btn" data-snz="7">1주일</button><button type="button" class="pc-btn" data-snz="14">2주일</button></div>
   <div class="pc-row2" style="margin-top:8px"><button type="button" class="pc-btn" data-snz="30">한 달</button><button type="button" class="pc-btn" data-snz="off">이 사람은 알림 끄기</button></div>
   <button type="button" class="pc-btn wide" data-snz="x" style="margin-top:10px">닫기</button>
@@ -2205,7 +2215,7 @@ body{ word-break:keep-all; font-variant-numeric:tabular-nums; padding-bottom:cal
     <label class="pc-f">예상 보상금(원)<input id="sh-f-tAmount" type="number" inputmode="numeric" min="0" step="any"></label>
   </div>
   <label class="pc-f">보상 가능일<input id="sh-f-tDate" type="date"></label>
-  <label class="sh-donechk"><input type="checkbox" id="sh-f-tRemind"> 보상 가능일에 알림 받기 (3일 전부터 오늘 화면에 표시)</label></div>
+  <label class="sh-donechk"><input type="checkbox" id="sh-f-tRemind"> 보상 가능일에 알림 받기 (3일 전부터 홈에 표시)</label></div>
   <div class="grp">메모</div>
   <label class="pc-f"><textarea id="sh-f-memo" rows="3" placeholder="이 품목에 대해 적어 두고 싶은 내용"></textarea></label>
   <div class="pc-row2" style="margin-top:14px">
@@ -2354,17 +2364,13 @@ body{ word-break:keep-all; font-variant-numeric:tabular-nums; padding-bottom:cal
       <div class="syncbtns" id="fontPick"><button type="button" data-fz="90">작게</button><button type="button" data-fz="100">보통</button><button type="button" data-fz="110">크게</button><button type="button" data-fz="120">아주 크게</button></div>
     </div>
     <div class="block">
-      <h4>앱을 열 때 처음 보이는 화면</h4>
-      <select id="start-mode" style="width:100%"></select>
-      <label class="nv-fab" style="margin-top:10px"><input type="checkbox" id="nav-fab"> 빠른 가이드 버튼을 모든 화면 오른쪽 아래에 보이기 (오늘 화면에서는 “가이드” 줄에서 바로 열려요)</label>
+      <h4>빠른 가이드</h4>
+      <label class="nv-fab"><input type="checkbox" id="nav-fab"> 빠른 가이드 버튼을 모든 화면 오른쪽 아래에 보이기 (홈에서는 “가이드” 줄에서 바로 열려요)</label>
     </div>
     <div class="block">
-      <h4>보이는 기능 선택</h4>
-      <p class="note">끄면 메뉴에서만 빠져요. 기록은 그대로 남아요. 이 기기에만 저장돼요.</p>
-      <label class="nv-fab"><input type="checkbox" data-navshow="people"> 생활 › 인맥 (오늘 화면의 만남·연락 알림도)</label>
-      <label class="nv-fab"><input type="checkbox" data-navshow="leave"> 생활 › 연차 (오늘 화면의 남은 연차 칸·오늘 연차 줄도)</label>
-      <label class="nv-fab"><input type="checkbox" data-navshow="guide"> 생활 › 가이드</label>
-      <label class="nv-fab"><input type="checkbox" data-navshow="coupon"> 쇼핑 › 쿠폰</label>
+      <details class="td-more"><summary>보관한 기록 (메뉴에서 뺀 화면)</summary>
+      <p class="note">메뉴에서만 뺐고 기록과 백업은 그대로예요. 확인하거나 고칠 때만 여기서 여세요.</p>
+      <div class="syncbtns"><button type="button" data-arch="pay">연봉</button><button type="button" data-arch="people">인맥</button><button type="button" data-arch="leave">연차</button><button type="button" data-arch="coupon">쿠폰</button></div></details>
     </div>
     <div class="dsec">알림</div>
     <div class="block">
@@ -2383,7 +2389,7 @@ body{ word-break:keep-all; font-variant-numeric:tabular-nums; padding-bottom:cal
     <div class="block">
       <h4>혜택 알림</h4>
       <button class="toolbtn" id="sh-notify" type="button" style="width:100%; justify-content:center;">🔔 혜택 알림 꺼짐</button>
-      <p class="note" style="margin-top:8px;">켜면 혜택 지급일이 되었을 때 브라우저 알림도 보내요. 오늘 화면의 「지금 할 것」에는 항상 보여요. “받음 완료”로 체크한 혜택은 알림에서 빠져요.</p>
+      <p class="note" style="margin-top:8px;">켜면 혜택 지급일이 되었을 때 브라우저 알림도 보내요. 홈의 「지금 할 일」에는 항상 보여요. “받음 완료”로 체크한 혜택은 알림에서 빠져요.</p>
     </div>
     <div class="dsec">구독 · 보험</div>
     <div class="block">
@@ -2391,12 +2397,11 @@ body{ word-break:keep-all; font-variant-numeric:tabular-nums; padding-bottom:cal
       <select id="sb-costmode" style="width:100%"><option value="gross">비용 = 청구금액(할인 전) · 할인은 따로 표시하고 실부담을 계산</option><option value="net">비용 = 이미 할인이 반영된 실결제액</option></select>
     </div>
     <div class="block">
-      <h4>결제 확인 알림 (오늘 화면)</h4>
+      <h4>결제 확인 알림 (홈)</h4>
       <div class="fieldrow"><label for="sb-late">결제 예정일 + 며칠이 지나도 체크가 안 되면 알림(일)</label><input id="sb-late" type="number" min="0" max="30" step="1" inputmode="numeric"></div>
       <p class="note" style="margin-top:8px;">카드 내역으로 자동 체크되거나 직접 [결제 확인]을 누르면 알림이 사라져요. 기본 3일 · 구글 캘린더에는 등록하지 않아요.</p>
     </div>
-    <div class="dsec">인맥</div>
-    <div class="block">
+    <div class="block" hidden><!-- 2026-12-29 인맥 화면을 메뉴에서 뺌: 설정값은 그대로 보관 -->
       <h4>이번 달 만남 목표</h4>
       <div class="fieldrow"><label for="pp-cfg-target">이번 달 만남 목표(회)</label><input id="pp-cfg-target" type="number" min="0" max="60" step="1" inputmode="numeric"></div>
       <p class="note">그룹 이름은 인맥 → 사람 탭의 “⚙ 그룹 관리”에서 바꿔요.</p>
@@ -4399,12 +4404,12 @@ document.addEventListener('click', e => {   // 메모: 2줄로 줄여 보이다�
   const m = e.target.closest && e.target.closest('.mx'); if (!m) return;
   if (m.classList.contains('open') || m.scrollHeight > m.clientHeight + 1) { m.classList.toggle('open'); e.stopPropagation(); e.preventDefault(); }
 }, true);
-const APP_BUILD_VERSION = '2026-12-27-f (피부과 예약 이력, Code.gs v46과 짝 · 머니트레일 서버 2026-12-27a와 짝)';
+const APP_BUILD_VERSION = '2026-12-29-a (홈·돈·관리·일상 4탭, Code.gs v46과 짝 · 머니트레일 서버 2026-12-27a와 짝)';
 window.APP_BUILD_VERSION = APP_BUILD_VERSION;
-const APP_RECENT = ['건강 › 피부에 「예약 이력」이 생겼어요. 피부과 예약·변경·취소 알림을 최신순으로 보여 줘요(시술 횟수는 그대로).','연차를 숨긴 기기에서는 오늘 일정의 “오늘 연차” 줄도 안 나와요. 설정에서 연차를 켜면 다시 보여요.','메뉴를 오늘 · 돈 · 건강 · 쇼핑 4개로 줄였어요. 도수치료는 의료비 안의 버튼으로, 인맥·연차·가이드·쿠폰은 설정 › 보이는 기능 선택에서 켜요. Claude 확인함은 설정으로 옮겼어요.','앱 아이콘을 파란 고리와 체크 모양으로 바꿨어요.','화면을 새로 정리했어요. 메뉴는 오늘 · 돈 · 건강 · 쇼핑 · 생활 5개, 폰을 펼치면 두 칸으로 보여요. 기록과 계산은 그대로예요.','오늘 화면은 「지금 할 것」부터 보여요. 누르면 그 자리에서 처리하고, 잘못 눌러도 되돌릴 수 있어요.','백업 · 데이터 점검 · 연결 설정 · 다크 모드는 오른쪽 위 설정으로 모았어요. 예전 바이올렛 색은 설정 → 앱 스타일에서 고를 수 있어요.','🏥 통장 입금 캡처를 Claude 채팅에 올리면 의료비 신청이 「입금 확인」으로 바뀌어요. 금액이 안 맞거나 신청을 못 찾으면 넣지 않고 오늘 화면 확인함에 알려 드려요.','💳 해외 카드 문자에서 루피(LKR)와 "10.36(EUR)" 같은 표기도 읽어요.','🤖 Claude가 작업 뒤 "폰에서 확인해 주세요"라고 부탁하던 항목이 이제 오늘 화면 "Claude 확인함" 카드에 모여요. [정상]·[이상해요]를 누르면 다음 백업 때 Claude에게 결과가 전해져요.','📅 캘린더에서 앱이 만든 일정(인맥 예약·연차 알림·알림)을 옮기거나 지우면 앱 기록도 따라 바뀌어요. 오늘 화면에서 무엇이 바뀌었는지 보고 되돌릴 수 있어요.'];
+const APP_RECENT = ['메뉴를 홈 · 돈 · 관리 · 일상으로 바꾸고, 앱을 새로 열면 늘 홈부터 보여요. 「지금 할 일」은 날짜가 이른 것부터 나와요.','구독에 「결제 확인」·「미결제 확인 필요」 표시가 생겼고, 병원·약국·닥터나우 카드 결제가 의료비에 없으면 홈에서 물어봐요.','피부관리는 오늘 · 일정 · 시술권으로 나눴어요. 인맥·연차·쿠폰·연봉은 설정 › 보관한 기록에 그대로 있어요.','건강 › 피부에 「예약 이력」이 생겼어요. 피부과 예약·변경·취소 알림을 최신순으로 보여 줘요(시술 횟수는 그대로).','연차를 숨긴 기기에서는 오늘 일정의 “오늘 연차” 줄도 안 나와요. 설정에서 연차를 켜면 다시 보여요.','메뉴를 오늘 · 돈 · 건강 · 쇼핑 4개로 줄였어요. 도수치료는 의료비 안의 버튼으로, 인맥·연차·가이드·쿠폰은 설정 › 보이는 기능 선택에서 켜요. Claude 확인함은 설정으로 옮겼어요.','앱 아이콘을 파란 고리와 체크 모양으로 바꿨어요.','화면을 새로 정리했어요. 메뉴는 오늘 · 돈 · 건강 · 쇼핑 · 생활 5개, 폰을 펼치면 두 칸으로 보여요. 기록과 계산은 그대로예요.','오늘 화면은 「지금 할 것」부터 보여요. 누르면 그 자리에서 처리하고, 잘못 눌러도 되돌릴 수 있어요.','백업 · 데이터 점검 · 연결 설정 · 다크 모드는 오른쪽 위 설정으로 모았어요. 예전 바이올렛 색은 설정 → 앱 스타일에서 고를 수 있어요.','🏥 통장 입금 캡처를 Claude 채팅에 올리면 의료비 신청이 「입금 확인」으로 바뀌어요. 금액이 안 맞거나 신청을 못 찾으면 넣지 않고 오늘 화면 확인함에 알려 드려요.','💳 해외 카드 문자에서 루피(LKR)와 "10.36(EUR)" 같은 표기도 읽어요.','🤖 Claude가 작업 뒤 "폰에서 확인해 주세요"라고 부탁하던 항목이 이제 오늘 화면 "Claude 확인함" 카드에 모여요. [정상]·[이상해요]를 누르면 다음 백업 때 Claude에게 결과가 전해져요.','📅 캘린더에서 앱이 만든 일정(인맥 예약·연차 알림·알림)을 옮기거나 지우면 앱 기록도 따라 바뀌어요. 오늘 화면에서 무엇이 바뀌었는지 보고 되돌릴 수 있어요.'];
 const APP_NAME = '마이라이프';
 const $ = id => document.getElementById(id);
-const PRICE_KEY = 'price_check_app_v2', SHOP_KEY = 'shopping_history_app_v1', MODE_KEY = 'app_mode_v1', NOTIFY_KEY = 'shopping_notify_v1';
+const PRICE_KEY = 'price_check_app_v2', SHOP_KEY = 'shopping_history_app_v1', NOTIFY_KEY = 'shopping_notify_v1';
 const UNITS = ['ml', 'g', '개', '매'], BASES = [1, 10, 100], THR = 5, SEED_U = '2026-10-17T00:00:00.000Z';
 const nowIso = () => new Date().toISOString();
 function uid(p){ return (p || 'x') + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
@@ -4792,7 +4797,7 @@ function sLoad(){
   try { const raw = localStorage.getItem(SHOP_KEY); if (raw) return sNormalize(JSON.parse(raw)); } catch (e) { /* 시드로 시작 */ }
   const s = sNormalize({ items: JSON.parse(JSON.stringify(SHOP_SEED)), del: {} }); try { localStorage.setItem(SHOP_KEY, JSON.stringify(s)); } catch (e) { /* 무시 */ } return s;
 }
-let SH = sLoad(), shCat = 'electronics', notifyOn = false, shEditing = null;
+let SH = sLoad(), shCat = 'fashion', notifyOn = false, shEditing = null;
 try { notifyOn = localStorage.getItem(NOTIFY_KEY) === '1'; } catch (e) { /* 기본값 */ }
 function sSave(){ try { localStorage.setItem(SHOP_KEY, JSON.stringify(SH)); } catch (e) { toast('저장하지 못했어요.'); } }
 function shItems(cat){ return SH.items.filter(i => i.cat === cat); }
@@ -4809,10 +4814,12 @@ function renderShFilter(){
   $('sh-fchips').innerHTML = b('', '전체 ' + all.length) + b('hold', '보유중 ' + all.filter(i => i.status !== 'sold').length) + b('sold', '판매완료 ' + all.filter(i => i.status === 'sold').length) + (fa ? b('nosz', '📏 치수 없음 ' + nz) : '');
 }
 let uxShAll = false;
+const shCatKeys = () => ['fashion', 'electronics', 'golf'].concat(Shop.CAT_KEYS.filter(c => ['fashion', 'electronics', 'golf'].indexOf(c) < 0));   // 보이는 순서만(저장·CSV의 분류 이름은 그대로)
+const shCatLabel = c => c === 'golf' ? '골프용품' : Shop.CATS[c];
 function renderShop(){
   renderShFilter();
-  $('sh-tabs').innerHTML = Shop.CAT_KEYS.map(c => '<button class="' + (c === shCat ? 'on' : '') + '" data-sh="cat" data-cat="' + c + '">' + Shop.CATS[c] + '<span class="sh-cnt">' + shItems(c).length + '</span></button>').join('');
-  $('sh-title').textContent = Shop.CATS[shCat] + ' 품목';
+  $('sh-tabs').innerHTML = shCatKeys().map(c => '<button class="' + (c === shCat ? 'on' : '') + '" data-sh="cat" data-cat="' + c + '">' + esc(shCatLabel(c)) + '<span class="sh-cnt">' + shItems(c).length + '</span></button>').join('');
+  $('sh-title').textContent = shCatLabel(shCat) + ' 품목';
   const s = Shop.summarize(shItems(shCat));
   $('sh-summary').innerHTML =
     '<div class="scard"><div class="l">총 실구매금액</div><div class="v tabular" style="color:var(--accent-ink)">' + won(s.totalNet) + '</div>' + (s.saved > 0 ? '<div class="sub">결제금액 합계 ' + won(s.totalListed) + ' · 혜택·적립 ' + won(s.saved) + ' 절감</div>' : '') + '</div>' +
@@ -5269,7 +5276,7 @@ function carNorm(o){
   return { ins, wash, maint, cfg, del: cleanDel(o.del) };
 }
 let CAR = loadK(CAR_KEY, CAR_SEED, carNorm), carSel = 'all', carTab = 'ins', carEditing = null, carWEditing = null;
-try { const u = JSON.parse(localStorage.getItem(CAR_UI_KEY) || 'null'); if (u && (u.sel === 'all' || CAR_IDS.indexOf(u.sel) >= 0)) carSel = u.sel; if (u && ['ins', 'wash', 'maint', 'sum'].indexOf(u.tab) >= 0) carTab = u.tab; } catch (e) { /* 기본값 */ }
+try { const u = JSON.parse(localStorage.getItem(CAR_UI_KEY) || 'null'); if (u && (u.sel === 'all' || CAR_IDS.indexOf(u.sel) >= 0)) carSel = u.sel; } catch (e) { /* 기본값 */ }
 function carSave(){ saveK(CAR_KEY, CAR); }
 function carSaveUi(){ try { localStorage.setItem(CAR_UI_KEY, JSON.stringify({ sel: carSel, tab: carTab })); } catch (e) { /* 무시 */ } }
 const carName = id => CAR.cfg.names[id] || id;
@@ -5748,7 +5755,7 @@ function lvRender(){
     (isSet ? '' : '<p class="pc-hint" style="margin:4px 0 0">아직 정하지 않아 임시값 ' + LV_DEFAULT_TOTAL + '일로 계산 중이에요. 회사 기준 일수를 입력해 주세요.</p>') +
     (() => { const n = lvAlertN(), opts = [[0, '끄기'], [1, '1일 전 (전날)'], [2, '2일 전'], [3, '3일 전'], [5, '5일 전'], [7, '7일 전']]; if (!opts.some(o => o[0] === n)) opts.push([n, n + '일 전']);
       return '<label class="pc-f" style="margin-top:10px">🔔 예정 연차 알림 (구글 캘린더)<select id="lv-alert">' + opts.map(o => '<option value="' + o[0] + '"' + (o[0] === n ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label>' +
-        '<p class="pc-hint" style="margin:4px 0 0">' + (n ? '예정 연차마다 ' + n + '일 전 오전 9시에 알림이 와요. ☁ 백업 때 만들어지고, 연차를 고치거나 지우면 알림도 같이 바뀌어요. 캘린더에서 알림 일정을 옮기거나 지워도 연차가 같이 옮겨지거나 지워져요(오늘 화면에서 되돌리기). 이미 쓴(지난) 연차는 알림이 없어요.' : '연차 알림이 꺼져 있어요. 이미 만든 알림은 다음 백업 때 정리돼요.') + '</p>'; })(), !isSet);
+        '<p class="pc-hint" style="margin:4px 0 0">' + (n ? '예정 연차마다 ' + n + '일 전 오전 9시에 알림이 와요. ☁ 백업 때 만들어지고, 연차를 고치거나 지우면 알림도 같이 바뀌어요. 캘린더에서 알림 일정을 옮기거나 지워도 연차가 같이 옮겨지거나 지워져요(홈에서 되돌리기). 이미 쓴(지난) 연차는 알림이 없어요.' : '연차 알림이 꺼져 있어요. 이미 만든 알림은 다음 백업 때 정리돼요.') + '</p>'; })(), !isSet);
   // 달력
   const first = lvY + '-' + String(lvM).padStart(2, '0') + '-01', n = new Date(lvY, lvM, 0).getDate(), w0 = nfWd(first);
   let cal = ['일', '월', '화', '수', '목', '금', '토'].map(x => '<div class="hd">' + x + '</div>').join('') + '<div></div>'.repeat(w0);
@@ -5901,21 +5908,20 @@ function sbEndSync(){
 
 /* ---------- 오늘 시간표 ---------- */
 const tlHides = x => x.act === 'cal' && x.d === 0 && tdPrefs().timeline !== false;
-function tlCardHtml(){
+function tlCardHtml(){   // 오늘 시간표(홈 '전체 일정 보기' 안): {n 건수, h 내용} 또는 null
   try {
     const t = todayStr(), now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes(), timed = [], untimed = [];
     agEvents().filter(e => e.date === t).forEach(e => { const m = /(\d{1,2}):(\d{2})/.exec(String(e.time || '')); if (m) timed.push({ min: Number(m[1]) * 60 + Number(m[2]), tm: m[1].padStart(2, '0') + ':' + m[2], title: e.title, sub: e.cal || '' }); else untimed.push({ title: e.title, sub: (e.time ? e.time + ' · ' : '') + (e.cal || ''), ic: '📅' }); });
     tdTasks(true).filter(x => x.d === 0 && !x.now && x.act !== 'cal').slice(0, 5).forEach(x => untimed.push({ title: x.title, sub: x.sub || '', ic: x.ic }));
     if (navVisible('leave') && tdPrefs().leave !== false) { const lt = LV.items.filter(r => r.date === t); if (lt.length) untimed.unshift({ title: '오늘 ' + (lt.reduce((a, r) => a + r.days, 0) < 1 ? '반차' : '연차'), sub: lt.map(r => r.memo).filter(Boolean).join(', '), ic: '🏖' }); }
-    if (!timed.length && !untimed.length) return '';
+    if (!timed.length && !untimed.length) return null;
     timed.sort((a, b) => a.min - b.min);
     let rows = '', placed = false; const nowRow = '<div class="tl-r now"><span class="tm">지금</span><span class="tb"><b>' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') + '</b></span></div>';
     timed.forEach(e => { if (!placed && e.min > nowMin) { rows += nowRow; placed = true; } rows += '<div class="tl-r' + (e.min < nowMin ? ' past' : '') + '"><span class="tm">' + e.tm + '</span><span class="tb"><b>' + esc(e.title) + '</b>' + (e.sub ? '<small>' + esc(e.sub) + '</small>' : '') + '</span></div>'; });
     if (!placed && timed.length) rows += nowRow;
     if (untimed.length) rows += '<div class="tl-r"><span class="tm">시간 없음</span><span class="tb">' + untimed.map(x => '<span class="tl-u">' + x.ic + ' <b>' + esc(x.title) + '</b>' + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '') + '</span>').join('') + '</span></div>';
-    const nx = timed.find(e => e.min >= nowMin) || untimed[0] || timed[timed.length - 1], n = timed.length + untimed.length - 1;
-    return uxFold('tl', (nx.tm ? '<b>' + nx.tm + '</b> ' : '') + esc(nx.title) + (n ? ' <small>외 ' + n + '건</small>' : ''), '<div class="tl">' + rows + '</div>');
-  } catch (e) { return ''; }
+    return { n: timed.length + untimed.length, h: '<div class="ux-lab">오늘</div><div class="tl">' + rows + '</div>' };
+  } catch (e) { return null; }
 }
 
 /* 구독·보험: 결제일 +N일이 지났는데 결제 체크가 없는 항목 알림 카드(캘린더 일정 없이 앱 안에서만, 앱을 열 때마다 계산) */
@@ -5945,7 +5951,7 @@ function rcParse(raw){
   const date = dm ? dm[1] + '-' + String(dm[2]).padStart(2, '0') + '-' + String(dm[3]).padStart(2, '0') : todayStr();
   let name = txt.split(/\n/).map(s => s.trim()).filter(s => s && !/^https?:\/\//i.test(s))[0] || '';
   name = name.replace(/https?:\/\/\S+/g, '').replace(/^\[[^\]]*\]\s*/, '').replace(/\d{1,3}(?:,\d{3})+\s*원?/g, '').replace(/\(?\s*20\d{2}[.\-\/]\s?\d{1,2}[.\-\/]\s?\d{1,2}\s*\)?/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
-  const hospital = /(병원|의원|약국|정형|한의|치과|클리닉|H정형)/.test(txt), card = /(승인|일시불|할부|누적|Web발신)/.test(txt);
+  const hospital = UxC.medMerch(txt), card = /(승인|일시불|할부|누적|Web발신)/.test(txt);
   return { amount: am ? Number(am[1].replace(/,/g, '')) : '', date: nfDate(date) || todayStr(), name, cat: card && hospital ? 'med' : card ? 'meeting' : 'price' };
 }
 function rcUI(){
@@ -5979,7 +5985,6 @@ function scGo(k){   // 홈 화면 아이콘 길게 누르기 바로가기 (manif
   if (k === 'exp') { if (window.AppMeeting) qkExpOpen(); }
   else if (k === 'price') { setMode('price'); setTab('analyze'); window.scrollTo(0, 0); }
   else if (k === 'buy') { setMode('shop'); openShop(null); }
-  else if (k === 'meet') { if (!Q.people.length) { setMode('people'); toast('먼저 인맥 탭에서 사람을 등록해 주세요.'); } else openMeet(null, null); }
 }
 function rcInit(){
   let q; try { q = new URLSearchParams(location.search); } catch (e) { return; }
@@ -6013,13 +6018,19 @@ function bNorm(o){
 let SB = loadK(SUBS_KEY, SUBS_SEED, bNorm), sbMonth = todayStr().slice(0, 7), sbEditing = null;
 function bSave(){ saveK(SUBS_KEY, SB); }
 const discText = it => { const d = it.disc || {}; return d.kind === 'pct' ? d.value + '% 할인' : (d.kind === 'point' ? fmt(d.value) + '원 적립' : (d.kind === 'text' ? d.text : '')); };
-let sbFilter = (function () { try { return localStorage.getItem('sb_filter_v1') || 'all'; } catch (e) { return 'all'; } })();
+let sbFilter = 'all';   // 2026-12-29: 새로 열면 늘 전체부터
 function sbAutoLine(it, M, p){
   const f = a => '<b>' + esc(String(a.date || '').slice(5).replace('-', '/')) + ' ' + esc(a.merch) + ' ' + esc(cdAmtText(a)) + '</b>';
   if (p && p.done && p.auto) return '<div class="sb-auto">💳 ' + (p.auto.by === 'ok' ? '카드 내역으로 승인' : '카드 내역으로 자동 체크') + ' · ' + f(p.auto) + ' <button type="button" class="sb-ax" data-sb="autox" data-id="' + esc(it.id) + '">취소</button></div>';
   const k = pk(it.id, M), q = cdSubAsk[k]; if (!q || (p && (p.done || p.off))) return '';
   const tag = q.why === 'multi' ? '후보가 여러 건이에요' : q.why === 'name' ? '가맹점 이름이 달라요 — 이 결제가 맞나요?' : q.why === 'amt' ? '금액이 달라요' : q.why === 'fx' ? '해외 결제 후보가 여러 건이에요' : '금액을 몰라요';
   return '<div class="sb-ask">⚠ 카드 내역 확인 필요 · ' + tag + q.txIds.slice(0, 3).map(id => { const x = CD.txs.find(y => y.id === id); return x ? '<button type="button" class="sb-ax ok" data-sb="appr" data-id="' + esc(it.id) + '" data-tx="' + esc(id) + '">' + esc(String(x.date).slice(5).replace('-', '/')) + ' ' + esc(x.merch) + ' ' + esc(cdAmtText(x)) + ' 승인</button>' : ''; }).join('') + '</div>';
+}
+/* 결제 상태(2026-12-29): 카드 결제와 맞춘 체크(cdSubSync)·직접 체크가 있으면 결제 확인, 결제일이 지났는데 없으면 미결제 확인 필요 */
+function sbState(it, M, p){ const due = Life.dueDate(it, M), s = UxC.subState(due, !!(p && p.done), todayStr()); return s === 'late' && it.endDate && it.endDate < due ? '' : s; }
+function sbStTag(it, M, p){
+  const s = sbState(it, M, p); if (!s) return '';
+  return ' <span class="nf-tag sb-st' + (s === 'ok' ? ' ok' : s === 'late' ? ' warn' : '') + '">' + (s === 'ok' ? '결제 확인' : s === 'late' ? '미결제 확인 필요' : s === 'today' ? '오늘 결제일' : '결제 예정') + '</span>';
 }
 function renderSub(){
   uxCutRender();
@@ -6030,10 +6041,11 @@ function renderSub(){
   $('sb-summary').innerHTML = '<div class="scard"><div class="l">' + (net ? '결제 합계' : '청구 합계') + '</div><div class="v tabular">' + won(t.gross) + '</div></div>' +
     (net ? '' : '<div class="scard"><div class="l">실부담(할인·적립 반영)</div><div class="v tabular" style="color:var(--accent-ink)">' + won(t.net) + '</div><div class="sub">할인·적립 ' + won(t.saved) + '</div></div>') +
     '<div class="scard"><div class="l">결제 확인</div><div class="v tabular">' + done + ' / ' + t.count + '건</div></div>' + (t.variable ? '<div class="scard link" data-sb="need" data-scope="all" role="button" tabindex="0"><div class="l">금액 입력 필요 · ' + (t.variable === 1 ? '눌러서 입력' : '눌러서 보기') + '</div><div class="v tabular">' + t.variable + '건</div></div>' : '');
+  { const late = SB.items.filter(i => i.active !== false && sbState(i, M, pm[pk(i.id, M)]) === 'late').length; if (late) $('sb-summary').insertAdjacentHTML('beforeend', '<div class="scard"><div class="l">미결제 확인 필요</div><div class="v tabular" style="color:var(--warn)">' + late + '건</div></div>'); }
   const row = it => {
     const a = Life.effAmount(it, M, pm), n = Life.netOf(it, a, net), p = pm[pk(it.id, M)];
     return '<div class="sb-row' + (p && p.done ? ' done' : '') + '" data-sb="edit" data-id="' + esc(it.id) + '" tabindex="0"><div class="sb-day">' + String(it.day).padStart(2, '0') + '<small>일</small></div>' +
-      '<div class="sb-main">' + esc(it.name) + (it.memo ? '<span class="sb-memo">' + esc(it.memo) + '</span>' : '') + '<span class="sb-cat">' + esc(it.cat) + '</span>' + sbAutoLine(it, M, p) + '</div>' +
+      '<div class="sb-main">' + esc(it.name) + (it.memo ? '<span class="sb-memo">' + esc(it.memo) + '</span>' : '') + '<span class="sb-cat">' + esc(it.cat) + '</span>' + sbStTag(it, M, p) + sbAutoLine(it, M, p) + '</div>' +
       '<div class="sb-sub"><span class="sb-card">' + esc(it.card || '-') + (it.newCard ? '<span class="sb-cc" data-sb="cc" data-id="' + esc(it.id) + '" role="button" title="눌러서 변경 완료 처리">→ ' + esc(it.newCard) + ' 변경 대기 · 완료</span>' : '') + '</span><span class="sb-disc">' + esc(discText(it)) + '</span></div>' +
       '<div class="sb-cost"><b>' + (a == null ? '입력 필요' : won(a)) + '</b>' + (a != null && !net && n !== a ? '<small>실부담 ' + won(n) + '</small>' : '') + '</div>' +
       '<button class="sb-ck" data-sb="check" data-id="' + esc(it.id) + '" aria-label="결제 확인">✓</button></div>';
@@ -6580,7 +6592,7 @@ function skNorm(o){
   const uses = (Array.isArray(o.uses) ? o.uses : []).filter(x => x && x.id && mids[x.memId] && Calc.validDate(x.date)).map(x => ({ id: String(x.id), memId: String(x.memId), date: x.date, memo: String(x.memo || ''), amt: Number(x.amt) >= 0 && x.amt !== '' && x.amt != null ? Number(x.amt) : 0, u: String(x.u || '') }));
   return { items, sessions, mems, uses, del: cleanDel(o.del) };
 }
-let SK = loadK(SKIN_KEY, SKIN_SEED, skNorm), skEditing = null, skDraft = [], skFilter = (function () { try { const o = JSON.parse(localStorage.getItem('sk_filter_v1') || '{}'); return { func: o.func || 'all', stat: o.stat || 'all' }; } catch (e) { return { func: 'all', stat: 'all' }; } })();
+let SK = loadK(SKIN_KEY, SKIN_SEED, skNorm), skEditing = null, skDraft = [], skFilter = { func: 'all', stat: 'all' };   // 2026-12-29: 새로 열면 늘 전체부터
 function skSave(){ saveK(SKIN_KEY, SK); }
 function skFilterSave(){ try { localStorage.setItem('sk_filter_v1', JSON.stringify(skFilter)); } catch (e) { /* 무시 */ } }
 const FOLD_KEY = 'fold_v1';
@@ -6645,7 +6657,7 @@ function delMem(){
 }
 function renderSkin(){
   foldApply(); skTabApply(); if (skTab === 'manual') { renderManual(); return; }
-  renderSkinMem(); uxSkinDays(); skResvRender(); skResvFetch();
+  uxSkinSeg(); renderSkinMem(); uxSkinDays(); skResvRender(); skResvFetch();
   const items = SK.items, ses = SK.sessions, sm = Skin.summarize(items, ses), ms0 = Skin.memSummarize(SK.mems, SK.uses);
   $('sk-summary').innerHTML = '<div class="scard"><div class="l">총 결제금</div><div class="v tabular">' + won(sm.cost) + '</div><div class="sub">패키지 ' + sm.count + '개</div></div>' +
     '<div class="scard"><div class="l">진행중 · 남은 횟수</div><div class="v tabular" style="color:var(--accent-ink)">' + sm.active + '개 · ' + sm.remain + '회</div></div>' +
@@ -6708,7 +6720,7 @@ async function skResvFetch(){
     skrErr = '';
     try { localStorage.setItem(SKR_KEY, JSON.stringify({ items: j.items, check: j.check || 0 })); } catch (e) { /* 저장 공간 부족: 화면은 다음에 다시 받음 */ }
   } catch (e) { skrErr = String(e && e.message || e).slice(0, 60); }
-  finally { skrBusy = false; skResvRender(); }
+  finally { skrBusy = false; skResvRender(); if (mode === 'skin') uxSkinSeg(); }
 }
 // 회차 체크 칸: 이미 받은 칸(날짜 있는 것은 눌러서 취소, 날짜 모르는 이전 분은 회색)과 남은 칸(눌러서 오늘 날짜로 체크)
 function skChecks(i, t){
@@ -6739,7 +6751,7 @@ let skCycV = '';
 function skCycUI(t){
   const list = Cyc.CYCLES.some(x => x[0] === skCycV) ? Cyc.CYCLES : Cyc.CYCLES.concat([[skCycV, Cyc.cycLabel(skCycV)]]);
   $('sk-f-cyc').innerHTML = list.map(x => '<button type="button" class="pc-chip' + (x[0] === skCycV ? ' on' : '') + '" data-sk="d-cyc" data-v="' + x[0] + '" aria-pressed="' + (x[0] === skCycV) + '">' + esc(x[1]) + '</button>').join('');
-  $('sk-f-next').innerHTML = skNextHtml(skCycV, t) || '<p class="pc-hint" style="margin:0">' + (!skCycV ? '주기를 정하면 마지막 시술일로 다음 예정일을 계산해 오늘 화면에 알려 드려요.' : t.done ? '횟수를 모두 사용해서 다음 예정일을 보여 주지 않아요.' : '시술 기록이 생기면 다음 예정일을 계산해요.') + '</p>';
+  $('sk-f-next').innerHTML = skNextHtml(skCycV, t) || '<p class="pc-hint" style="margin:0">' + (!skCycV ? '주기를 정하면 마지막 시술일로 다음 예정일을 계산해 홈에 알려 드려요.' : t.done ? '횟수를 모두 사용해서 다음 예정일을 보여 주지 않아요.' : '시술 기록이 생기면 다음 예정일을 계산해요.') + '</p>';
 }
 function skCalcUI(){
   const op = $('sk-f-open').checked, it = { cost: $('sk-f-cost').value, total: $('sk-f-total').value, pre: $('sk-f-pre').value, open: op, id: '__draft' }, t = Skin.stats(it, skDraft.map(d => ({ itemId: '__draft', date: d.date, cost: d.cost })));
@@ -7012,36 +7024,69 @@ function delSize(){
   if (!szEditing || !confirm('이 치수를 삭제할까요?')) return;
   SZ.items = SZ.items.filter(x => x.id !== szEditing); SZ.del[szEditing] = nowIso(); szSave(); changed(); $('sz-dlg').close(); renderAll();
 }
+// <UXCALC>
+/* 2026-12-29 홈·구독·피부 화면 계산(화면·저장과 무관한 순수 함수 — PR 검사 golden.mjs가 이 구간을 떼어 부름) */
+const UxC = (function () {
+  const add = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+  /* 지금 할 일: 기준 날짜(dt)가 이른 것부터. 날짜가 없으면 오늘로 보고, 같은 날은 넣은 순서 그대로 */
+  const byDate = (L, today) => L.map((x, i) => ({ x, i, k: x.dt || today })).sort((a, b) => (a.k < b.k ? -1 : a.k > b.k ? 1 : a.i - b.i)).map(o => o.x);
+  /* 의료비 결제로 볼 가맹점(비대면 진료 닥터나우 포함) */
+  const medMerch = s => { const t = String(s || '').replace(/\s+/g, ''); return /(병원|의원|의료원|약국|정형|치과|한의|내과|외과|안과|이비인후|소아|산부인과|비뇨|신경과|피부과|마취통증|클리닉|메디컬|보건소|닥터나우)/.test(t) && !/동물|수의/.test(t); };
+  /* 구독 상태: 결제 확인 / 결제일이 지났는데 미확인 / 오늘 / 예정 */
+  const subState = (due, done, today) => done ? 'ok' : due < today ? 'late' : due === today ? 'today' : 'soon';
+  /* 자동차세 정기분 납부기한(6/30 · 12/31, 토·일·공휴일이면 다음 평일) 중 오늘 이후 가장 가까운 날 */
+  function carTax(today, hols) {
+    const y = Number(today.slice(0, 4)), out = [];
+    [y - 1, y, y + 1].forEach(k => ['-06-30', '-12-31'].forEach(m => { let d = k + m; while ([0, 6].indexOf(new Date(d + 'T00:00:00Z').getUTCDay()) >= 0 || (hols || []).indexOf(d) >= 0) d = add(d, 1); out.push(d); }));
+    return out.filter(d => d >= today).sort()[0];
+  }
+  /* 캘린더 일정이 피부·차량 일정인지(앱이 복사해 둔 📌 일정은 알림과 겹치므로 제외) */
+  function calKind(title, clinics) {
+    const t = String(title || ''); if (/^📌/.test(t)) return '';
+    if (/피부|레티날|레티놀|시술|보톡스|제모|토닝|리프팅|필러/.test(t) || (clinics || []).some(c => c.length >= 3 && t.replace(/\s+/g, '').indexOf(c) >= 0)) return 'skin';
+    return /자동차|차량|세차|엔진오일|타이어|카센터|(^|\s)정비/.test(t) ? 'car' : '';
+  }
+  /* 예약 이력 → 앞으로 잡힌 예약: 같은 피부과·같은 날은 마지막에 받은 알림이 최종, 취소·확인 필요는 뺌 */
+  function nextResv(items, today) {
+    const m = {}; (items || []).filter(x => x && /^\d{4}-\d{2}-\d{2}/.test(String(x.start || ''))).forEach(x => { const k = x.clinic + '|' + x.start.slice(0, 10); if (!m[k] || String(x.at || '') > String(m[k].at || '')) m[k] = x; });
+    return Object.keys(m).map(k => m[k]).filter(x => x.start.slice(0, 10) >= today && x.status !== '취소' && x.status !== '확인 필요').sort((a, b) => a.start < b.start ? -1 : 1);
+  }
+  /* 캘린더 반영 요청 글. plan = [{date, time, t, src: 'resv'|'cyc'}] (캘린더에 이미 있는 날은 부르는 쪽에서 뺌) */
+  function calText(plan, today) {
+    return ['구글 캘린더에 피부 일정을 넣어 주세요. (' + today + ' 마이라이프 기준)', '같은 날짜에 같은 일정이 이미 있으면 새로 만들지 말고 건너뛰어 주세요.', '']
+      .concat(plan.map(x => '- ' + x.date + ' (' + '일월화수목금토'[new Date(x.date + 'T00:00:00Z').getUTCDay()] + ') ' + (x.time || '종일') + ' · ' + x.t + (x.src === 'cyc' ? ' [주기로 계산한 예정일, 병원 예약 아님]' : ' [병원 예약]'))).join('\n');
+  }
+  return { byDate, medMerch, subState, carTax, calKind, nextResv, calText };
+})();
+// </UXCALC>
 /* =====================================================================
    화면 구성(보이기 · 하단 고정) / 가이드 / 도수치료 / 연봉
    ===================================================================== */
 const FEATURES = [
-  { k: 'today', label: '오늘', ic: '🏠', id: 'modeToday' }, { k: 'meeting', label: '회의비', ic: '💰', id: 'modeMeeting' }, { k: 'shop', label: '보유품목', ic: '🛍', id: 'modeShop' }, { k: 'price', label: '가격분석', ic: '📈', id: 'modePrice' },
-  { k: 'sub', label: '구독·보험', ic: '🔁', id: 'modeSub' }, { k: 'car', label: '내 차', ic: '🚗', id: 'modeCar' }, { k: 'people', label: '인맥', ic: '👥', id: 'modePeople' }, { k: 'med', label: '의료비', ic: '🏥', id: 'modeMed' }, { k: 'manual', label: '도수치료', ic: '🦵', id: 'modeManual' }, { k: 'skin', label: '피부관리', ic: '🧴', id: 'modeSkin' },
-  { k: 'pay', label: '연봉', ic: '💼', id: 'modePay' }, { k: 'leave', label: '연차', ic: '🏖', id: 'modeLeave' }, { k: 'guide', label: '가이드', ic: '📌', id: 'modeGuide' }, { k: 'coupon', label: '쿠폰', ic: '🎟', id: 'modeCoupon' }];   // 2026-12-13: 💳 카드 탭 삭제(정희님 요청) — 카드 결제 기록은 구독 자동 체크용으로 화면 없이 유지
+  { k: 'today', label: '홈', ic: '🏠', id: 'modeToday' }, { k: 'med', label: '의료비', ic: '🏥', id: 'modeMed' }, { k: 'meeting', label: '회의비·카드', ic: '💰', id: 'modeMeeting' }, { k: 'sub', label: '구독', ic: '🔁', id: 'modeSub' }, { k: 'price', label: '최저가', ic: '📈', id: 'modePrice' },
+  { k: 'skin', label: '피부관리', ic: '🧴', id: 'modeSkin' }, { k: 'car', label: '내차관리', ic: '🚗', id: 'modeCar' }, { k: 'shop', label: '쇼핑', ic: '🛍', id: 'modeShop' }, { k: 'gift', label: '경조사', ic: '💐', id: 'modeGift' },
+  { k: 'manual', label: '도수치료', ic: '🦵', id: 'modeManual' }, { k: 'guide', label: '가이드', ic: '📌', id: 'modeGuide' }, { k: 'people', label: '인맥', ic: '👥', id: 'modePeople' }, { k: 'leave', label: '연차', ic: '🏖', id: 'modeLeave' }, { k: 'coupon', label: '쿠폰', ic: '🎟', id: 'modeCoupon' }, { k: 'pay', label: '연봉', ic: '💼', id: 'modePay' }];   // 2026-12-13: 💳 카드 탭 삭제(정희님 요청) — 카드 결제 기록은 구독 자동 체크용으로 화면 없이 유지
 const NAV_KEY = 'nav_cfg_v1';
-const GROUPS = [{ g: 'home', label: '오늘', ks: ['today'] }, { g: 'money', label: '돈', ks: ['meeting', 'sub', 'car', 'pay'] }, { g: 'health', label: '건강', ks: ['med', 'skin'] }, { g: 'things', label: '쇼핑', ks: ['shop', 'price', 'coupon'] }, { g: 'life', label: '생활', ks: ['people', 'leave', 'guide'] }];   // 2026-12-27: 메뉴 5개(정희님 확정). 보이기 설정 NAV.hidden은 화면 키 기준이라 그대로
+const GROUPS = [{ g: 'home', label: '홈', ks: ['today'] }, { g: 'money', label: '돈', ks: ['med', 'meeting', 'sub', 'price'] }, { g: 'health', label: '관리', ks: ['skin', 'car'] }, { g: 'life', label: '일상', ks: ['shop', 'gift'] }];   // 2026-12-29: 하단 4탭(정희님 확정). 여기 없는 화면(인맥·연차·쿠폰·연봉)은 메뉴·홈·검색에서 빠지고 설정 › 보관한 기록에서만 열림(데이터·백업 키는 그대로)
 const UXF = (function () { try { const o = JSON.parse(localStorage.getItem('ux_fold_v1') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } })();   // 접어 둔 칸(이 기기에만 기억)
 const uxFold = (key, title, body, open) => '<details class="ux-fold" data-uxf="' + key + '"' + ((key in UXF ? UXF[key] : open) ? ' open' : '') + '><summary><span>' + title + '</span></summary>' + body + '</details>';
 const uxTxt = x => String(x || '').replace(/^[^\p{L}\p{N}]+/u, '');   // 이름 앞 그림문자 빼기(표시용)
 const SUB_OF = { manual: 'med' };   // 메뉴에는 없고 다른 화면 안에서 여는 화면(도수치료 → 의료비)
 const menuKey = k => SUB_OF[k] || k;
 const groupOf = k => GROUPS.find(x => x.ks.indexOf(menuKey(k)) >= 0), lastIn = {};
-const NAV_OPT = ['people', 'leave', 'guide', 'coupon'];   // 설정에서 켜고 끄는 화면(2026-12-27: 기기마다 한 번 기본 숨김)
 function navNorm(o){
   o = o && typeof o === 'object' ? o : {};
   const keys = FEATURES.map(f => f.k);
-  return { hidden: Array.isArray(o.hidden) ? o.hidden.filter(k => keys.indexOf(k) >= 0) : [], fab: o.fab2 === true, fab2: o.fab2 === true, m4: o.m4 === true };
+  return { hidden: Array.isArray(o.hidden) ? o.hidden.filter(k => keys.indexOf(k) >= 0) : [], fab: o.fab2 === true, fab2: o.fab2 === true, m4: o.m4 === true };   // hidden·m4는 2026-12-29부터 안 씀(예전 값만 보관)
 }
 let NAV = (function () { try { return navNorm(JSON.parse(localStorage.getItem(NAV_KEY) || 'null')); } catch (e) { return navNorm(null); } })();
 function navSave(){ try { localStorage.setItem(NAV_KEY, JSON.stringify(NAV)); } catch (e) { /* 무시 */ } }
-if (!NAV.m4) { NAV.hidden = NAV.hidden.concat(NAV_OPT.filter(k => NAV.hidden.indexOf(k) < 0)); NAV.m4 = true; navSave(); }   // 한 번만 — 그 뒤 설정에서 켠 것은 그대로
-const navVisible = k => NAV.hidden.indexOf(k) < 0;   // 숨긴 화면도 알림·검색·버튼으로는 열림. 메뉴·시작 화면에서만 빠짐
+const navVisible = k => GROUPS.some(g => g.ks.indexOf(k) >= 0);   // 메뉴에 있는 화면인지. 없는 화면도 버튼(도수치료·가이드·보관한 기록)으로는 setMode로 열림
 const grpVisible = g => g.ks.filter(navVisible);
 function markNav(){
   const cg = groupOf(mode);
   document.querySelectorAll('.grpbtn').forEach(b => { const on = !!cg && b.dataset.grp === cg.g; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-  { const d = new Date(); $('uxTitle').innerHTML = mode === 'today' ? '오늘 <small>' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + '일월화수목금토'[d.getDay()] + ')</small>' : (SUB_OF[mode] || !navVisible(mode)) ? (FEATURES.find(x => x.k === mode) || {}).label || '' : cg ? cg.label : ''; }
+  { const d = new Date(); $('uxTitle').innerHTML = mode === 'today' ? '홈 <small>' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + '일월화수목금토'[d.getDay()] + ')</small>' : (SUB_OF[mode] || !navVisible(mode)) ? (FEATURES.find(x => x.k === mode) || {}).label || '' : cg ? cg.label : ''; }
   document.querySelectorAll('.modesub').forEach(d => { d.hidden = d.dataset.grp === 'home' || !d.children.length || !(cg && d.dataset.grp === cg.g); });
   document.querySelectorAll('.modebtn[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === menuKey(mode)));
 }
@@ -7077,17 +7122,11 @@ function optDel(g, k){
   x.del = true; x.u = nowIso(); optSave(); optApplyAll(); if (!Shop.CATS[shCat]) shCat = 'electronics';
   changed(); renderOptCfg(); renderAll();
 }
-const START_KEY = 'start_mode_v1';
 function renderSetCfg(){
-  const sel = $('start-mode'); if (sel) { let cur = 'today'; try { const sv = localStorage.getItem(START_KEY); cur = sv === null ? 'today' : (sv || 'last'); } catch (e) { /* 무시 */ }
-    const opt = (g, k, pre) => { const f = FEATURES.find(x => x.k === k); return '<option value="' + f.k + '">' + g.label + ' › ' + (pre || '') + f.label + '</option>'; };
-    sel.innerHTML = '<option value="last">마지막으로 보던 화면</option>' + GROUPS.map(g => grpVisible(g).map(k => opt(g, k) + (k === 'med' ? opt(g, 'manual', '의료비 › ') : '')).join('')).join(''); sel.value = [...sel.options].some(o => o.value === cur) ? cur : 'last'; }
   const fb = $('nav-fab'); if (fb) fb.checked = !!NAV.fab;
-  document.querySelectorAll('[data-navshow]').forEach(c => { c.checked = navVisible(c.dataset.navshow); });
   const nb = $('set-rm-notify'); if (nb) nb.textContent = rmNotifyOn && 'Notification' in window && Notification.permission === 'granted' ? '🔕 기기 알림 끄기' : '🔔 기기 알림 켜기';
   renderOptCfg(); renderCarCfg();
 }
-function firstVisibleMode(){ const f = FEATURES.find(x => navVisible(x.k)); return f ? f.k : 'meeting'; }
 
 /* ---------- 가이드 ---------- */
 const GUIDE_KEY = 'guide_v1';
@@ -7195,10 +7234,10 @@ function dirResolve(){   // 선택 목록 → 지금도 존재하는 문장들(�
 }
 function dirCardHtml(){
   const a = dirResolve(), cfg = dirCfg();
-  if (!a.length) return GD.items.length && !(tdPrefs().direction === false) ? '<!--c:direction--><div class="td-card"><h3>나의 방향</h3><p class="td-note">가이드에 적어 둔 문장 중 오늘 화면에 보고 싶은 것을 골라 보세요.</p><div class="pc-row2"><button type="button" class="pc-btn primary" data-td="dirset">문장 고르기</button><button type="button" class="pc-btn" data-td="dirhide">이 카드 안 보기</button></div></div>' : '';
+  if (!a.length) return GD.items.length && !(tdPrefs().direction === false) ? '<!--c:direction--><div class="td-card"><h3>나의 방향</h3><p class="td-note">가이드에 적어 둔 문장 중 홈에 보고 싶은 것을 골라 보세요.</p><div class="pc-row2"><button type="button" class="pc-btn primary" data-td="dirset">문장 고르기</button><button type="button" class="pc-btn" data-td="dirhide">이 카드 안 보기</button></div></div>' : '';
   if (cfg.mode === 'random' && window.__dirRnd === undefined) window.__dirRnd = Math.random();
   const ix = cfg.mode === 'fixed' ? 0 : cfg.mode === 'random' ? Math.floor(window.__dirRnd * a.length) : Math.floor(Date.now() / 864e5) % a.length, c = a[ix % a.length];
-  return '<!--c:direction--><div class="td-dir" role="button" tabindex="0" data-td="dir" data-id="' + esc(c.it.id) + '"><button type="button" class="td-dir-gear" data-td="dirset" aria-label="오늘 화면 문장 바꾸기">⚙ 바꾸기</button><small>' + esc(GD_KINDS[c.it.kind] || '') + (a.length > 1 ? ' · ' + (ix % a.length + 1) + '/' + a.length : '') + '</small><b>' + esc(c.main) + '</b>' + (c.sub ? '<span>' + esc(c.sub) + '</span>' : '') + (cfg.open ? '<u>눌러서 전문 보기 ›</u>' : '') + '</div>';
+  return '<!--c:direction--><div class="td-dir" role="button" tabindex="0" data-td="dir" data-id="' + esc(c.it.id) + '"><button type="button" class="td-dir-gear" data-td="dirset" aria-label="홈 문장 바꾸기">⚙ 바꾸기</button><small>' + esc(GD_KINDS[c.it.kind] || '') + (a.length > 1 ? ' · ' + (ix % a.length + 1) + '/' + a.length : '') + '</small><b>' + esc(c.main) + '</b>' + (c.sub ? '<span>' + esc(c.sub) + '</span>' : '') + (cfg.open ? '<u>눌러서 전문 보기 ›</u>' : '') + '</div>';
 }
 /* 오늘 화면 문장 고르기 */
 let dirDraft = null, dirRows = [];
@@ -7224,7 +7263,7 @@ function dirModeRender(){ document.querySelectorAll('#dir-dlg [data-dm]').forEac
 function dirSave(){
   const picks = []; gdSorted(GD.items).forEach(it => { const all = [{ t: DIR_HL }].concat(it.lines.map(l => ({ t: l }))); all.forEach(r => { if (dirDraft.sel[it.id + '\u0001' + r.t]) picks.push({ id: it.id, t: r.t }); }); });
   tdLsSet(DIR_KEY, { picks, mode: dirDraft.mode, open: $('dir-f-open').checked, saved: true }); window.__dirRnd = undefined;
-  $('dir-dlg').close(); renderToday(true); toast(picks.length ? '오늘 화면에 ' + picks.length + '개를 올렸어요.' : '오늘 화면에서 뺐어요.');
+  $('dir-dlg').close(); renderToday(true); toast(picks.length ? '홈에 ' + picks.length + '개를 올렸어요.' : '홈에서 뺐어요.');
 }
 $('dir-dlg').addEventListener('click', e => {
   const r = e.target.closest('[data-dr]'), m = e.target.closest('[data-dm]'), a = e.target.closest('[data-da]');
@@ -7261,11 +7300,12 @@ function mpNorm(o){
   return { items, del: cleanDel(o.del) };
 }
 let mpFilter = { dz: 'all', scope: 'all', part: 'all', claim: 'all' }, mpCur = {};
-let MP = loadK(MP_KEY, MP_SEED, mpNorm), mpEditing = null, skTab = (function () { try { return localStorage.getItem('sk_tab_v1') === 'manual' ? 'manual' : 'skin'; } catch (e) { return 'skin'; } })();
+let MP = loadK(MP_KEY, MP_SEED, mpNorm), mpEditing = null, skTab = 'skin', skSeg = 'today';
 function mpSave(){ saveK(MP_KEY, MP); try { clearTimeout(mpSave._t); mpSave._t = setTimeout(() => { if (typeof mpAlertSync === 'function') mpAlertSync(); }, 50); } catch (e) { /* 무시 */ } }
 function skTabApply(){
   $('sk-skin').hidden = skTab !== 'skin'; $('mp-panel').hidden = skTab !== 'manual';
-  document.querySelectorAll('#sk-tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === skTab));
+  document.querySelectorAll('#sk-seg button').forEach(b => b.classList.toggle('on', b.dataset.t === skSeg));
+  ['today', 'plan', 'pkg'].forEach(k => { $('sk-p-' + k).hidden = k !== skSeg; });
 }
 function mpGroups(){
   const g = {}; MP.items.forEach(i => { const k = i.dz || '미분류'; (g[k] = g[k] || []).push(i); });
@@ -8406,7 +8446,7 @@ window.AppSettings = { refresh: function () {
   renderSetCfg(); uxSetRender(); const pc = $('py-sync-chk'); if (pc) pc.checked = !pyNoSync();
 } };
 /* ---------- 캘린더에서 바뀐 것 (2026-12-23-a, Code.gs v45와 짝) ----------
-   캘린더에서 앱 일정(인맥 예약·연차 알림·알림)을 옮기거나 지우면 서버(calBack_)가 앱 기록도 고치고 여기에 남김 → 오늘 화면에 보여 주고 되돌릴 수 있게 */
+   캘린더에서 앱 일정(인맥 예약·연차 알림·알림)을 옮기거나 지우면 서버(calBack_)가 앱 기록도 고치고 여기에 남김 → 홈에 보여 주고 되돌릴 수 있게 */
 const CG_KEY = 'cal_log_v1', CG_KIND = { leave: '연차', meet: '인맥 예약', rm: '알림', all: '캘린더' };
 function clgNorm(o){
   const lim = new Date(Date.now() - 30 * 86400000).toISOString();
@@ -8418,7 +8458,7 @@ function clgMerge(r){
   const by = {}; CG.items.forEach(e => { by[e.id] = e; }); let fresh = 0;
   ((r && r.items) || []).forEach(e => { if (!e || !e.id) return; const m = by[e.id]; if (!m) { by[e.id] = e; if (!e.seen) fresh++; } else if (String(e.u || '') > String(m.u || '')) by[e.id] = e; });
   CG = clgNorm({ items: Object.keys(by).map(k => by[k]) }); clgSave();
-  if (fresh) try { toast('📅 캘린더에서 바뀐 ' + fresh + '건이 있어요 — 오늘 화면에서 확인·되돌리기'); } catch (e) { /* 무시 */ }
+  if (fresh) try { toast('📅 캘린더에서 바뀐 ' + fresh + '건이 있어요 — 홈에서 확인·되돌리기'); } catch (e) { /* 무시 */ }
 }
 function clgText(e){
   const what = (CG_KIND[e.kind] || '') + ' · ' + (e.title || '');
@@ -8600,7 +8640,7 @@ window.AppExtras = {
             Object.assign(k.c, { st: 'paid', pdate: dt, paid: am, u: uu }); mc++; sum += am;
           } else if (k.st === 'err') {
             const fid = 'cf_' + String(o.id); if (!(Date.now() - Date.parse(uu) < 7 * 864e5) || CF.del[fid] || CF.items.some(x => x.id === fid)) return;
-            CF.items.push({ id: fid, text: '의료비 입금 ' + won(am) + '(' + mdMD(dt) + ' ' + (o.t === 'co' ? '회사' : '실비') + ')을 등록하지 못했어요 — ' + k.why + '. 건강 › 의료비에서 확인해 주세요.', status: 'pending', note: '', doneAt: '', u: uu }); fc++;
+            CF.items.push({ id: fid, text: '의료비 입금 ' + won(am) + '(' + mdMD(dt) + ' ' + (o.t === 'co' ? '회사' : '실비') + ')을 등록하지 못했어요 — ' + k.why + '. 돈 › 의료비에서 확인해 주세요.', status: 'pending', note: '', doneAt: '', u: uu }); fc++;
           }
         } catch (e) { /* 한 줄이 잘못돼도 나머지는 계속 */ }
       });
@@ -8850,7 +8890,7 @@ function rmFormSave(){
   RM = rmNorm(RM); rmSave(); changed(); toast('저장했어요.'); rmOpen(); renderGlobal();
 }
 function rmToggleNotify(){
-  if (!('Notification' in window)) { toast('이 브라우저는 기기 알림을 지원하지 않아요. 오늘 화면에서 알려 드릴게요.'); return; }
+  if (!('Notification' in window)) { toast('이 브라우저는 기기 알림을 지원하지 않아요. 홈에서 알려 드릴게요.'); return; }
   if (rmNotifyOn && Notification.permission === 'granted') { rmNotifyOn = false; try { localStorage.setItem(RM_NOTI_KEY, '0'); } catch (e) { /* 무시 */ } rmRender(); return; }
   Notification.requestPermission().then(p => { rmNotifyOn = p === 'granted'; try { localStorage.setItem(RM_NOTI_KEY, rmNotifyOn ? '1' : '0'); } catch (e) { /* 무시 */ } if (!rmNotifyOn) toast('알림 권한이 허용되지 않았어요. 브라우저 설정에서 허용해 주세요.'); rmRender(); renderGlobal(); });
 }
@@ -9470,7 +9510,7 @@ async function cdFetch(force){
   } catch (e) { cdStatSet(Object.assign(cdStat(), { tryAt: new Date().toISOString(), err: String(e && e.message || e).slice(0, 120) })); if (force) toast('카드 문자를 받지 못했어요: ' + String(e && e.message || e).slice(0, 60)); }
   finally { cdBusy = false; cdTodayRefresh(); }
 }
-function cdTodayRefresh(){ try { if (typeof mode !== 'undefined' && mode === 'today') renderToday(true); } catch (e) { /* 오늘 화면 오류가 문자 받기·자동 체크를 막지 않게 */ } }
+function cdTodayRefresh(){ try { if (typeof mode !== 'undefined' && mode === 'today') renderToday(true); } catch (e) { /* 홈 오류가 문자 받기·자동 체크를 막지 않게 */ } }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { setTimeout(() => cdFetch(false), 1500); setTimeout(cdSubSoon, 2500); } });
 setTimeout(() => cdFetch(false), 5000);
 setTimeout(cdSubSoon, 3000);   /* 앱을 열 때 구독·보험 카드 자동 체크 */
@@ -9588,7 +9628,7 @@ function migrateS(){
 
 
 /* =====================================================================
-   오늘 화면 · 데이터 점검 · 저장공간 · 패션 사이즈/색상 · 소비 중복 · 회의비-인맥 연결
+   홈 · 데이터 점검 · 저장공간 · 패션 사이즈/색상 · 소비 중복 · 회의비-인맥 연결
    ===================================================================== */
 const normNm = x => String(x == null ? '' : x).replace(/\s+/g, '').toLowerCase();
 function shDupSame(a, b){ return a.cat === b.cat && normNm(a.item) === normNm(b.item) && !!a.purchaseDate && a.purchaseDate === b.purchaseDate && Number(a.purchasePrice) === Number(b.purchasePrice); }
@@ -9818,7 +9858,7 @@ function dataChecks(){
   { const never = Q.people.filter(p => !Life.lastMeet(p, Q.meets)).length; if (never) add(3, '인맥', '만남 기록이 한 번도 없는 사람 ' + never + '명 — 회의비 지출의 👥 버튼으로 연결하면 자동으로 쌓여요', ['people']); }
   if (window.AppMeeting) window.AppMeeting.missingMonths().forEach(m => add(2, '회의비', m + ' — 예산 · 지출이 모두 비어 있어요 (입력이 빠졌나요?)', ['meeting']));
   { const big = SH.items.filter(i => i.photo && i.photo.length > 90000).length; if (big) add(3, '소비', '용량이 큰 사진 ' + big + '장 — 눌러서 한 번에 줄이기 (저장공간 절약)', ['photo']); }
-  return out.sort((a, b) => a.sev - b.sev);
+  return out.filter(x => !(x.area === '인맥' && !navVisible('people')) && !(x.area === '연차' && !navVisible('leave'))).sort((a, b) => a.sev - b.sev);
 }
 
 
@@ -9920,10 +9960,10 @@ function gsItems(){
   tr(() => CAR.ins.forEach(r => add('내 차', '🚗', carName(r.car) + ' 보험 ' + (r.ins || ''), [r.start, r.prem === '' ? '' : won(r.prem), r.join ? '가입' : '견적'].filter(Boolean).join(' · '), [r.sp, r.dc, r.memo].join(' '), 'car', r.id)));
   tr(() => CAR.wash.forEach(r => add('내 차', '🧽', carName(r.car) + ' 세차 ' + (r.kind || ''), [r.date, r.cost === '' ? '' : won(r.cost)].filter(Boolean).join(' · '), [r.place, r.memo].join(' '), 'car', r.id)));
   tr(() => CAR.maint.forEach(r => add('내 차', '🔧', carName(r.car) + ' 정비 ' + (r.kind || ''), [r.date, r.km === '' ? '' : carKm(r.km), r.cost === '' ? '' : won(r.cost)].filter(Boolean).join(' · '), [r.place, r.memo].join(' '), 'car', r.id)));
-  tr(() => Q.people.forEach(p => add('인맥', '🙂', p.name, p.group, p.memo, 'people-list', p.id)));
+  if (navVisible('people')) tr(() => Q.people.forEach(p => add('인맥', '🙂', p.name, p.group, p.memo, 'people-list', p.id)));
   tr(() => FE.items.forEach(r => add('경조사', '💐', feWho(r) + ' ' + r.kind, [r.date, (r.dir === 'give' ? '낸 ' : '받은 ') + won(r.amount)].join(' · '), r.memo, 'people-gift', r.id)));
-  tr(() => LV.items.forEach(r => add('연차', '🏖', '연차 ' + r.date, (lvIsSched(r.date) ? '예정 · ' : '사용 · ') + (r.days < 1 ? '반차' : '1일'), r.memo, 'leave', r.id)));
-  tr(() => Q.meets.forEach(m => add('만남', '👥', meetNames(m), m.date + (m.place ? ' · ' + m.place : ''), [m.memo, mtTypeLabel(m), m.place].join(' '), 'people-log', m.id)));
+  if (navVisible('leave')) tr(() => LV.items.forEach(r => add('연차', '🏖', '연차 ' + r.date, (lvIsSched(r.date) ? '예정 · ' : '사용 · ') + (r.days < 1 ? '반차' : '1일'), r.memo, 'leave', r.id)));
+  if (navVisible('people')) tr(() => Q.meets.forEach(m => add('만남', '👥', meetNames(m), m.date + (m.place ? ' · ' + m.place : ''), [m.memo, mtTypeLabel(m), m.place].join(' '), 'people-log', m.id)));
   tr(() => GD.items.forEach(g => add('가이드', '📌', g.title, '', (g.lines || []).join(' '), 'guide', g.id)));
   tr(() => SK.items.forEach(i => add('피부', '✨', i.name, [i.clinic, i.func].filter(Boolean).join(' · '), i.memo, 'skin', i.id)));
   tr(() => MP.items.forEach(r => add('도수치료', '🩺', (r.date || '') + ' ' + (r.part || ''), r.clinic, [r.dz, r.symptom, r.memo].join(' '), 'manual', r.id)));
@@ -9945,7 +9985,7 @@ function gsGo(h){
   $('gs-dlg').close();
   const a = h.act, id = h.id;
   if (a === 'shop') gotoShop(id); else if (a === 'sub') sbGoto([id], {});
-  else if (a === 'people-list') { ppTab = 'list'; setMode('people'); } else if (a === 'people-log') { ppTab = 'log'; setMode('people'); } else if (a === 'people-gift') { ppTab = 'gift'; setMode('people'); }
+  else if (a === 'people-list') { ppTab = 'list'; setMode('people'); } else if (a === 'people-log') { ppTab = 'log'; setMode('people'); } else if (a === 'people-gift') setMode('gift');
   else if (a === 'rm') rmOpen(); else if (a === 'golf') tdGo('golf');
   else { setMode(a); if (a === 'med' && id) setTimeout(() => mdOpen(id), 60); }
 }
@@ -9954,7 +9994,7 @@ $('gSearch').addEventListener('click', () => { $('gs-dlg').showModal(); $('gs-q'
 $('gs-res').addEventListener('click', e => { const b = e.target.closest('[data-gs]'); if (!b) return; const h = $('gs-res')._hits && $('gs-res')._hits[Number(b.dataset.gs)]; if (h) gsGo(h); });
 
 /* A9 오늘 화면 카드 켜기/끄기 (이 기기에만 저장) */
-const TD_CARDS = [['tasks', '할 일 (알림·시술·혜택·만남)'], ['sublate', '구독·보험 결제 확인'], ['coupon', '쿠폰 만료 임박'], ['timeline', '오늘 일정'], ['guide', '가이드 바로 열기'], ['meeting', '작은 칸: 회의비 남음'], ['med', '작은 칸: 받을 의료비'], ['leave', '작은 칸: 남은 연차'], ['sub', '작은 칸: 구독·보험'], ['direction', '나의 방향 한 줄'], ['review', '이번 달 돌아보기']];
+const TD_CARDS = [['tasks', '지금 할 일 (알림·시술·의료비·혜택)'], ['sublate', '구독 미결제 확인'], ['timeline', '전체 일정 보기 안의 오늘 시간표'], ['guide', '가이드 바로 열기'], ['direction', '나의 방향 한 줄'], ['review', '이번 달 돌아보기']];   // 위쪽 요약 4칸은 늘 보임(2026-12-29)
 function tdPrefs(){ try { const o = JSON.parse(localStorage.getItem('td_cards_v1') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
 const TD_ORD_KEY = 'td_order_v1', TD_PRE_KEY = 'td_presets_v1';
 function tdOrderGet(){ try { const a = JSON.parse(localStorage.getItem(TD_ORD_KEY) || '[]'); return Array.isArray(a) ? a.filter((k, i) => TD_CARDS.some(c => c[0] === k) && a.indexOf(k) === i) : []; } catch (e) { return []; } }
@@ -9964,8 +10004,8 @@ const tdFull = () => { const o = tdOrderGet(); return o.concat(TD_CARDS.map(c =>
 function tdCfgHtml(){
   const pr = tdPrefs(), saved = tdOrderGet(), full = tdFull(), nm = {}; TD_CARDS.forEach(c => { nm[c[0]] = c[1]; });
   const pre = tdPresets();
-  return '<details class="td-card td-cfg"><summary>오늘 화면에 보일 것 고르기 · 순서 바꾸기</summary><p class="td-note">순서는 작은 칸과 그 아래 접어 둔 칸에 적용돼요.</p>' + full.filter(k => nm[k]).map((k, i, a) => '<div class="td-cfgrow"><label><input type="checkbox" data-tdc="' + k + '"' + (pr[k] === false ? '' : ' checked') + '> ' + esc(nm[k]) + '</label><span><button type="button" class="pc-btn small" data-tdm="up" data-k="' + k + '"' + (i === 0 ? ' disabled' : '') + ' aria-label="위로">▲</button><button type="button" class="pc-btn small" data-tdm="dn" data-k="' + k + '"' + (i === a.length - 1 ? ' disabled' : '') + ' aria-label="아래로">▼</button></span></div>').join('') +
-    '<div class="td-pre"><b>구성 프리셋</b> <span class="td-note">지금의 카드 선택·순서를 이름 붙여 저장해 두고 한 번에 바꿔요 (예: 출근, 퇴근 후)</span>' +
+  return '<details class="td-card td-cfg"><summary>홈에 보일 것 고르기</summary>' + full.filter(k => nm[k]).map(k => '<div class="td-cfgrow"><label><input type="checkbox" data-tdc="' + k + '"' + (pr[k] === false ? '' : ' checked') + '> ' + esc(nm[k]) + '</label></div>').join('') +
+    '<div class="td-pre"><b>구성 프리셋</b> <span class="td-note">지금 고른 것을 이름 붙여 저장해 두고 한 번에 바꿔요 (예: 출근, 퇴근 후)</span>' +
     (pre.length ? '<div class="pk-tags">' + pre.map(p => '<span class="pk-tag"><button type="button" class="td-pbtn" data-tdp="apply" data-id="' + esc(p.id) + '">' + esc(p.name) + '</button><button type="button" data-tdp="del" data-id="' + esc(p.id) + '" aria-label="삭제">✕</button></span>').join('') + '</div>' : '') +
     (pre.length < 4 ? '<div class="pk-newp"><input id="td-pre-name" type="text" maxlength="10" placeholder="프리셋 이름" autocomplete="off"><button type="button" class="pc-btn small" data-tdp="save">현재 구성 저장</button></div>' : '<p class="td-note">프리셋은 최대 4개예요.</p>') +
     ((saved.length || Object.keys(pr).some(k => pr[k] === false)) ? '<button type="button" class="pc-btn small" data-tdp="reset" style="margin-top:6px">기본 구성으로 되돌리기</button>' : '') + '</div>' +
@@ -9977,12 +10017,7 @@ onTd('change', e => {
   const pr = tdPrefs(); pr[c.dataset.tdc] = c.checked; tdLsSet('td_cards_v1', pr); tdCfgRefresh();
 });
 onTd('click', e => {
-  const m = e.target.closest('[data-tdm]'), p = e.target.closest('[data-tdp]');
-  if (m) {
-    const nm = {}; TD_CARDS.forEach(c => { nm[c[0]] = 1; });
-    const cur = [...document.querySelectorAll('#ux-set .td-cfg [data-tdc]')].map(x => x.dataset.tdc).filter(k => nm[k]), i = cur.indexOf(m.dataset.k), j = m.dataset.tdm === 'up' ? i - 1 : i + 1;
-    if (i < 0 || j < 0 || j >= cur.length) return; const t = cur[i]; cur[i] = cur[j]; cur[j] = t; tdLsSet(TD_ORD_KEY, cur); tdCfgRefresh(); return;
-  }
+  const p = e.target.closest('[data-tdp]');
   if (!p) return; const a = p.dataset.tdp;
   if (a === 'save') {
     const inp = document.getElementById('td-pre-name'), name = (inp && inp.value || '').trim(); if (!name) { toast('프리셋 이름을 입력해 주세요.'); return; }
@@ -9994,7 +10029,7 @@ onTd('click', e => {
   } else if (a === 'del') {
     const x = tdPresets().find(q => q.id === p.dataset.id); if (!x || !confirm('“' + x.name + '” 프리셋을 삭제할까요?')) return; tdLsSet(TD_PRE_KEY, tdPresets().filter(q => q.id !== x.id)); tdCfgRefresh();
   } else if (a === 'reset') {
-    if (!confirm('카드 선택과 순서를 기본으로 되돌릴까요? (프리셋은 그대로예요)')) return; try { localStorage.removeItem(TD_ORD_KEY); localStorage.removeItem('td_cards_v1'); } catch (er) { /* 무시 */ } tdCfgRefresh();
+    if (!confirm('고른 것을 기본으로 되돌릴까요? (프리셋은 그대로예요)')) return; try { localStorage.removeItem(TD_ORD_KEY); localStorage.removeItem('td_cards_v1'); } catch (er) { /* 무시 */ } tdCfgRefresh();
   }
 });
 
@@ -10209,31 +10244,31 @@ function tdTasks(noCal){
     Object.keys(fc).forEach(k => { if (fc[k] >= 3) { const f = RM_FAM.find(x => x[0] === k); L.push({ now: 1, pri: 0, d: -1, ic: '🔔', title: f[1] + ' ' + fc[k] + '건', sub: '알림 목록에서 하나씩 확인하세요', when: '확인', act: 'rm' }); } }); }
   RM.items.filter(r => !r.done).forEach(r => { const d = rmDiff(r); if (d === null) return; const fm = rmFam(r); if (fm && d <= r.lead) { let n = 0; RM.items.forEach(x => { const g = rmFam(x); if (!x.done && g && g[0] === fm[0] && rmDiff(x) !== null && rmDiff(x) <= x.lead) n++; }); if (n >= 3) return; } if (d <= r.lead) L.push({ now: 1, pri: 0, d, ic: '🔔', title: r.title, sub: r.memo || '', when: rmWhen(r), act: 'rm' }); else if (d <= 14) L.push({ pri: 1, d, ic: '🗓', title: r.title, sub: r.memo || '', when: 'D-' + d, act: 'rm' }); });
   Shop.dueBenefits(SH.items, t).forEach(b => L.push({ now: 1, pri: 0, d: Life.dd(t, b.date) || 0, ic: '🎁', title: b.item + ' — ' + b.name + ' ' + won(b.amount), sub: '소비 혜택 지급일이 됐어요', when: b.date.slice(5).replace('-', '/'), act: 'shop', id: b.id }));
-  Life.upcoming(SB.items, Life.payMap(SB.pays), t, 7).forEach(u => L.push({ now: u.diff <= 2 && u.amount == null, pri: u.diff <= 2 ? 0 : 1, d: u.diff, ic: '💳', title: u.name + ' ' + (u.amount == null ? '(금액 입력 필요)' : won(u.amount)), sub: '정기결제', when: u.diff === 0 ? '오늘' : 'D-' + u.diff, act: 'sub', id: u.id }));
   { const nm = window.AppSync && window.AppSync.newMonth ? window.AppSync.newMonth() : ''; if (nm) L.push({ now: 1, pri: 0, d: -2, ic: '📅', title: '회의비: ' + nm, sub: '', when: '새 달', act: 'meeting' }); }
   const pp = navVisible('people');   // 인맥을 숨기면 만남·연락 알림도 빠짐
   if (pp) Life.overduePlans(Q.meets, t).forEach(m => L.push({ now: 1, pri: 0, d: -1, ic: '👥', title: meetNames(m) + ' — 지난 예약', sub: '만났는지 확인해 주세요', when: m.date.slice(5).replace('-', '/'), act: 'people' }));
   if (pp) Life.upcomingPlans(Q.meets, t).filter(m => Life.dd(t, m.date) <= 7).forEach(m => { const d = Life.dd(t, m.date); L.push({ pri: d <= 1 ? 0 : 1, d, ic: '👥', title: meetNames(m), sub: '만남 예약', when: d === 0 ? '오늘' : 'D-' + d, act: 'people' }); });
   if (pp) Life.dueList(Q.people, Q.meets, Q.cfg, t).filter(x => x.state === 'over').slice(0, 3).forEach(x => L.push({ pri: 1, d: 99, ic: '🙂', title: x.p.name + ' — 만난 지 ' + x.since + '일', sub: '연락할 때가 됐어요 (주기 ' + x.cycle + '일) · 예약이 있으면 나오지 않아요', when: '연락', act: 'people', pid: x.p.id }));
   { const sk = skDueList(), by = {}; sk.forEach(x => { (by[x.date] = by[x.date] || []).push(x); });   // 피부 시술 예정: 같은 날 3건 이상이면 한 줄로
-    const put = (d, title, sub, id) => L.push({ now: d <= 0, pri: d <= 0 ? 0 : 1, d, ic: '💆', title, sub, when: d === 0 ? '오늘' : d > 0 ? 'D-' + d : -d + '일 지남', act: 'skin', id });
-    Object.keys(by).sort().forEach(k => { const g = by[k]; if (g.length >= 3) put(g[0].d, '피부 시술 ' + g.length + '건', g.map(x => x.name).join(' · '), ''); else g.forEach(x => put(x.d, x.name, '피부 시술 예정 · ' + Cyc.cycLabel(x.cyc) + '마다', x.id)); }); }
+    const put = (d, title, sub, id) => L.push({ now: d <= UX_SOON, pri: d <= 0 ? 0 : 1, d, ic: '💆', title, sub, when: d === 0 ? '오늘' : d > 0 ? 'D-' + d : -d + '일 지남', act: 'skin', id });
+    Object.keys(by).sort().forEach(k => { const g = by[k]; if (g.length >= 3 && g[0].d > UX_SOON) put(g[0].d, '피부 시술 ' + g.length + '건', g.map(x => x.name).join(' · '), ''); else g.forEach(x => put(x.d, x.name, '피부 시술 예정 · ' + Cyc.cycLabel(x.cyc) + '마다', x.id)); }); }
   try {
     const al = Med.alerts(MD.items, MD.claims, MD.cfg, t), sum = l => l.reduce((a, x) => a + x.claim.exp, 0);
     if (al.coToday.length) L.push({ now: 1, pri: 0, d: -4, ic: '🏢', title: '오늘 회사 의료비 입금 예정 ' + al.coToday.length + '건 · ' + won(sum(al.coToday)), sub: '통장을 확인하고 입금되면 “입금 확인”을 눌러 주세요', when: '오늘', act: 'med' });
     if (al.insLate.length) L.push({ now: 1, pri: 0, d: -3, ic: '🏥', title: '실비 입금 확인 ' + al.insLate.length + '건', sub: '신청 후 ' + MD.cfg.insDays + '일이 지났어요 · 예상 ' + won(sum(al.insLate)), when: '확인', act: 'med' });
     if (al.coLate.length) L.push({ now: 1, pri: 0, d: -3, ic: '🏢', title: '회사 지원금 입금 확인 ' + al.coLate.length + '건', sub: '지급예정일이 지났어요 · 예상 ' + won(sum(al.coLate)), when: '확인', act: 'med' });
-    if (al.coNone.length || al.insNone.length) L.push({ pri: 1, d: 98, ic: '🧾', title: '의료비 신청 전 — 회사 ' + al.coNone.length + '건 · 실비 ' + al.insNone.length + '건', sub: '병원 다녀온 뒤 신청했는지 체크해 주세요', when: '신청', act: 'med' });
+    if (al.coNone.length || al.insNone.length) L.push({ now: 1, pri: 1, d: 98, ic: '🧾', title: '의료비 신청 전 — 회사 ' + al.coNone.length + '건 · 실비 ' + al.insNone.length + '건', sub: '병원 다녀온 뒤 신청했는지 체크해 주세요', when: '신청', act: 'med' });
   } catch (e) { /* 의료비 오류가 할 일 목록을 막지 않게 */ }
-  if (!noCal) { try { agEvents().forEach(ev => { const d = Life.dd(t, ev.date) || 0; L.push({ pri: d <= 1 ? 0 : 1, d, ic: '📅', title: ev.title, sub: (ev.time ? ev.time + ' · ' : '') + ev.cal, when: d === 0 ? '오늘' : 'D-' + d, act: 'cal', id: ev.id + '|' + ev.date, date: ev.date }); }); } catch (e) { /* 캘린더 오류가 할 일 목록을 막지 않게 */ } }
+  if (!noCal) { try { agEvents().forEach(ev => { const d = Life.dd(t, ev.date) || 0; L.push({ now: d <= UX_SOON && !!UxC.calKind(ev.title, uxClinics()), pri: d <= 1 ? 0 : 1, d, ic: '📅', title: ev.title, sub: (ev.time ? ev.time + ' · ' : '') + ev.cal, when: d === 0 ? '오늘' : 'D-' + d, act: 'cal', id: ev.id + '|' + ev.date, date: ev.date }); }); } catch (e) { /* 캘린더 오류가 할 일 목록을 막지 않게 */ } }
   return L.sort((a, b) => (a.pri - b.pri) || (a.d - b.d));
 }
-/* 곧 다가오는 일: 지금 할 것에 없는 할 일 + 4~7일 남은 쿠폰 + 데이터 점검 */
+const UX_SOON = 3;   // 피부 시술·캘린더의 피부·차량 일정은 3일 앞부터 '지금 할 일'에
+const uxClinics = () => { const o = []; SK.items.forEach(i => { const c = String(i.clinic || '').split(/\s+/)[0].replace(/(의원|클리닉|피부과)$/, ''); if (c.length >= 3 && o.indexOf(c) < 0) o.push(c); }); return o; };
+/* 전체 일정: '지금 할 일'에 없는 일정(날짜순) + 데이터 점검 */
 function uxSoon(){
-  const t = todayStr(), pr = tdPrefs(), L = pr.tasks === false ? [] : tdTasks().filter(x => !x.now && !tlHides(x));
-  if (pr.coupon !== false) CP.items.forEach(c => { const d = c.used ? null : Life.dd(t, c.exp); if (d !== null && d > 3 && d <= 7) L.push({ pri: 1, d, title: c.name, sub: '쿠폰 만료' + (c.brand ? ' · ' + c.brand : ''), when: 'D-' + d, act: 'coupon', id: c.id }); });
-  L.sort((a, b) => (a.pri - b.pri) || (a.d - b.d));
-  try { const ig = ckIgn(), n = dataChecks().filter(x => x.sev <= 2 && !ig[x.area + '|' + x.text]).length; if (n) L.push({ pri: 1, d: 100, title: '데이터 점검 ' + n + '건', sub: '설정에서 하나씩 볼 수 있어요', when: '점검', act: 'check' }); } catch (e) { /* 점검 오류가 오늘 화면을 막지 않게 */ }
+  const pr = tdPrefs(), L = pr.tasks === false ? [] : tdTasks().filter(x => !x.now && !tlHides(x));
+  L.sort((a, b) => a.d - b.d);
+  try { const ig = ckIgn(), n = dataChecks().filter(x => x.sev <= 2 && !ig[x.area + '|' + x.text]).length; if (n) L.push({ pri: 1, d: 100, title: '데이터 점검 ' + n + '건', sub: '설정에서 하나씩 볼 수 있어요', when: '점검', act: 'check' }); } catch (e) { /* 점검 오류가 홈을 막지 않게 */ }
   return L;
 }
 function uxReview(){
@@ -10257,40 +10292,60 @@ function uxReview(){
     if (sb1.gross || sb0.gross) rows.push(['구독·보험 청구', won(sb1.net), won(sb0.net), '']);
     if (rows.length) h += '<!--c:review--><div class="td-card"><h3>' + Number(mk.slice(5)) + '월 ' + (isNow ? '돌아보기' : '결산') + '</h3><div class="td-rvnav"><button type="button" class="pc-btn small" data-td="rv" data-d="-1">◀ ' + Number(pm.slice(5)) + '월</button>' + (isNow ? '' : '<button type="button" class="pc-btn small" data-td="rv" data-d="0">이번 달로</button>') + '<button type="button" class="pc-btn small" data-td="rv" data-d="1"' + (isNow ? ' disabled' : '') + '>' + (isNow ? '다음 달' : Number(mAdd(mk, 1).slice(5)) + '월 ▶') + '</button></div><div class="td-rv"><div class="td-rv-h"><span></span><b>' + (isNow ? '이번 달' : Number(mk.slice(5)) + '월') + '</b><b>' + (isNow ? '지난 달' : Number(pm.slice(5)) + '월') + '</b></div>' +
       rows.map(r => '<div class="td-rv-r"><span>' + r[0] + (r[3] ? '<small>' + esc(r[3]) + '</small>' : '') + '</span><b>' + esc(r[1]) + '</b><b class="mute">' + esc(r[2]) + '</b></div>').join('') + '</div><p class="td-note">각 탭에 입력된 값을 그대로 모았어요. 의료비는 입금 전 건이 예상 지원금으로 계산돼요.</p></div>';
-  } catch (er) { /* 돌아보기 오류가 오늘 화면을 막지 않게 */ }
+  } catch (er) { /* 돌아보기 오류가 홈을 막지 않게 */ }
   return h;
 }
+/* 피부 일정 한곳에: 정한 주기로 계산한 예정일 + 앞으로 잡힌 예약(예약 이력) + 구글 캘린더의 피부 일정(예약과 같은 날은 뺌) */
+function uxSkinPlan(){
+  const t = todayStr(), L = [], rs = UxC.nextResv((skResvCache() || {}).items, t), cl = uxClinics();
+  SK.items.filter(i => i.cyc).forEach(i => { const d = Cyc.skinNext(i.cyc, Skin.stats(i, SK.sessions)); if (d) L.push({ date: d, time: '', t: i.name, src: 'cyc', id: i.id, sub: Cyc.cycLabel(i.cyc) + '마다' }); });
+  rs.forEach(x => L.push({ date: x.start.slice(0, 10), time: x.start.slice(11, 16), t: x.clinic + ' 예약', src: 'resv', sub: x.kind || '' }));
+  try { agEvents().filter(e => UxC.calKind(e.title, cl) === 'skin' && !rs.some(x => x.start.slice(0, 10) === e.date)).forEach(e => L.push({ date: e.date, time: (/(\d{1,2}:\d{2})/.exec(String(e.time || '')) || [])[1] || '', t: e.title, src: 'cal', sub: '구글 캘린더' })); } catch (e) { /* 캘린더 오류가 피부 화면을 막지 않게 */ }
+  return L.sort((a, b) => (a.date + (a.time || '99')) < (b.date + (b.time || '99')) ? -1 : 1);
+}
+const uxDd = d => { const n = nfDiff(todayStr(), d); return n === 0 ? '오늘' : n > 0 ? 'D-' + n : -n + '일 지남'; };
+/* 홈 요약 4칸(순서 고정): 다음 피부 시술 · 자동차보험·세금 · 회의비 잔액 · 미청구 의료비 */
 function uxTiles(){
-  const t = todayStr(), o = {}, tile = (act, l, v, sub) => '<button type="button" data-td="go" data-act="' + act + '" data-id=""><span>' + l + '</span><b>' + v + '</b>' + sub + '</button>';
-  const part = (k, fn) => { try { o[k] = fn(); } catch (e) { /* 칸 하나의 오류가 오늘 화면을 막지 않게 */ } };
-  part('meeting', () => { const m = window.AppMeeting.summary(), rem = m.budget - m.spent; return m.budget > 0 ? tile('meeting', rem >= 0 ? '회의비 남음' : '회의비 초과', won(Math.abs(rem)), '<div class="td-bar' + (rem < 0 ? ' warn' : '') + '"><i style="width:' + Math.min(100, Math.round(m.spent / m.budget * 100)) + '%"></i></div>') : tile('meeting', '이번 달 회의비', won(m.spent), '<span>예산이 아직 없어요</span>'); });
-  part('med', () => { const net = Med.oop(MD.items, MD.claims, MD.cfg), al = Med.alerts(MD.items, MD.claims, MD.cfg, t), n = al.coNone.length + al.insNone.length, w = MD.claims.filter(c => c.st !== 'paid' && c.ids.some(mdItem)).length;
-    return tile('med', '받을 의료비', won(mdRows().reduce((a, r) => a + (net[r.it.id] ? uxMedMoney(r.s, net[r.it.id]).wait : 0), 0)), '<span>신청 전 ' + n + ' · 입금 대기 ' + w + '건</span>'); });
-  if (navVisible('leave')) part('leave', () => { const y = LvCalc.yearOf(t), left = lvTotal(y) - lvUsedYear(y) - lvSchedYear(y), nx = LV.items.filter(r => r.date >= t).sort((a, b) => a.date.localeCompare(b.date))[0]; return tile('leave', '남은 연차', left + '일', '<span>' + (!nx ? '예정 없음' : nx.date === t ? '오늘 ' + (nx.days < 1 ? '반차' : '연차') + '예요' : '다음 ' + nfMd(nx.date) + (nx.days < 1 ? ' 반차' : '')) + '</span>'); });
-  part('sub', () => { const mk = t.slice(0, 7), pm = Life.payMap(SB.pays), x = Life.monthTotals(SB.items, pm, mk, SB.cfg.costIsNet), act = SB.items.filter(i => i.active !== false); return tile('sub', '이번 달 구독·보험', won(x.net), '<span>결제 확인 ' + act.filter(i => (pm[pk(i.id, mk)] || {}).done).length + ' / ' + act.length + '</span>'); });
-  return o;
+  const t = todayStr(), tile = (act, l, v, sub) => '<button type="button" data-td="go" data-act="' + act + '" data-id=""><span>' + l + '</span><b>' + v + '</b>' + sub + '</button>';
+  const part = (act, l, fn) => { try { return fn(); } catch (e) { return tile(act, l, '확인 필요', '<span>눌러서 열어 보세요</span>'); } };   // 칸 하나의 오류가 홈을 막지 않게
+  return part('skin', '다음 피부 시술', () => { const p = uxSkinPlan(), x = p.find(y => y.date >= t) || p[p.length - 1]; return x ? tile('skin', '다음 피부 시술', nfMd(x.date) + ' <small>' + uxDd(x.date) + '</small>', '<span class="ux-1l">' + esc(x.t) + '</span>') : tile('skin', '다음 피부 시술', '예정 없음', '<span>주기나 예약이 없어요</span>'); }) +
+    part('carins', '자동차보험·세금', () => { const c = carRenewals().sort((a, b) => a.date < b.date ? -1 : 1)[0], tax = UxC.carTax(t, LV_HOL); return tile('carins', '자동차보험·세금', c ? '보험 ' + uxDd(c.date) : '보험 기록 없음', '<span>' + (c ? '갱신 ' + nfMd(c.date) + ' · ' : '') + '자동차세 기한 ' + nfMd(tax) + '</span>'); }) +
+    part('meeting', '회의비 잔액', () => { const m = window.AppMeeting.summary(), rem = m.budget - m.spent; return m.budget > 0 ? tile('meeting', rem >= 0 ? '회의비 잔액' : '회의비 초과', won(Math.abs(rem)), '<div class="td-bar' + (rem < 0 ? ' warn' : '') + '"><i style="width:' + Math.min(100, Math.round(m.spent / m.budget * 100)) + '%"></i></div>') : tile('meeting', '회의비 잔액', '예산 없음', '<span>이번 달 ' + won(m.spent) + ' 씀</span>'); }) +
+    part('mednone', '미청구 의료비', () => { const L = uxMedNone(); return tile('mednone', '미청구 의료비', L.length ? won(L.reduce((a, i) => a + (Number(i.total) || 0), 0)) : '없음', '<span>' + (L.length ? L.length + '건 · ' + nfMd(L[0].date) + ' 진료부터' : '모두 신청했어요') + '</span>'); });
+}
+/* 회사·실비 중 하나라도 신청 전인 진료(이른 날짜부터) */
+function uxMedNone(){ const al = Med.alerts(MD.items, MD.claims, MD.cfg, todayStr()), o = al.coNone.concat(al.insNone.filter(i => al.coNone.indexOf(i) < 0)); return o.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0); }
+function uxMedNoneGo(){ mdFlt.st = Med.alerts(MD.items, MD.claims, MD.cfg, todayStr()).coNone.length ? 'coNone' : 'insNone'; mdFlt.year = 'all'; setMode('med'); }
+/* 카드 문자로 들어온 병원·약국·닥터나우 결제 중 의료비에 아직 없는 것(최근 30일). 자동으로 넣지 않고 물어보기만 함.
+   피부관리에 등록된 피부과 결제는 미용 시술이라 뺌 */
+function uxMedCand(){
+  const from = nfAdd(todayStr(), -30), cl = uxClinics();
+  return CD.txs.filter(x => x.st === 'ok' && !x.cancel && !x.link && x.date >= from && Number(x.amt) > 0 && UxC.medMerch(x.merch) && !cl.some(c => String(x.merch).replace(/\s+/g, '').indexOf(c) >= 0) &&
+    !MD.items.some(i => i.date === x.date && Number(i.total) === Number(x.amt)) && !dismissed('mdc:' + x.id));
+}
+function uxMedAdd(x){   // 원래 있던 문자 등록 창에 그 결제를 채워서 열기(확인 뒤 등록)
+  mdSmsOpen(); $('md-sms-in').value = won(x.amt) + ' 일시불 ' + x.date.slice(5).replace('-', '/') + ' ' + (x.time || '00:00') + ' ' + x.merch; mdSmsParse();
 }
 function renderToday(quiet){
-  const pr = tdPrefs(), on = k => pr[k] !== false, now = uxNow(), soon = uxSoon();
-  const sel = now.find(x => x.k === uxSel) || now[0], show = uxMore ? now : now.slice(0, 3), full = tdFull();
-  let a = '<div class="ux-card"><div class="ux-hd"><span>지금 할 것</span><span class="ux-lab">' + (now.length ? now.length + '개' : '모두 끝') + '</span></div>' +
-    show.map(x => '<div class="ux-todo"><button type="button" class="td-row" data-ux="sel" data-k="' + esc(x.k) + '"><span class="tx"><b>' + esc(x.t) + '</b><i>' + esc(x.s) + '</i></span></button><button type="button" class="pc-btn small" data-ux="' + (x.q ? 'quick' : 'sel') + '" data-k="' + esc(x.k) + '">' + (x.q || '확인') + '</button></div>').join('') +
+  const pr = tdPrefs(), on = k => pr[k] !== false, now = uxNow(), soon = uxSoon(), t = todayStr();
+  const sel = now.find(x => x.k === uxSel) || now[0], show = uxMore ? now : now.slice(0, 3);
+  let a = '<div class="ux-card"><div class="ux-hd"><span>지금 할 일</span><span class="ux-lab">' + (now.length ? now.length + '개' : '모두 끝') + '</span></div>' +
+    show.map(x => '<div class="ux-todo"><button type="button" class="td-row" data-ux="sel" data-k="' + esc(x.k) + '" data-dt="' + esc(x.dt || t) + '"><span class="tx"><b>' + esc(x.t) + '</b><i><em>' + nfMd(x.dt || t) + '</em> ' + esc(x.s) + '</i></span></button><button type="button" class="pc-btn small" data-ux="' + (x.q ? 'quick' : 'sel') + '" data-k="' + esc(x.k) + '">' + (x.q || '확인') + '</button></div>').join('') +
     (now.length > 3 ? '<button type="button" class="ux-more" data-ux="more">' + (uxMore ? '접기' : (now.length - 3) + '개 더 보기') + '</button>' : '') + (now.length ? '' : '<p class="td-note">확인할 것이 없어요. 편안한 하루 보내세요.</p>') + '</div>';
-  if (on('timeline')) a += tlCardHtml();
-  { const kinds = Object.keys(GD_KINDS).filter(k => GD.items.some(i => i.kind === k)).slice(0, 4); if (on('guide')) a += '<div class="ux-card ux-gd"><span>가이드</span><div>' + kinds.map(k => '<button type="button" class="pc-btn small" data-ux="guide" data-k="' + esc(k) + '">' + esc(uxTxt(GD_KINDS[k])) + '</button>').join('') + '<button type="button" class="pc-btn small" data-ux="gdedit">✎ 전체·수정</button></div></div>'; }
+  const tl = on('timeline') ? tlCardHtml() : null;
   { const row = x => x.act === 'cal' ? agRow(x) : '<div class="ux-todo"><button type="button" class="td-row' + (x.pri ? ' soon' : '') + '" data-td="go" data-act="' + x.act + '" data-id="' + esc(x.pid ? '' : x.id || '') + '"><span class="tx"><b>' + esc(x.title) + '</b>' + (x.sub ? '<i>' + esc(x.sub) + '</i>' : '') + '</span><span class="dd">' + esc(x.when) + '</span></button>' + (x.pid ? '<button type="button" class="pc-btn small" data-td="snz" data-id="' + esc(x.pid) + '">미루기</button>' : '') + '</div>';
     const hid = agHiddenN(), ca = agCache().cal || {}, cal = agCfg().calOn ? '<p class="td-note' + (ca.err ? ' td-warn' : '') + '">캘린더 ' + (ca.at ? agFmtAt(ca.at) + ' 기준' : '아직 불러오지 못했어요') + (ca.err ? ' · 불러오기 실패(' + esc(ca.err) + ') — 지난 일정이 보일 수 있어요' : '') + ' · <button type="button" class="pc-btn small" data-ag="refresh" data-id="cal">새로고침</button></p>' : '';
-    if (soon.length || hid || cal) a += uxFold('soon', '곧 다가오는 일' + (soon.length ? ' <small>' + soon.length + '건</small>' : ''), (soon.map(row).join('') || '<p class="td-note">일주일 안에 다가오는 일이 없어요.</p>') + (hid ? '<p class="td-note">숨긴 캘린더 일정 ' + hid + '건 · <button type="button" class="pc-btn small" data-ag="undo">다시 보기</button></p>' : '') + cal); }
-  const tiles = uxTiles(), strip = x => x.replace(/<!--c:\w+-->/g, ''), rv = (on('direction') ? strip(dirCardHtml()) : '') + (on('review') ? strip(uxReview()) : '');
-  const folds = { review: rv ? uxFold('review', '이번 달 돌아보기', rv) : '' };
-  const ts = full.filter(k => tiles[k] && on(k)).map(k => tiles[k]).join('');
-  const b = (sel ? '<div class="ux-card ux-wide">' + uxDetail(sel) + '</div>' : '') + (ts ? '<div class="ux-tiles">' + ts + '</div>' : '') + full.map(k => folds[k] || '').join('');
-  $('td-body').innerHTML = '<div class="ux-cols"><div class="ux-col">' + a + '</div><div class="ux-col">' + b + '</div></div>';
+    { const n = soon.length + (tl ? tl.n : 0); a += uxFold('soon', '전체 일정 보기' + (n ? ' <small>' + n + '건</small>' : ''), (tl ? tl.h : '') + (soon.map(row).join('') || (tl ? '' : '<p class="td-note">일주일 안에 다가오는 일이 없어요.</p>')) + (hid ? '<p class="td-note">숨긴 캘린더 일정 ' + hid + '건 · <button type="button" class="pc-btn small" data-ag="undo">다시 보기</button></p>' : '') + cal); } }
+  { const kinds = Object.keys(GD_KINDS).filter(k => GD.items.some(i => i.kind === k)).slice(0, 4); if (on('guide')) a += '<div class="ux-card ux-gd"><span>가이드</span><div>' + kinds.map(k => '<button type="button" class="pc-btn small" data-ux="guide" data-k="' + esc(k) + '">' + esc(uxTxt(GD_KINDS[k])) + '</button>').join('') + '<button type="button" class="pc-btn small" data-ux="gdedit">✎ 전체·수정</button></div></div>'; }
+  const strip = x => x.replace(/<!--c:\w+-->/g, ''), rv = (on('direction') ? strip(dirCardHtml()) : '') + (on('review') ? strip(uxReview()) : '');
+  const b = (sel ? '<div class="ux-card ux-wide">' + uxDetail(sel) + '</div>' : '') + (rv ? uxFold('review', '이번 달 돌아보기', rv) : '');
+  $('td-body').innerHTML = '<div class="ux-tiles ux-t4">' + uxTiles() + '</div>' + '<div class="ux-cols"><div class="ux-col">' + a + '</div><div class="ux-col">' + b + '</div></div>';
   if ($('drawer').classList.contains('show')) uxSetRender(quiet);
   if (quiet !== true) { agRefresh('cal'); agRefresh('money'); agRefresh('body'); }
 }
 function tdGo(act, id){
   if (act === 'rm') rmOpen(); else if (act === 'shop') gotoShop(id); else if (act === 'sub') { if (id) sbGoto([id], {}); else setMode('sub'); }
+  else if (act === 'mednone') uxMedNoneGo(); else if (act === 'carins') { carTab = 'ins'; setMode('car'); }
   else if (act === 'car') { carTab = 'maint'; carSaveUi(); setMode('car'); } else if (act === 'leave') setMode('leave'); else if (act === 'people') setMode('people'); else if (act === 'manual') setMode('manual'); else if (act === 'med') { if (id && /^(chk|noCd|noAmt|open|all)$/.test(id)) { mdFlt.st = id; mdFlt.year = 'all'; } setMode('med'); if (id === 'mplink') mdLkOpen(); } else if (act === 'meeting') setMode('meeting');
   else if (act === 'photo') { recompressPhotos(); } else if (act === 'golf') { shCat = 'golf'; szOpen = false; setMode('shop'); } else if (act === 'backup') { doBackup(); setTimeout(renderToday, 900); } else if (act === 'settings') { window.AppSync.openSettings(); } else if (act === 'check') { $('gSettings').click(); setTimeout(() => { const d = document.querySelector('#ux-set .td-chk'); if (d) { d.open = true; d.scrollIntoView({ block: 'start' }); } }, 120); }
   else if (act === 'qk-exp') qkExpOpen(); else if (act === 'qk-meet') { if (!Q.people.length) { toast('먼저 인맥 탭에서 사람을 등록해 주세요.'); return; } openMeet(null, null); } else if (act === 'qk-skin') qkSkinOpen(); else if (act === 'qk-med') { mdSmsOpen(); }
@@ -10376,7 +10431,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-rp]'
 });
 onTd('click', e => {
   if (e.target.closest('[data-td="dirset"]')) { dirOpen(); return; }
-  if (e.target.closest('[data-td="dirhide"]')) { const pr = tdPrefs(); pr.direction = false; tdLsSet('td_cards_v1', pr); renderToday(true); toast('설정 > 오늘 화면 카드 고르기에서 다시 켤 수 있어요.'); return; }
+  if (e.target.closest('[data-td="dirhide"]')) { const pr = tdPrefs(); pr.direction = false; tdLsSet('td_cards_v1', pr); renderToday(true); toast('설정 > 「홈에 보일 것 고르기」에서 다시 켤 수 있어요.'); return; }
   const d = e.target.closest('[data-td="dir"]'); if (d && dirCfg().open) gdRead(d.dataset.id);
 });
 onTd('keydown', e => { if (e.key !== 'Enter') return; const d = e.target.closest && e.target.closest('[data-td="dir"]'); if (d && e.target === d && dirCfg().open) gdRead(d.dataset.id); });
@@ -10406,7 +10461,7 @@ function renderGlobal(){
   const A = window.AppSync; if (!A) return;
   const v = bkView(); $('gDot').className = 'gdot ' + (v.dot || '');   // 백업에 확인할 것이 있으면 설정 단추에 점
   rmNotifyCheck(rmDue());
-  const bd = $('uxBadge'); if (bd) { const n = uxNow().length; bd.hidden = !n; bd.textContent = n; bd.setAttribute('aria-label', '지금 할 것 ' + n + '개'); }
+  const bd = $('uxBadge'); if (bd) { const n = uxNow().length; bd.hidden = !n; bd.textContent = n; bd.setAttribute('aria-label', '지금 할 일 ' + n + '개'); }
 }
 if (window.AppSync) window.AppSync.onState = () => { bkTicker(); renderGlobal(); syncNote(); if (window.AppSync.state().status === 'ok') { try { cpPendingClear(); } catch (e) { /* 무시 */ } } if (mode === 'today' && window.AppSync.state().status !== 'saving') { clearTimeout(window.__tdT); window.__tdT = setTimeout(() => { try { renderToday(); } catch (e) { /* 무시 */ } }, 150); } };
 $('gSettings').addEventListener('click', () => { if (window.AppSync) window.AppSync.openDrawer(); });
@@ -10416,14 +10471,15 @@ const autoIn = $('autoBackupToggle'); if (autoIn) autoIn.addEventListener('chang
 
 /* ---------- 모드 / 화면 ---------- */
 let mode = 'meeting';
-const MODE_VIEWS = { today: 'todayView', meeting: 'mtgView', price: 'priceView', shop: 'shopView', sub: 'subView', car: 'carView', leave: 'leaveView', people: 'peopleView', skin: 'skinView', manual: 'skinView', med: 'medView', pay: 'payView', guide: 'guideView', coupon: 'couponView' };
+const MODE_VIEWS = { today: 'todayView', meeting: 'mtgView', price: 'priceView', shop: 'shopView', sub: 'subView', car: 'carView', leave: 'leaveView', people: 'peopleView', gift: 'peopleView', skin: 'skinView', manual: 'skinView', med: 'medView', pay: 'payView', guide: 'guideView', coupon: 'couponView' };
 function setMode(m){
-  if (!MODE_VIEWS[m]) m = firstVisibleMode();
+  if (!MODE_VIEWS[m]) m = 'today';
   mode = m; { const g = groupOf(m); if (g) lastIn[g.g] = menuKey(m); }
   { const vid = MODE_VIEWS[m]; Object.keys(MODE_VIEWS).forEach(k => { $(MODE_VIEWS[k]).hidden = MODE_VIEWS[k] !== vid; }); }
-  if (m === 'skin' || m === 'manual') { skTab = m; try { localStorage.setItem('sk_tab_v1', skTab); } catch (er) { /* 무시 */ } }
+  if (m === 'skin' || m === 'manual') skTab = m;
+  if (m === 'gift') ppTab = 'gift'; else if (m === 'people' && ppTab === 'gift') ppTab = 'today';
+  $('peopleView').classList.toggle('ux-gift', m === 'gift');
   markNav(); $('quickFab').hidden = !NAV.fab || m === 'guide';
-  try { localStorage.setItem(MODE_KEY, m); } catch (e) { /* 저장 불가 환경 */ }
   renderAll(); window.scrollTo(0, 0);
   if (m === 'sub') cdFetch(false);   // 구독·보험을 열 때 새 카드 문자 받기(3분에 한 번) → 자동 체크
 }
@@ -10440,7 +10496,7 @@ function renderAll(){
   else if (mode === 'sub') renderSub();
   else if (mode === 'car') renderCar();
   else if (mode === 'leave') renderLeave();
-  else if (mode === 'people') renderPeople();
+  else if (mode === 'people' || mode === 'gift') renderPeople();
   else if (mode === 'skin' || mode === 'manual') renderSkin();
   else if (mode === 'med') renderMed();
   else if (mode === 'pay') renderPay();
@@ -10453,7 +10509,7 @@ function renderAll(){
 }
 
 /* =====================================================================
-   화면 개편(2026-12-27, 정희님 확정 시안): 오늘 화면 "지금 할 것" · 접어 두기 · 그 자리에서 처리와 되돌리기
+   화면 개편(2026-12-27, 정희님 확정 시안): 홈 "지금 할 것" · 접어 두기 · 그 자리에서 처리와 되돌리기
    저장 형식·계산은 바꾸지 않고, 원래 있던 처리(입금 확인·결제 체크·시술 기록 등)를 그대로 부름. 새 화면 함수는 ux로 시작.
    ===================================================================== */
 const uxWide = () => window.matchMedia('(min-width:700px)').matches;
@@ -10496,43 +10552,49 @@ function uxCfDone(id, bad){
   uxUndo(bad ? '이상해요로 적었어요 · 다음 백업 때 전해져요' : '정상으로 표시했어요', get, snap, cfSave);
 }
 /* 지금 할 것: {k 열쇠, t 제목, s 한 줄, big 큰 글자, d 설명, q 바로 완료 이름(없으면 [확인] → 상세), acts:[[이름, 할 일], …] 첫 번째가 주 버튼} */
-function uxNow(){
+function uxNow(){   // dt = 기준 날짜(YYYY-MM-DD). 마지막에 UxC.byDate로 이른 날짜부터 정렬 — 새 항목을 넣을 때 dt를 꼭 줄 것
   const t = todayStr(), pr = tdPrefs(), on = k => pr[k] !== false, L = [], md = s => nfMd(s), whenTxt = d => d === 0 ? '오늘' : d > 0 ? d + '일 남음' : -d + '일 지남';
   const part = fn => { try { fn(); } catch (e) { /* 한 가지 오류가 목록 전체를 막지 않게 */ } };
   if (on('tasks') || on('med')) part(() => {
     const al = Med.alerts(MD.items, MD.claims, MD.cfg, t);
     [[al.coToday, '오늘 들어오는 날이에요'], [al.coLate, '지급예정일이 지났어요'], [al.insLate, '신청 후 ' + MD.cfg.insDays + '일이 지났어요']].forEach(g => g[0].forEach(x => {
       const c = x.claim, its = c.ids.map(mdItem).filter(Boolean), nm = its.length ? (its[0].place || '진료') + (its.length > 1 ? ' 외 ' + (its.length - 1) + '건' : '') : '진료', co = c.t === 'co', known = c.exp != null;
-      L.push({ k: 'med:' + c.id, t: (co ? '회사' : '실비') + ' 의료비 입금 확인', s: nm + (known ? ' · ' + won(c.exp) : ''), big: known ? won(c.exp) : '',
+      L.push({ k: 'med:' + c.id, dt: co ? nfAdd(t, -x.days) : nfAdd(c.cdate || its.map(i => i.date).sort()[0] || t, Number(MD.cfg.insDays) || 0), t: (co ? '회사' : '실비') + ' 의료비 입금 확인', s: nm + (known ? ' · ' + won(c.exp) : ''), big: known ? won(c.exp) : '',
         d: its.map(i => md(i.date) + ' ' + (i.place || '진료')).join(', ') + ' · ' + (c.cdate ? md(c.cdate) + '에 신청했어요. ' : '') + g[1] + '. 통장에 들어온 금액과 같은지 보고 눌러 주세요.',
         acts: (known ? [[won(c.exp) + ' 들어왔어요', () => uxMedPaid(c.id)]] : []).concat([[known ? '금액이 달라요' : '입금 금액 넣기', () => mdClOpen(c.t, c.ids.slice(), c.id)], ['의료비 열기', () => setMode('med')]]) });
     }));
   });
-  if (on('tasks')) part(() => { const nm = window.AppSync && window.AppSync.newMonth ? window.AppSync.newMonth() : ''; if (nm) L.push({ k: 'month', t: '회의비 새 달 시작', s: nm, d: nm, acts: [['회의비 열기', () => setMode('meeting')]] }); });
-  if (on('sublate')) part(() => Life.overdue(SB.items, Life.payMap(SB.pays), t, SB.cfg.lateDays).forEach(u => L.push({ k: 'sub:' + u.id + ':' + u.month, t: u.name + ' 결제 확인', s: '결제일에서 ' + u.late + '일 지남', big: u.amount == null ? '' : won(u.amount),
+  if (on('tasks')) part(() => { const N = uxMedNone(); if (N.length) L.push({ k: 'mednone', dt: N[0].date, t: '미청구 의료비 ' + N.length + '건', s: N[0].place + (N.length > 1 ? ' 외 ' + (N.length - 1) + '건' : '') + ' · ' + won(N.reduce((a, i) => a + (Number(i.total) || 0), 0)), big: won(N.reduce((a, i) => a + (Number(i.total) || 0), 0)), d: N.slice(0, 5).map(i => md(i.date) + ' ' + i.place + ' ' + won(i.total)).join(', ') + (N.length > 5 ? ' 외 ' + (N.length - 5) + '건' : '') + '. 회사나 실비 신청 전이에요.', acts: [['신청하러 가기', uxMedNoneGo]] }); });
+  if (on('tasks')) part(() => uxMedCand().forEach(x => L.push({ k: 'mdc:' + x.id, dt: x.date, t: '의료비로 등록할까요?', s: x.merch + ' · ' + won(x.amt), big: won(x.amt), d: md(x.date) + ' ' + x.merch + ' 카드 결제가 의료비에 아직 없어요.', acts: [['확인하고 등록하기', () => uxMedAdd(x)], ['의료비가 아니에요', () => { dismissAlert('mdc:' + x.id); renderAll(); }]] })));
+  if (on('tasks')) part(() => { const nm = window.AppSync && window.AppSync.newMonth ? window.AppSync.newMonth() : ''; if (nm) L.push({ k: 'month', dt: t.slice(0, 7) + '-01', t: '회의비 새 달 시작', s: nm, d: nm, acts: [['회의비 열기', () => setMode('meeting')]] }); });
+  if (on('sublate')) part(() => Life.overdue(SB.items, Life.payMap(SB.pays), t, SB.cfg.lateDays).forEach(u => L.push({ k: 'sub:' + u.id + ':' + u.month, dt: u.date, t: u.name + ' 미결제 확인 필요', s: '결제일에서 ' + u.late + '일 지남', big: u.amount == null ? '' : won(u.amount),
     d: '결제 예정일은 ' + md(u.date) + '이에요. 아직 결제 체크가 없어요.' + (u.amount == null ? ' 금액이 아직 비어 있어요.' : ''), acts: [['결제됐어요', () => uxSubPaid(u.id, u.month)], ['구독·보험 열기', () => sbGoto([u.id], { month: u.month })]] })));
-  if (on('tasks')) part(() => Life.upcoming(SB.items, Life.payMap(SB.pays), t, 2).filter(u => u.amount == null).forEach(u => L.push({ k: 'amt:' + u.id, t: u.name + ' 금액 넣기', s: '결제 ' + whenTxt(u.diff), d: '이번 달 결제 금액이 비어 있어요.', acts: [['금액 넣기', () => sbGoto([u.id], { month: u.date.slice(0, 7), open: true })]] })));
   if (on('tasks')) part(() => {
     const due = RM.items.filter(r => !r.done && rmDiff(r) !== null && rmDiff(r) <= r.lead).sort((a, b) => rmDiff(a) - rmDiff(b)), fam = {};
     due.forEach(r => { const f = rmFam(r); if (f) (fam[f[0]] = fam[f[0]] || []).push(r); });
-    Object.keys(fam).filter(k => fam[k].length >= 3).forEach(k => L.push({ k: 'fam:' + k, t: rmFam(fam[k][0])[1] + ' ' + fam[k].length + '건', s: '알림 목록에서 하나씩 확인하세요', d: fam[k].map(r => r.title).join(' · '), acts: [['알림 목록 열기', rmOpen]] }));
+    Object.keys(fam).filter(k => fam[k].length >= 3).forEach(k => L.push({ k: 'fam:' + k, dt: fam[k].map(r => r.date).sort()[0], t: rmFam(fam[k][0])[1] + ' ' + fam[k].length + '건', s: '알림 목록에서 하나씩 확인하세요', d: fam[k].map(r => r.title).join(' · '), acts: [['알림 목록 열기', rmOpen]] }));
     due.filter(r => { const f = rmFam(r); return !(f && fam[f[0]].length >= 3); }).forEach(r => {
       const go = /^(shop|sub|mpb):/.test(r.link || '') ? [['관련 기록 열기', () => { const id = r.link.slice(r.link.indexOf(':') + 1); if (r.link.indexOf('shop:') === 0) gotoShop(id); else if (r.link.indexOf('sub:') === 0) sbGoto([id], {}); else setMode('manual'); }]] : [];
-      L.push({ k: 'rm:' + r.id, t: r.title, s: rmWhen(r), d: r.memo || '', q: '완료', acts: [['완료했어요', () => uxRmDone(r.id)], ['고치기', () => { rmOpen(); rmForm(r.id); }]].concat(go) }); });
+      L.push({ k: 'rm:' + r.id, dt: r.date, t: r.title, s: rmWhen(r), d: r.memo || '', q: '완료', acts: [['완료했어요', () => uxRmDone(r.id)], ['고치기', () => { rmOpen(); rmForm(r.id); }]].concat(go) }); });
   });
-  if (on('coupon')) part(() => CP.items.filter(c => !c.used && Life.dd(t, c.exp) !== null && Life.dd(t, c.exp) >= 0 && Life.dd(t, c.exp) <= 3).sort((a, b) => a.exp < b.exp ? -1 : 1).forEach(c => { const d = Life.dd(t, c.exp);
-    L.push({ k: 'cp:' + c.id, t: c.name, s: '쿠폰 · ' + (d === 0 ? '오늘까지' : d === 1 ? '내일까지' : d + '일 남음'), big: Number(c.amt) > 0 ? won(c.amt) : '', d: [c.brand, c.cond, md(c.exp) + '까지 쓸 수 있어요.'].filter(Boolean).join(' · '), q: '썼어요',
+  if (navVisible('coupon')) part(() => CP.items.filter(c => !c.used && Life.dd(t, c.exp) !== null && Life.dd(t, c.exp) >= 0 && Life.dd(t, c.exp) <= 3).sort((a, b) => a.exp < b.exp ? -1 : 1).forEach(c => { const d = Life.dd(t, c.exp);
+    L.push({ k: 'cp:' + c.id, dt: c.exp, t: c.name, s: '쿠폰 · ' + (d === 0 ? '오늘까지' : d === 1 ? '내일까지' : d + '일 남음'), big: Number(c.amt) > 0 ? won(c.amt) : '', d: [c.brand, c.cond, md(c.exp) + '까지 쓸 수 있어요.'].filter(Boolean).join(' · '), q: '썼어요',
       acts: [['썼어요', () => { const snap = { used: c.used, usedAt: c.usedAt, calPending: true }; cpToggleUsed(c.id); uxUndo('쓴 쿠폰으로 옮겼어요', () => CP.items.find(x => x.id === c.id), snap, cpSave); }], ['쿠폰 자세히', () => openCoupon(c.id)]] }); }));
-  if (on('tasks')) part(() => skDueList().filter(x => x.d <= 0).forEach(x => { const it = SK.items.find(i => i.id === x.id), st = Skin.stats(it, SK.sessions);
-    L.push({ k: 'skin:' + x.id, t: x.name, s: '피부 시술 · ' + whenTxt(x.d), big: it.open ? '' : st.remain + '회 남음', d: (st.last ? '마지막으로 받은 날은 ' + md(st.last) + ', ' : '') + '정한 주기는 ' + Cyc.cycLabel(x.cyc) + '이에요.', acts: [['오늘 받았어요', () => uxSkinDone(x.id)], ['날짜 고르기', () => { setMode('skin'); openSkin(x.id); }], ['피부관리 열기', () => setMode('skin')]] }); }));
+  if (on('tasks')) part(() => skDueList().filter(x => x.d <= UX_SOON).forEach(x => { const it = SK.items.find(i => i.id === x.id), st = Skin.stats(it, SK.sessions);
+    L.push({ k: 'skin:' + x.id, dt: x.date, t: x.name, s: '피부 시술 · ' + whenTxt(x.d), big: it.open ? '' : st.remain + '회 남음', d: (st.last ? '마지막으로 받은 날은 ' + md(st.last) + ', ' : '') + '정한 주기는 ' + Cyc.cycLabel(x.cyc) + '이에요.', acts: [['오늘 받았어요', () => uxSkinDone(x.id)], ['날짜 고르기', () => { setMode('skin'); openSkin(x.id); }], ['피부관리 열기', () => setMode('skin')]] }); }));
   if (on('tasks') && navVisible('people')) part(() => Life.overduePlans(Q.meets, t).forEach(m => { const get = () => Q.meets.find(x => x.id === m.id), snap = { st: m.st };
-    L.push({ k: 'meet:' + m.id, t: meetNames(m) + ' 만남 확인', s: md(m.date) + ' 예약이 지났어요', d: [m.type, m.place, m.memo].filter(Boolean).join(' · '), acts: [['만났어요', () => { planDone(m.id); uxUndo('만남 이력으로 옮겼어요', get, snap, qSave); }], ['취소됐어요', () => { planCancel(m.id); uxUndo('취소로 정리했어요', get, snap, qSave); }], ['날짜 바꾸기', () => openMeet(m.id, null)]] }); }));
-  if (on('tasks')) part(() => Shop.dueBenefits(SH.items, t).forEach(b => L.push({ k: 'ben:' + b.id + ':' + b.k, t: b.name + ' 혜택 받는 날', s: b.item, big: won(b.amount), d: b.item + ' · 지급일 ' + md(b.date), acts: [['받았어요', () => { const f = b.k + 'done', get = () => SH.items.find(x => x.id === b.id), snap = {}; snap[f] = get()[f]; toggleBenefitDone(b.id, b.k); uxUndo('받음 완료로 표시했어요', get, snap, sSave); }], ['품목 열기', () => gotoShop(b.id)]] })));
+    L.push({ k: 'meet:' + m.id, dt: m.date, t: meetNames(m) + ' 만남 확인', s: md(m.date) + ' 예약이 지났어요', d: [m.type, m.place, m.memo].filter(Boolean).join(' · '), acts: [['만났어요', () => { planDone(m.id); uxUndo('만남 이력으로 옮겼어요', get, snap, qSave); }], ['취소됐어요', () => { planCancel(m.id); uxUndo('취소로 정리했어요', get, snap, qSave); }], ['날짜 바꾸기', () => openMeet(m.id, null)]] }); }));
+  if (on('tasks')) part(() => Shop.dueBenefits(SH.items, t).forEach(b => L.push({ k: 'ben:' + b.id + ':' + b.k, dt: b.date, t: b.name + ' 혜택 받는 날', s: b.item, big: won(b.amount), d: b.item + ' · 지급일 ' + md(b.date), acts: [['받았어요', () => { const f = b.k + 'done', get = () => SH.items.find(x => x.id === b.id), snap = {}; snap[f] = get()[f]; toggleBenefitDone(b.id, b.k); uxUndo('받음 완료로 표시했어요', get, snap, sSave); }], ['품목 열기', () => gotoShop(b.id)]] })));
   part(() => CG.items.filter(e => !e.seen).forEach(e => { const x = clgText(e), ok = un => { if (un) { if (!clgUndo(e)) return; e.undone = true; } e.seen = true; e.u = nowIso(); clgSave(); changed(); renderAll(); if (un) toast('되돌렸어요. 캘린더 일정도 다음 백업 때 다시 맞춰져요.'); };
-    L.push({ k: 'clg:' + e.id, t: x.h, s: '캘린더에서 바뀌었어요', d: x.s, q: '확인', acts: [['확인했어요', () => ok(false)]].concat((e.act === 'del' || e.act === 'move') && e.before ? [['되돌리기', () => ok(true)]] : []) }); }));
+    L.push({ k: 'clg:' + e.id, dt: t, t: x.h, s: '캘린더에서 바뀌었어요', d: x.s, q: '확인', acts: [['확인했어요', () => ok(false)]].concat((e.act === 'del' || e.act === 'move') && e.before ? [['되돌리기', () => ok(true)]] : []) }); }));
   part(() => { const v = bkView(); if (!v || (v.dot !== 'warn' && v.k !== 'none')) return; const key = 'ux:' + v.k + (v.k === 'none' ? '' : ':' + t); if (dismissed(key)) return;
-    L.push({ k: 'sys', t: v.k === 'none' ? '시트 백업 연결하기' : '백업 확인', s: v.text.replace(/^\S+\s/, '').split(/ — | · /)[0], d: v.sub || '앱을 지우거나 폰을 바꾸기 전에 꼭 필요해요.', acts: [v.k === 'none' ? ['설정 열기', () => window.AppSync.openSettings()] : ['지금 백업', () => doBackup()], [v.k === 'none' ? '이 기기에서는 안 쓸게요' : '오늘은 그만 보기', () => { dismissAlert(key); renderAll(); }]] }); });
-  return L;
+    L.push({ k: 'sys', dt: t, t: v.k === 'none' ? '시트 백업 연결하기' : '백업 확인', s: v.text.replace(/^\S+\s/, '').split(/ — | · /)[0], d: v.sub || '앱을 지우거나 폰을 바꾸기 전에 꼭 필요해요.', acts: [v.k === 'none' ? ['설정 열기', () => window.AppSync.openSettings()] : ['지금 백업', () => doBackup()], [v.k === 'none' ? '이 기기에서는 안 쓸게요' : '오늘은 그만 보기', () => { dismissAlert(key); renderAll(); }]] }); });
+  if (on('tasks')) part(() => { const cl = uxClinics(); agEvents().forEach(e => { const kd = UxC.calKind(e.title, cl), d = Life.dd(t, e.date); if (!kd || d === null || d < 0 || d > UX_SOON) return;
+    L.push({ k: 'cal:' + e.id + ':' + e.date, dt: e.date, t: e.title, s: (kd === 'skin' ? '피부' : '차량') + ' 일정 · ' + whenTxt(d) + (e.time ? ' · ' + e.time : ''), d: '구글 캘린더(' + (e.cal || '') + ')에 있는 일정이에요.', acts: [[kd === 'skin' ? '피부관리 열기' : '내차관리 열기', () => setMode(kd)], ['확인했어요(홈에서 숨기기)', () => { agDoneAdd(e.id + '|' + e.date, e.date); renderAll(); }]] }); }); });
+  if (on('tasks')) part(() => uxSkinPlan().filter(x => x.src === 'resv' && nfDiff(t, x.date) <= UX_SOON && !dismissed('resv:' + x.date + x.t)).forEach(x => L.push({ k: 'resv:' + x.date + x.t, dt: x.date, t: x.t, s: '피부 예약 · ' + whenTxt(nfDiff(t, x.date)) + (x.time ? ' · ' + x.time : ''), d: '받은 예약 알림에서 읽은 일정이에요. 시술 횟수는 자동으로 줄지 않아요.', acts: [['일정 보기', () => { skSeg = 'plan'; setMode('skin'); }], ['확인했어요(홈에서 숨기기)', () => { dismissAlert('resv:' + x.date + x.t); renderAll(); }]] })));
+  /* 레티날은 날짜가 정해진 기록이 없어 피부 가이드에 적힌 날은 매일 오늘 날짜로 한 줄(확인하면 그날은 빠짐) */
+  if (on('tasks') && !dismissed('ret:' + t)) part(() => { const g = GD.items.filter(i => i.kind === 'skin').map(i => i.lines.concat(i.title).find(x => /레티날|레티놀/.test(x))).find(Boolean); if (g) L.push({ k: 'ret:' + t, dt: t, t: '오늘 레티날 확인', s: '피부 가이드 · 오늘', d: g, acts: [['오늘 루틴 보기', () => { skSeg = 'today'; setMode('skin'); }], ['확인했어요', () => { dismissAlert('ret:' + t); renderAll(); }]] }); });
+  return UxC.byDate(L, t);
 }
 function uxDetail(x){
   return '<div class="ux-hd"><span>' + esc(x.t) + '</span></div>' + (x.big ? '<div class="ux-big">' + esc(x.big) + '</div>' : '') + '<p class="td-note" style="font-size:13.5px">' + esc(x.s) + (x.d && x.d !== x.s ? '<br>' + esc(x.d) : '') + '</p>' +
@@ -10565,6 +10627,23 @@ function uxCutRender(){
   box.innerHTML = '<div class="ux-big">' + (save ? '1년에 ' + won(save * 12) + ' 아껴요' : '눌러 보세요') + '</div><p class="td-note">' + (save ? '한 달 ' + won(save) + ' · ' : '') + '계산만 해 보는 거예요. 실제로 꺼지지 않아요.</p>' +
     '<div class="ux-chips">' + L.map(x => '<button type="button" data-ux="cut" data-k="' + esc(x.id) + '" aria-pressed="' + uxCut.has(x.id) + '">' + esc(x.name) + ' ' + won(x.v) + '</button>').join('') + '</div>';
 }
+/* 피부관리 › 오늘 · 일정 (2026-12-29). 예약으로 횟수를 차감하지 않음 */
+function uxSkinSeg(){
+  const t = todayStr(), P = uxSkinPlan(), now = P.filter(x => x.date <= t && (x.src === 'cyc' || x.date === t)), nx = P.find(x => x.date > t);
+  const row = (x, btn) => '<div class="ux-todo"><div class="td-row"><span class="tx"><b>' + esc(x.t) + '</b><i>' + nfMd(x.date) + ' (' + '일월화수목금토'[new Date(x.date + 'T00:00:00Z').getUTCDay()] + ')' + (x.time ? ' ' + x.time : '') + (x.sub ? ' · ' + esc(x.sub) : '') + '</i></span><span class="dd">' + uxDd(x.date) + '</span></div>' + (btn && x.id ? '<button type="button" class="pc-btn small" data-sk="today" data-id="' + esc(x.id) + '">받았어요</button>' : '') + '</div>';
+  const am = new Date().getHours() < 15, gd = gdSorted(GD.items.filter(i => i.kind === 'skin'));
+  $('sk-p-today').innerHTML = '<div class="ux-cols"><div class="ux-col"><div class="ux-card"><div class="ux-hd"><span>오늘 시술</span><button type="button" class="pc-btn small" data-sk="qk">시술 기록</button></div>' + (now.map(x => row(x, true)).join('') || '<p class="td-note">오늘 받을 시술이 없어요.' + (nx ? ' 다음은 ' + nfMd(nx.date) + ' ' + esc(nx.t) + '이에요.' : '') + '</p>') + '</div></div><div class="ux-col">' +
+    (gd.length ? '<div class="sectionhead"><h3>오늘 루틴</h3><button type="button" class="pc-btn small" data-ux="gdedit" data-k="skin">✎ 고치기</button></div>' + gd.map(i => uxFold('skg:' + i.id, esc(uxTxt(i.title)), gdCardHtml(i, false), (am ? /아침/ : /저녁|밤/).test(i.title))).join('') : '') + '</div></div>';
+  const fut = P.filter(x => x.date >= t || x.src === 'cyc'), ask = uxSkinAsk();
+  $('sk-plan-list').innerHTML = '<div class="ux-card"><div class="ux-hd"><span>다가오는 일정</span></div>' + (fut.map(x => row(x, false)).join('') || '<p class="td-note">정한 주기나 앞으로 잡힌 예약이 없어요. 시술권에서 관리를 눌러 주기를 정하면 예정일이 나와요.</p>') + '</div>' +
+    '<div class="ux-card"><button type="button" class="pc-btn primary wide" style="margin-top:0" data-sk="calreq"' + (ask.length ? '' : ' disabled') + '>캘린더 반영 요청</button><p class="td-note">' + (ask.length ? '캘린더에 아직 없는 ' + ask.length + '건을 요청 글로 복사해요. Claude 채팅에 붙여넣으면 겹치지 않게 넣어 드려요.' : '캘린더에 새로 넣을 피부 일정이 없어요.') + '</p></div>';
+}
+/* 캘린더에 넣어 달라고 할 일정: 오늘 이후의 예정일·예약 중 그날 캘린더에 피부 일정이 아직 없는 것(캘린더는 7일 안만 불러오므로 그 뒤는 요청 글의 '이미 있으면 건너뛰기'가 막음) */
+function uxSkinAsk(){ const t = todayStr(), P = uxSkinPlan(), cl = uxClinics(); let ev = []; try { ev = agEvents().filter(e => UxC.calKind(e.title, cl) === 'skin').map(e => e.date); } catch (e) { /* 무시 */ } return P.filter(x => x.src !== 'cal' && x.date >= t && ev.indexOf(x.date) < 0); }
+function uxSkinCalReq(){
+  const L = uxSkinAsk(); if (!L.length) { toast('새로 넣을 피부 일정이 없어요.'); return; } const txt = UxC.calText(L, todayStr());
+  (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('요청 글을 복사했어요. Claude 채팅에 붙여넣어 주세요.')).catch(() => { window.prompt('아래 내용을 복사하세요', txt); });
+}
 /* 시술 날짜 막대: 며칠 뒤에 받을 때가 되는지 */
 function uxSkinDays(){
   const card = $('uxSkCard'), n = Number($('uxSkDay').value) || 0, t = todayStr();
@@ -10589,12 +10668,12 @@ function uxMtgExtra(){
         names.map(c => { const x = cards[c], sum = x.m + x.s; return '<div class="td-row" style="cursor:default"><span class="ic">💳</span><span class="tx"><b>' + esc(c) + '</b><i>' + (x.m ? '회의비 ' + won(x.m) : '') + (x.m && x.s ? ' · ' : '') + (x.s ? '구독·보험 ' + won(x.s) + (!SB.cfg.costIsNet && x.n !== x.s ? ' (실부담 ' + won(x.n) + ')' : '') : '') + '</i></span><span class="when"><b>' + won(sum) + '</b></span></div>'; }).join('') +
         '<p class="td-note">회의비는 지금까지 쓴 금액, 구독·보험은 이번 달 청구 전체 기준이에요.' + (sbT.variable ? ' <span class="td-warn">금액 미입력 ' + sbT.variable + '건 제외</span>' : '') + '</p></div>';
     }
-  } catch (er) { /* 합계 오류가 오늘 화면을 막지 않게 */ }
+  } catch (er) { /* 합계 오류가 홈을 막지 않게 */ }
   // 최근 6개월 회의비 추이
   try {
     const sr = window.AppMeeting && window.AppMeeting.series ? window.AppMeeting.series(6) : [];
     if (sr.some(x => x.spent > 0 || x.budget > 0)) h += '<!--c:trend--><div class="td-card"><h3>최근 6개월 회의비</h3>' + svgBars(sr.map(x => x.spent), sr.map(x => Number(x.mk.slice(5)) + '월'), { hi: sr.length - 1, marks: sr.map(x => x.budget), title: '월별 회의비' }) + '<p class="td-note">막대 = 사용액, 가로 짧은 선 = 그 달 예산이에요. 0원인 달은 입력이 비었을 수 있어요.</p></div>';
-  } catch (er) { /* 차트 오류가 오늘 화면을 막지 않게 */ }
+  } catch (er) { /* 차트 오류가 홈을 막지 않게 */ }
   $('ux-mtg-extra').innerHTML = h || '<p class="td-note">아직 보여 드릴 기록이 없어요.</p>';
 }
 window.uxMtgExtra = uxMtgExtra;
@@ -10693,6 +10772,7 @@ $('szc-dlg').addEventListener('change', e => { if (e.target.id === 'szc-base') s
 $('skinView').addEventListener('click', e => {
   const el = e.target.closest('[data-sk]'); if (!el) return;
   const a = el.dataset.sk;
+  if (a === 'calreq') { uxSkinCalReq(); return; } if (a === 'qk') { qkSkinOpen(); return; }
   if (a === 'chk') { skToday(el.dataset.id, true); return; }
   else if (a === 'ckpre') { toast('이전에 받은 분(날짜 모름)이에요. 관리 수정에서 횟수를 바꿀 수 있어요.'); return; }
   else if (a === 'unchk') { const x = SK.sessions.find(s2 => s2.id === el.dataset.sid); if (x && confirm(x.date + (x.cost !== '' && x.cost != null ? ' · ' + won(x.cost) : '') + ' 체크를 취소할까요?')) { SK.sessions = SK.sessions.filter(s2 => s2.id !== x.id); SK.del[x.id] = nowIso(); skSave(); changed(); renderAll(); } return; }
@@ -10966,21 +11046,14 @@ $('quickSheet').addEventListener('click', e => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('quickSheet').hidden = true; });
 $('quickFab').addEventListener('click', () => openQuick());
 $('nav-fab').addEventListener('change', e => { NAV.fab2 = e.target.checked; NAV = navNorm(NAV); navSave(); renderNav(); });
-document.querySelectorAll('[data-navshow]').forEach(c => c.addEventListener('change', () => {
-  const k = c.dataset.navshow;
-  NAV.hidden = c.checked ? NAV.hidden.filter(x => x !== k) : NAV.hidden.concat(k);
-  NAV = navNorm(NAV); navSave(); renderNav(); renderSetCfg();
-  if (!navVisible(k) && mode === k) setMode('today'); else renderAll();
-}));
-$('start-mode').addEventListener('change', e => { try { localStorage.setItem(START_KEY, e.target.value); } catch (er) { /* 무시 */ } toast('다음에 앱을 열 때부터 적용돼요.'); });
+document.querySelectorAll('[data-arch]').forEach(b => b.addEventListener('click', () => { $('drawerClose').click(); setMode(b.dataset.arch); }));
 $('set-rm-open').addEventListener('click', () => { $('drawerClose').click(); rmOpen(); });
 $('set-rm-notify').addEventListener('click', () => { rmToggleNotify(); setTimeout(renderSetCfg, 600); });
 $('opt-cfg').addEventListener('click', e => { const b = e.target.closest('[data-opt]'); if (!b) return; const g = b.dataset.g; if (b.dataset.opt === 'add') { const inp = $('opt-cfg').querySelector('input[data-optin="' + g + '"]'); optAdd(g, inp ? inp.value : ''); } else optDel(g, b.dataset.k); });
 $('opt-cfg').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.optin) { e.preventDefault(); optAdd(e.target.dataset.optin, e.target.value); } });
 $('skinView').addEventListener('click', e => {
-  const t = e.target.closest('[data-sk="tab"]'); if (!t) return;
-  skTab = t.dataset.t === 'manual' ? 'manual' : 'skin'; try { localStorage.setItem('sk_tab_v1', skTab); } catch (er) { /* 무시 */ }
-  renderSkin();
+  const t = e.target.closest('[data-sk="seg"]'); if (!t) return;
+  skSeg = t.dataset.t; renderSkin(); window.scrollTo(0, 0);
 });
 $('md-manual').addEventListener('click', () => setMode('manual'));
 $('mp-back').addEventListener('click', () => setMode('med'));
@@ -11157,9 +11230,9 @@ new MutationObserver(ms => { ms.forEach(m => m.addedNodes.forEach(mnyScan)); }).
 setTimeout(() => { try { const L = rpLoad(); if (!L.length || Date.now() - Date.parse(L[0].at) > 20 * 3600000) rpTake('자동 (하루 한 번)'); } catch (e) { /* 무시 */ } }, 4000);
 migrateQ(); migrateR(); migrateS(); migrateT(); migrateU(); migrateV(); migrateW(); migrateX(); migrateY(); migrateZ(); migrateAA(); migrateAB(); migrateAC(); migrateAD(); migrateAE(); migrateAF(); migrateAG(); migrateAH(); migrateAI(); try { mpAlertSync(); mpbSync(); carAlertSync(); rsAlertSync(); sbEndSync(); } catch (e) { /* 무시 */ }
 rmPurge();
-let startMode = 'today';
-try { const st = localStorage.getItem(START_KEY), v = st === null ? 'today' : (st && st !== 'last' && MODE_VIEWS[st] ? st : localStorage.getItem(MODE_KEY)); startMode = MODE_VIEWS[v] && navVisible(v) ? v : 'today'; } catch (e) { /* 기본값 */ }
-setMode(startMode);
+/* 2026-12-29: 새로 열 때는 늘 홈 맨 위. 마지막 화면(app_mode_v1)·시작 화면(start_mode_v1)·탭 기억은 읽지 않음 */
+try { history.scrollRestoration = 'manual'; } catch (e) { /* 무시 */ }
+setMode('today');
 try { rcInit(); } catch (e) { /* 공유 받기 오류가 앱을 막지 않게 */ }
 })();
 </script>

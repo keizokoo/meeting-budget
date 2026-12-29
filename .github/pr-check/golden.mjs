@@ -774,7 +774,7 @@ try {
     const r = await page.evaluate(() => {
       const out = {}, E = window.AppExtras, $ = i => document.getElementById(i), q = s => document.querySelector(s), t = '2026-12-22', U = '2027-01-01T00:00:00.000Z';   // U: 이 시험이 고친 것(2026-12-22)보다 늦은 시각 = 상황 바꿔 넣기용
       const put = (i, v) => { $(i).value = v; $(i).dispatchEvent(new Event('input', { bubbles: true })); };
-      const seed = o => E.importSync(o), sk = id => E.exportSync().skin.items.find(x => x.id === id), rows = () => [...document.querySelectorAll('#td-body .td-row[data-k^="skin:"]')].map(x => [x.querySelector('b').textContent, x.querySelector('i').textContent.replace('피부 시술 · ', ''), false]).concat([...document.querySelectorAll('#td-body [data-act="skin"]')].map(x => [x.querySelector('b').textContent, x.querySelector('.dd').textContent, x.classList.contains('soon')]));   // 지금 할 것(오늘·지남) + 곧 다가오는 일
+      const seed = o => E.importSync(o), sk = id => E.exportSync().skin.items.find(x => x.id === id), rows = () => [...document.querySelectorAll('#td-body .td-row[data-k^="skin:"]')].map(x => [x.querySelector('b').textContent, x.querySelector('i').textContent.replace(/^.*피부 시술 · /, ''), false]).concat([...document.querySelectorAll('#td-body .td-row[data-act="skin"]')].map(x => [x.querySelector('b').textContent, x.querySelector('.dd').textContent, x.classList.contains('soon')]));   // 지금 할 일(3일 앞까지) + 전체 일정 보기
       const openNow = () => { q('#td-body .td-row[data-k^="skin:"]').click(); [...document.querySelectorAll('[data-ux="do"]')].find(x => x.textContent === '날짜 고르기' && x.offsetParent).click(); };
       const today = () => { q('[data-mode="today"], [data-nav="today"], [data-m="today"]').click(); };
       const ses = a => a.map(x => ({ id: 'ss_' + x[0], itemId: 'sk_' + x[0], date: x[1], u: x[2] || '2026-01-01' }));
@@ -845,5 +845,59 @@ try {
 } catch (e) {
   results.push({ name: '의료비 입금 등록대기 앱 시험 실행', ok: false, expected: '실행됨', actual: String(e && e.message || e).slice(0, 300) });
 }
+
+/* ===== [2026-12-29] 홈·구독·피부 화면 계산(index.html // <UXCALC>)과 실제 화면 — 가짜 예시만 ===== */
+{
+  const cb = [...html.matchAll(/\/\/ <UXCALC>([\s\S]*?)\/\/ <\/UXCALC>/g)].map(m => m[1]), cc = {}; vm.createContext(cc);
+  vm.runInContext('//' + (cb[0] || '') + '\n;globalThis.__c = typeof UxC !== "undefined" ? UxC : null;', cc);
+  const C = cc.__c; add('홈 화면 계산 구간(<UXCALC>)을 찾음', true, !!C);
+  if (C) {
+    add('지금 할 일: 기준 날짜가 이른 것부터(날짜 없으면 오늘, 같은 날은 넣은 순서)', ['c', 'b', 'x', 'a', 'd'], C.byDate([{ k: 'a', dt: '2027-03-11' }, { k: 'b', dt: '2027-03-10' }, { k: 'x' }, { k: 'c', dt: '2027-03-01' }, { k: 'd', dt: '2027-04-01' }], '2027-03-10').map(x => x.k));
+    add('의료비로 볼 결제: 닥터나우·병원·약국 / 동물병원·일반 가게 제외', [true, true, true, true, false, false], ['주식회사닥터나우', '닥터 나우', '가짜내과의원', '가짜 약국', '가짜동물병원', '가짜커피'].map(C.medMerch));
+    add('구독 상태: 확인·지남·오늘·예정', ['ok', 'late', 'today', 'soon'], [['2027-03-05', true], ['2027-03-09', false], ['2027-03-10', false], ['2027-03-11', false]].map(x => C.subState(x[0], x[1], '2027-03-10')));
+    /* 손으로 센 요일: 2028-12-31 일요일 → 2029-01-01 공휴일 → 01-02(화). 2029-06-30 토요일 → 07-02(월) */
+    add('자동차세 기한: 평일·주말·공휴일 밀림·기한 지난 뒤', ['2026-12-31', '2027-06-30', '2029-01-02', '2029-07-02'], [C.carTax('2026-12-29', []), C.carTax('2027-01-01', []), C.carTax('2029-01-01', ['2029-01-01']), C.carTax('2029-01-03', ['2029-01-01'])]);
+    add('캘린더 일정 구분: 피부·차량·그 밖·앱이 복사한 것', ['skin', 'skin', 'car', '', ''], ['레티날 쉬는 날', '가짜피부 상담', '차량 정비', '팀 회의', '📌 차량 점검'].map(x => C.calKind(x, ['가짜피부'])));
+    const R = (start, status, at) => ({ clinic: '가짜의원', start, status, at });
+    add('다음 예약: 같은 날은 마지막 알림이 최종, 취소·확인 필요·지난 것 제외', ['2027-03-12 15:00'], C.nextResv([R('2027-03-12 14:00', '예약', '2027-03-01 09:00'), R('2027-03-12 15:00', '변경', '2027-03-02 09:00'), R('2027-03-13 10:00', '예약', '2027-03-01 09:00'), R('2027-03-13 10:00', '취소', '2027-03-03 09:00'), R('2027-03-14 10:00', '확인 필요', '2027-03-03 09:00'), R('2027-03-01 10:00', '예약', '2027-02-03 09:00')], '2027-03-10').map(x => x.start));
+    const tx = C.calText([{ date: '2027-03-12', time: '15:00', t: '가짜의원 예약', src: 'resv' }, { date: '2027-03-20', time: '', t: '가짜시술', src: 'cyc' }], '2027-03-10');
+    add('캘린더 반영 요청 글: 중복 금지 안내·예약과 예정일 구분', [true, true, true], [/이미 있으면 새로 만들지 말고/.test(tx), tx.includes('- 2027-03-12 (금) 15:00 · 가짜의원 예약 [병원 예약]'), tx.includes('- 2027-03-20 (토) 종일 · 가짜시술 [주기로 계산한 예정일, 병원 예약 아님]')]);
+  }
+}
+try {
+  const { seed } = await import('./ux-seed.mjs');
+  await withApp('index.html', async (page, errs) => {
+    await page.clock.setFixedTime(new Date('2027-03-10T03:00:00Z'));
+    await page.evaluate(o => { localStorage.clear(); Object.keys(o).forEach(k => localStorage.setItem(k, JSON.stringify(o[k]))); localStorage.setItem('app_mode_v1', 'shop'); localStorage.setItem('start_mode_v1', 'last'); localStorage.setItem('sk_tab_v1', 'manual'); }, seed);
+    await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(700);
+    const snap = () => page.evaluate(() => ({ top: window.scrollY, home: !document.getElementById('todayView').hidden && getComputedStyle(document.getElementById('todayView')).display !== 'none' }));
+    add('새로 열면(예전 기억이 쇼핑이어도) 홈 맨 위', { top: 0, home: true }, await snap());
+    const ks = Object.keys(seed), keep = () => page.evaluate(k => k.map(x => { const d = JSON.parse(localStorage.getItem(x)); return [x].concat(Object.keys(d).filter(y => Array.isArray(d[y])).map(y => y + d[y].length)).join(' '); }), ks);
+    await page.evaluate(() => window.AppCardPerf.subSync()); await page.waitForTimeout(150);   // 카드 결제 ↔ 구독 자동 대조를 바로 한 번(결제 확인 1건이 생김)
+    const k0 = await keep();
+    const r = await page.evaluate(async () => {
+      const q = s => document.querySelector(s), qa = s => [...document.querySelectorAll(s)], wait = ms => new Promise(f => setTimeout(f, ms)), out = {};
+      q('#modeSub').click(); q('#modeToday').click(); await wait(50);
+      if (q('[data-ux="more"]')) q('[data-ux="more"]').click();
+      out.dts = qa('#td-body .td-row[data-dt]').map(x => x.dataset.dt); out.kinds = qa('#td-body .td-row[data-dt]').map(x => x.dataset.k.split(':')[0]).filter(k => k !== 'sys');   // 백업 연결 안내는 뺌
+      out.tiles = qa('.ux-t4 button').map(b => b.querySelector('span').textContent);
+      out.home = q('#td-body').textContent;
+      q('#modeSub').click(); await wait(50); out.sub = qa('.sb-st').map(x => x.textContent + (x.classList.contains('ok') ? '/ok' : x.classList.contains('warn') ? '/warn' : ''));
+      q('#modeSkin').click(); await wait(50); const vis = () => ['today', 'plan', 'pkg'].filter(k => !q('#sk-p-' + k).hidden);
+      out.seg = [vis()]; q('#sk-seg [data-t="plan"]').click(); out.seg.push(vis()); out.req = !!q('[data-sk="calreq"]'); q('#sk-seg [data-t="pkg"]').click(); out.seg.push(vis()); out.resv = !!q('#sk-p-pkg #sk-resv');
+      return out;
+    });
+    add('지금 할 일이 실제 화면에서 날짜순', [...r.dts].sort(), r.dts);
+    add('지금 할 일: 미청구 의료비 → 닥터나우 확인 → 미결제 → 오늘(레티날) → 내일 차량 → 시술', ['mednone', 'mdc', 'sub', 'ret', 'cal', 'skin'], r.kinds);
+    add('홈 요약 4칸 순서', ['다음 피부 시술', '자동차보험·세금', '회의비 잔액', '미청구 의료비'], r.tiles);
+    add('홈에 일반 구독 예정 줄 없음', false, r.home.includes('가짜예정'));
+    add('구독 배지: 확인·미확인·예정', ['결제 예정', '결제 확인/ok', '미결제 확인 필요/warn'], [...r.sub].sort());
+    add('피부관리 3탭과 예약 이력 위치', [['today'], ['plan'], ['pkg'], true, true], [...r.seg, r.req, r.resv]);
+    add('화면을 돌아다녀도 저장된 기록·항목 수 그대로', k0, await keep());
+    await page.evaluate(() => window.scrollTo(0, 400)); await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(600);
+    add('다시 열어도 홈 맨 위', { top: 0, home: true }, await snap());
+    add('홈·구독·피부 화면 오류 없음', [], errs);
+  }, { waitMs: 500 });
+} catch (e) { results.push({ name: '홈·구독·피부 화면 시험 실행', ok: false, expected: '실행됨', actual: String(e && e.message || e).slice(0, 300) }); }
 
 report(results);
