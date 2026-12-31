@@ -10,6 +10,11 @@
  *  3) 동시에 두 기기가 저장해도 섞이지 않도록 잠금(LockService) 사용
  *  4) 읽기 쉬운 표 정리에 문제가 생겨도 원본(RAW_JSON) 저장은 먼저 끝내고, 경고만 돌려줍니다.
  *
+ * v47 변경점 (2026-12-31) — 앱 2026-12-31-c와 짝 (버그 총점검)
+ *  1) 원본·이전 버전을 4만 자씩 나눌 때 이모지 한가운데서 자르지 않음(chunkText_).
+ *  2) 오늘 일정: 며칠짜리 일정이 둘째 날부터 앱에서 사라지던 문제 — 이어지는 일정은 오늘 날짜로 넘김.
+ *  3) 의료비 입금 예정 일정: 금액·건수가 같고 병원만 바뀌어도 설명을 새로 씀(고친 뒤 첫 백업 때 예정 일정이 한 번 다시 만들어짐).
+ *
  * v46 변경점 (2026-12-23) — 앱 2026-12-23-b와 짝 (Claude 확인함)
  *  1) 읽기 쉬운 표 '확인함' 추가: Claude가 등록대기 'confirm'으로 넣은 항목과 정희님이 폰에서 누른 결과(정상/이상해요·메모·확인시각)를 Claude가 시트에서 바로 읽을 수 있음. 항목이 없으면 표를 만들지 않음.
  *
@@ -170,7 +175,7 @@
  * priceCheck(가격), shopping(쇼핑), golf(골프장), subs(구독·결제), people(인맥) 항목이 같이 들어 있습니다.
  */
 
-var CODE_VERSION = 'v46 (2026-12-23)';   // v46: 읽기 쉬운 표 '확인함' 추가 — Claude 확인함 항목·결과(앱 2026-12-23-b와 짝)
+var CODE_VERSION = 'v47 (2026-12-31)';   // v47: 버그 총점검(이모지 자르기·이어지는 일정·의료비 일정 설명, 앱 2026-12-31-c와 짝) / v46: 읽기 쉬운 표 '확인함' 추가 — Claude 확인함 항목·결과(앱 2026-12-23-b와 짝)
 // (이전) v44: 저장에 성공하면 그 기기의 '못 올린 변경' 기록을 지움(백업 밀림 거짓 알림 고침, 앱 변경 없음)
 // (이전) v43 (2026-12-22)   // v43: 이전 버전 하루 1개씩 30일 보관 · 원본을 한 번에 저장 · 캘린더 지우기 실패는 다음 백업 때 재시도 · testSetup 삭제(앱 2026-12-22-b와 짝)
 // (이전) v42 (2026-12-21)   // v42: 연차 알림 캘린더 — 같은 제목·날짜 중복과 맵에 없는 고아 일정을 백업 때 정리, 맵이 가리키는 일정이 사라져도 있는 일정을 이어받음 / '캘린더연동' 칸이 이미 'Thu Jan 07 2027…' 글자로 굳어 있으면 날짜·시간으로 되돌림(캘린더에서 바꾼 시간이 앱에 안 들어오던 원인, 서버만·앱 변경 없음) / v41: '캘린더연동' 날짜·시간을 글자로 저장·읽기 — 캘린더에서 바꾼 예약 날짜·시간이 앱에 다시 반영됨(서버만, 앱 변경 없음) / v40: 시간 없는 인맥 예약은 방식별 기본 시간으로 캘린더에 올림(점심 11:30~12:30·저녁 18~21·커피 11~12, 골프는 종일 · 앱 2026-12-20-b와 짝) / v39: 인맥 예약 캘린더 — 방식·내용을 바꿔도 지우고 새로 만들지 않고 기존 일정을 고침(앱 2026-12-20-a와 짝) / v38: 피부관리_시술기록에 회차별 피부과·부위별 내역 열(앱 2026-12-15-b와 짝) / v37: 피부관리 멤버십 적립금 표 '피부관리_멤버십'·'피부관리_멤버십_사용내역' 추가(앱 2026-12-15-a와 짝) / v36: 구독 정기결제 캘린더 일정 정리 ?action=subcalclean(앱 2026-12-12-f와 짝) / v35: 의료비 공휴일 MED_HOL_에 2027-05-03(노동절 대체) 추가(앱 2026-12-11-a와 짝) / v34: 연차 예정 알림 → 캘린더(syncLeaveCalendar_, 앱 2026-12-10-c와 짝)
@@ -287,12 +292,19 @@ function readInbox_(ss) {
 }
 
 /* ---------- 원본 JSON 저장/읽기 (분할 저장) ---------- */
+// [v47] 4만 자씩 나누되, 이모지(글자 두 칸짜리) 한가운데서는 자르지 않음 — 반쪽씩 저장되면 그 글자가 깨질 수 있음
+function chunkText_(text) {
+  var out = [];
+  for (var i = 0; i < text.length;) {
+    var end = Math.min(i + CHUNK_SIZE, text.length), c = text.charCodeAt(end - 1);
+    if (end < text.length && c >= 0xD800 && c <= 0xDBFF) end--;
+    out.push(text.substring(i, end)); i = end;
+  }
+  return out;
+}
 function saveRaw_(ss, text) {
   var sh = ss.getSheetByName(RAW_SHEET) || ss.insertSheet(RAW_SHEET);
-  var chunks = [];
-  for (var i = 0, n = 1; i < text.length; i += CHUNK_SIZE, n++) {
-    chunks.push(['#' + n + '|' + text.substring(i, i + CHUNK_SIZE)]);   // 앞의 표식(#번호|) 때문에 숫자/수식으로 오인되지 않음
-  }
+  var chunks = chunkText_(text).map(function (x, k) { return ['#' + (k + 1) + '|' + x]; });   // 앞의 표식(#번호|) 때문에 숫자/수식으로 오인되지 않음
   if (!chunks.length) chunks.push(['#1|']);
   // [v43] 조각(A열)·저장 시각(B1)·안내(C1)·조각 수(C2)·저장 번호(C3, 저장할 때마다 바뀜 — 앱의 가벼운 확인용)·글자 수(C4)·저장 시각 숫자(C5, v32, B1과 짝)를
   //       한 번의 setValues로 씀 — 따로 지우고 쓰면 중간에 끊겼을 때 원본이 비거나 옛 조각과 섞일 수 있었음. 남는 옛 조각 줄은 빈칸으로 같이 덮음
@@ -456,7 +468,7 @@ function archivePrev_(ss, newText) {
   prevAt = prevAt ? new Date(prevAt).getTime() : Date.now();
   if (!shrunk && lastAt && (prevAt - lastAt) < HIST_GAP_MS) return;         // 너무 촘촘하게는 보관하지 않음
   var row = [new Date(prevAt), prev.length];
-  for (var i = 0, n = 1; i < prev.length; i += CHUNK_SIZE, n++) row.push('#' + n + '|' + prev.substring(i, i + CHUNK_SIZE));
+  chunkText_(prev).forEach(function (x, k) { row.push('#' + (k + 1) + '|' + x); });
   hs.getRange(last + 1, 1, 1, row.length).setValues([row]);
   var total = hs.getLastRow() - 1;                                          // 헤더 제외 개수
   if (total > HIST_KEEP) {
@@ -913,7 +925,7 @@ function syncMedCalendar_(ss, md) {
   Object.keys(groups).forEach(function (due) {
     var g = groups[due], key = 'due:' + due, prev = map[key];
     var title = '💰 회사 의료비 입금 예정 ' + (g.n > 1 ? g.n + '건 · ' : '') + Math.round(g.exp).toLocaleString('en-US') + '원';
-    var sig = [due, Math.round(g.exp), g.n, g.lines.length].join('|');
+    var sig = [due, Math.round(g.exp), g.n, strHash_(g.lines.join('\n'))].join('|');   // [v47] 병원·진료일만 바뀌어도 일정 설명을 새로 씀
     if (prev && prev.sig === sig && prev.ev) { out[key] = prev; return; }
     try {
       if (prev && prev.ev) delEvent_(cal, prev.ev);
@@ -1174,7 +1186,7 @@ function agendaList_(calIds, days) {
     var ss = SpreadsheetApp.getActiveSpreadsheet(), tz = 'Asia/Seoul';
     var n = Math.max(1, Math.min(14, Number(days) || 7)), skip = {};
     [readCalMap_(ss), readMedCalMap_(ss), readAgendaMap_(ss), readCouponCalMap_(ss), readLeaveCalMap_(ss)].forEach(function (m) { Object.keys(m).forEach(function (k) { if (m[k].ev) skip[m[k].ev] = 1; }); });
-    var start = Utilities.parseDate(Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd') + ' 00:00', tz, 'yyyy-MM-dd HH:mm'), end = new Date(start.getTime() + n * 86400000);
+    var today = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd'), start = Utilities.parseDate(today + ' 00:00', tz, 'yyyy-MM-dd HH:mm'), end = new Date(start.getTime() + n * 86400000);
     var ids = String(calIds || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 8), out = [];
     ids.forEach(function (id) {
       var cal = null; try { cal = CalendarApp.getCalendarById(id); } catch (x) { /* 없음 */ }
@@ -1183,6 +1195,7 @@ function agendaList_(calIds, days) {
       cal.getEvents(start, end).forEach(function (ev) {
         if (skip[ev.getId()]) return;
         var r = readEvent_(ev);
+        if (r.date < today) { if (ev.getEndTime().getTime() <= start.getTime()) return; r.date = today; r.time = ''; }   // [v47] 어제 이전에 시작해 오늘도 이어지는 일정은 오늘 날짜로(앱은 오늘 이후 날짜만 보여 줌)
         out.push({ id: ev.getId(), cal: nm, title: ev.getTitle() || '(제목 없음)', date: r.date, time: r.time, allDay: ev.isAllDayEvent() });
       });
     });

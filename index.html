@@ -2984,12 +2984,12 @@ circle.mv-on{ r:7px; } .cr-months>div.mv-on i{ filter:brightness(1.25); }
     // 금액: "81,800원 일시불" / "5,000원 3개월" 처럼 결제방식 문구 앞의 금액을 우선으로 찾는다
     // (문자 맨 뒤 "누적2,743,887원"과 헷갈리지 않기 위함)
     let amount = null;
-    let m = t.match(/([\d,]{3,})\s*원\s*(?:일시불|\d+\s*개월)/);
+    const ta = t.replace(/누적[^\d]{0,6}[\d,]+\s*원?/g, ' ');   // 누적 금액은 어디에 있든 결제액 후보에서 뺌
+    let m = ta.match(/([\d,]{3,})\s*원\s*(?:일시불|\d+\s*개월)/);
     if(m){ amount = parseInt(m[1].replace(/,/g,''), 10); }
     if(!amount){
-      const all = [...t.matchAll(/([\d,]{3,})\s*원/g)].map(x => parseInt(x[1].replace(/,/g,''), 10));
-      const nonAccum = all.filter((_, i) => !/누적\s*[\d,]*\s*원\s*$/.test(t.slice(0, t.indexOf(String(all[i])) + 20)));
-      amount = (nonAccum.length ? nonAccum[0] : all[0]) || null;
+      const am = ta.match(/([\d,]{3,})\s*원/);
+      amount = (am && parseInt(am[1].replace(/,/g,''), 10)) || null;
     }
 
     // 날짜: MM/DD (뒤에 HH:MM이 붙는 경우가 많음)
@@ -3010,7 +3010,7 @@ circle.mv-on{ r:7px; } .cr-months>div.mv-on i{ filter:brightness(1.25); }
     if(timeIdx >= 0){
       let tail = t.slice(timeIdx).replace(/^\d{1,2}:\d{2}/, '').trim();
       tail = tail.split('누적')[0].trim();
-      item = tail;
+      item = tail.replace(/^[\d,]{3,}\s*원\s*(?:일시불|\d+\s*개월)?\s*/, '');   // 시간 바로 뒤에 금액이 오는 문자
     }
     if(!item && dm){
       // 시간 없이 날짜만 있는 경우: 날짜 뒤 ~ 누적 앞
@@ -3123,7 +3123,7 @@ circle.mv-on{ r:7px; } .cr-months>div.mv-on i{ filter:brightness(1.25); }
     if(!exp) return;
     const row = document.querySelector(`.erow[data-id="${id}"]`);
     if(!row) return;
-    const typeOptions = data.cardTypes.map(c=>`<option value="${c}" ${c===exp.cardType?'selected':''}>${c}</option>`).join('');
+    const typeOptions = (exp.cardType && !data.cardTypes.includes(exp.cardType) ? [exp.cardType] : []).concat(data.cardTypes).map(c=>`<option value="${escapeHtml(c)}" ${c===exp.cardType?'selected':''}>${escapeHtml(c)}</option>`).join('');   // 목록에서 지워진 구분도 그대로 보여 줌(저장할 때 첫 카드로 바뀌지 않게)
     row.classList.add('editmode');
     row.innerHTML = `
       <input type="date" value="${exp.date}" data-f="date">
@@ -4318,8 +4318,15 @@ const Life = (() => {
   function lastDay(month){ const a = month.split('-').map(Number); return new Date(Date.UTC(a[0], a[1], 0)).getUTCDate(); }
   function amountAt(it, month){
     const h = (it.hist || []).filter(x => x && x.from && x.from <= month).sort((a, b) => a.from < b.from ? -1 : 1);
-    if (h.length) return Number(h[h.length - 1].amount);
+    if (h.length) { const v = h[h.length - 1].amount; return v === '' || v == null ? null : Number(v); }   // null = 그때부터 매달 입력하는 변동 항목
     return it.amount === '' || it.amount == null ? null : Number(it.amount);
+  }
+  /* 금액을 고칠 때의 이력: from(적용 월)이 있으면 그 달부터, 없으면 마지막 금액을 고침. 변동(null) ↔ 금액으로 바꾸면 이번 달부터로 남겨 지난달 금액을 지킴. 현재 금액은 늘 이력의 마지막 금액 */
+  function histSet(it, amt, from, month){
+    let h = (it.hist || []).slice(); const cur = h.length ? h[h.length - 1].amount : it.amount, same = amt === cur, put = m => { h = h.filter(x => x.from !== m).concat([{ from: m, amount: amt }]).sort((a, b) => a.from < b.from ? -1 : 1); };
+    if (from && (h.length || (!same && amt != null && cur != null))) { if (!h.length) h = [{ from: '0000-01', amount: cur }]; put(from); }
+    else if (!same && h.length) { if (amt == null || cur == null) put(h[h.length - 1].from > month ? h[h.length - 1].from : month); else h[h.length - 1] = Object.assign({}, h[h.length - 1], { amount: amt }); }
+    return { hist: h, amount: h.length ? h[h.length - 1].amount : amt };
   }
   const payKey = (id, month) => id + '|' + month;
   function payMap(pays){ const m = {}; (pays || []).forEach(p => { if (p && p.itemId && p.month) m[payKey(p.itemId, p.month)] = p; }); return m; }
@@ -4427,7 +4434,7 @@ const Life = (() => {
     let s = 0; for (let i = 1; i < ds.length; i++) s += dd(ds[i - 1], ds[i]);
     return s / (ds.length - 1);
   }
-  return { dd, partOf, fmtMan, teeLabel, partPrices, lastDay, amountAt, payMap, effAmount, discountOf, netOf, monthTotals, dueDate, upcoming, overdue, TYPES, GROUPS, DEFAULT_CFG, normType, cycleOf, lastMeet, isPlan, isCancel, isMet, upcomingPlans, overduePlans, status, dueList, monthCount, typeShares, energyShares, energyBy, visits, typesOf, avgInterval };
+  return { dd, partOf, fmtMan, teeLabel, partPrices, lastDay, amountAt, histSet, payMap, effAmount, discountOf, netOf, monthTotals, dueDate, upcoming, overdue, TYPES, GROUPS, DEFAULT_CFG, normType, cycleOf, lastMeet, isPlan, isCancel, isMet, upcomingPlans, overduePlans, status, dueList, monthCount, typeShares, energyShares, energyBy, visits, typesOf, avgInterval };
 })();
 // </LIFECALC>
 const LIFE_BASE = ['저녁식사', '점심식사', '커피', '골프'];
@@ -4439,9 +4446,9 @@ document.addEventListener('click', e => {   // 메모: 2줄로 줄여 보이다�
   const m = e.target.closest && e.target.closest('.mx'); if (!m) return;
   if (m.classList.contains('open') || m.scrollHeight > m.clientHeight + 1) { m.classList.toggle('open'); e.stopPropagation(); e.preventDefault(); }
 }, true);
-const APP_BUILD_VERSION = '2026-12-31-b (숫자·그래프 움직임·짚어 보기, Code.gs v46과 짝 · 머니트레일 서버 2026-12-27a와 짝)';
+const APP_BUILD_VERSION = '2026-12-31-c (버그 총점검, Code.gs v47과 짝 · 머니트레일 서버 2026-12-27a와 짝)';
 window.APP_BUILD_VERSION = APP_BUILD_VERSION;
-const APP_RECENT = ['화면을 열면 큰 숫자가 올라가고 그래프가 그려져요. 가격 추이·월별 세차비 그래프는 짚으면 값이 보여요.','쇼핑 › 패션 「내 기준 사이즈」의 기준옷을 언제든 바꾸거나 해제할 수 있고, 치수가 있는 보유 옷이 의류군마다 빠짐없이 나와요.','쇼핑 › 패션에 내 기준 사이즈 카드, 새 옷 실측 비교(단면·둘레 자동 환산), 착용감 1탭을 넣었어요. 기존 기록은 그대로예요.','고른 항목은 파란색, 화면 안 탭은 머니트레일·바디처럼 회색 이어붙인 줄로 맞췄어요. 기록과 기능은 그대로예요.','연봉을 돈 메뉴의 다섯 번째 탭으로 옮겼어요.','메뉴를 홈 · 돈 · 관리 · 일상으로 바꾸고, 앱을 새로 열면 늘 홈부터 보여요. 「지금 할 일」은 날짜가 이른 것부터 나와요.','구독에 「결제 확인」·「미결제 확인 필요」 표시가 생겼고, 병원·약국·닥터나우 카드 결제가 의료비에 없으면 홈에서 물어봐요.','피부관리는 오늘 · 일정 · 시술권으로 나눴어요. 인맥·연차·쿠폰은 설정 › 보관한 기록에 그대로 있어요.','건강 › 피부에 「예약 이력」이 생겼어요. 피부과 예약·변경·취소 알림을 최신순으로 보여 줘요(시술 횟수는 그대로).','연차를 숨긴 기기에서는 오늘 일정의 “오늘 연차” 줄도 안 나와요. 설정에서 연차를 켜면 다시 보여요.','메뉴를 오늘 · 돈 · 건강 · 쇼핑 4개로 줄였어요. 도수치료는 의료비 안의 버튼으로, 인맥·연차·가이드·쿠폰은 설정 › 보이는 기능 선택에서 켜요. Claude 확인함은 설정으로 옮겼어요.','앱 아이콘을 파란 고리와 체크 모양으로 바꿨어요.','화면을 새로 정리했어요. 메뉴는 오늘 · 돈 · 건강 · 쇼핑 · 생활 5개, 폰을 펼치면 두 칸으로 보여요. 기록과 계산은 그대로예요.','오늘 화면은 「지금 할 것」부터 보여요. 누르면 그 자리에서 처리하고, 잘못 눌러도 되돌릴 수 있어요.','백업 · 데이터 점검 · 연결 설정 · 다크 모드는 오른쪽 위 설정으로 모았어요. 예전 바이올렛 색은 설정 → 앱 스타일에서 고를 수 있어요.','🏥 통장 입금 캡처를 Claude 채팅에 올리면 의료비 신청이 「입금 확인」으로 바뀌어요. 금액이 안 맞거나 신청을 못 찾으면 넣지 않고 오늘 화면 확인함에 알려 드려요.','💳 해외 카드 문자에서 루피(LKR)와 "10.36(EUR)" 같은 표기도 읽어요.','🤖 Claude가 작업 뒤 "폰에서 확인해 주세요"라고 부탁하던 항목이 이제 오늘 화면 "Claude 확인함" 카드에 모여요. [정상]·[이상해요]를 누르면 다음 백업 때 Claude에게 결과가 전해져요.','📅 캘린더에서 앱이 만든 일정(인맥 예약·연차 알림·알림)을 옮기거나 지우면 앱 기록도 따라 바뀌어요. 오늘 화면에서 무엇이 바뀌었는지 보고 되돌릴 수 있어요.'];
+const APP_RECENT = ['기록이 조용히 바뀌거나 사라지던 버그 11가지를 고쳤어요(구독 현재 금액, 의료비 묶음 예상액, 피부 시술 회차 등). 화면은 그대로예요.','화면을 열면 큰 숫자가 올라가고 그래프가 그려져요. 가격 추이·월별 세차비 그래프는 짚으면 값이 보여요.','쇼핑 › 패션 「내 기준 사이즈」의 기준옷을 언제든 바꾸거나 해제할 수 있고, 치수가 있는 보유 옷이 의류군마다 빠짐없이 나와요.','쇼핑 › 패션에 내 기준 사이즈 카드, 새 옷 실측 비교(단면·둘레 자동 환산), 착용감 1탭을 넣었어요. 기존 기록은 그대로예요.','고른 항목은 파란색, 화면 안 탭은 머니트레일·바디처럼 회색 이어붙인 줄로 맞췄어요. 기록과 기능은 그대로예요.','연봉을 돈 메뉴의 다섯 번째 탭으로 옮겼어요.','메뉴를 홈 · 돈 · 관리 · 일상으로 바꾸고, 앱을 새로 열면 늘 홈부터 보여요. 「지금 할 일」은 날짜가 이른 것부터 나와요.','구독에 「결제 확인」·「미결제 확인 필요」 표시가 생겼고, 병원·약국·닥터나우 카드 결제가 의료비에 없으면 홈에서 물어봐요.','피부관리는 오늘 · 일정 · 시술권으로 나눴어요. 인맥·연차·쿠폰은 설정 › 보관한 기록에 그대로 있어요.','건강 › 피부에 「예약 이력」이 생겼어요. 피부과 예약·변경·취소 알림을 최신순으로 보여 줘요(시술 횟수는 그대로).','연차를 숨긴 기기에서는 오늘 일정의 “오늘 연차” 줄도 안 나와요. 설정에서 연차를 켜면 다시 보여요.','메뉴를 오늘 · 돈 · 건강 · 쇼핑 4개로 줄였어요. 도수치료는 의료비 안의 버튼으로, 인맥·연차·가이드·쿠폰은 설정 › 보이는 기능 선택에서 켜요. Claude 확인함은 설정으로 옮겼어요.','앱 아이콘을 파란 고리와 체크 모양으로 바꿨어요.','화면을 새로 정리했어요. 메뉴는 오늘 · 돈 · 건강 · 쇼핑 · 생활 5개, 폰을 펼치면 두 칸으로 보여요. 기록과 계산은 그대로예요.','오늘 화면은 「지금 할 것」부터 보여요. 누르면 그 자리에서 처리하고, 잘못 눌러도 되돌릴 수 있어요.','백업 · 데이터 점검 · 연결 설정 · 다크 모드는 오른쪽 위 설정으로 모았어요. 예전 바이올렛 색은 설정 → 앱 스타일에서 고를 수 있어요.','🏥 통장 입금 캡처를 Claude 채팅에 올리면 의료비 신청이 「입금 확인」으로 바뀌어요. 금액이 안 맞거나 신청을 못 찾으면 넣지 않고 오늘 화면 확인함에 알려 드려요.','💳 해외 카드 문자에서 루피(LKR)와 "10.36(EUR)" 같은 표기도 읽어요.','🤖 Claude가 작업 뒤 "폰에서 확인해 주세요"라고 부탁하던 항목이 이제 오늘 화면 "Claude 확인함" 카드에 모여요. [정상]·[이상해요]를 누르면 다음 백업 때 Claude에게 결과가 전해져요.','📅 캘린더에서 앱이 만든 일정(인맥 예약·연차 알림·알림)을 옮기거나 지우면 앱 기록도 따라 바뀌어요. 오늘 화면에서 무엇이 바뀌었는지 보고 되돌릴 수 있어요.'];
 const APP_NAME = '마이라이프';
 const $ = id => document.getElementById(id);
 const PRICE_KEY = 'price_check_app_v2', SHOP_KEY = 'shopping_history_app_v1', NOTIFY_KEY = 'shopping_notify_v1';
@@ -4817,10 +4824,16 @@ function delRec(){
    쇼핑 이력 (구매·재판매 이력 대시보드 이관 — 기존 DB 24건 포함)
    ===================================================================== */
 const SHOP_SEED = [] /* 2026-12-04: 공개 저장소라 실제 기록을 지움 — 기록은 이 기기 저장공간과 구글 시트에 있음(새 기기는 시트에서 받음) */;
+/* 다른 기기에서 지운 분류를 쓰는 품목이 들어오면 품목을 버리지 않고 그 분류를 되살림(쓰는 분류는 지울 수 없다는 규칙과 같게). 이름을 알 수 없는 분류는 전자제품으로 */
+function sCatKeep(cat){
+  if (Shop.CATS[cat]) return cat;
+  const x = OPT.shopCats.find(y => y.k === cat); if (!x) return 'electronics';
+  x.del = false; x.u = nowIso(); optSave(); optApplyAll(); return Shop.CATS[cat] ? cat : 'electronics';
+}
 function sNormalize(o){
   o = o && typeof o === 'object' ? o : {};
-  const items = (Array.isArray(o.items) ? o.items : []).filter(i => i && i.id && i.item && Shop.CATS[i.cat]).map(i => {
-    const b = Object.assign({ store: '', qty: 1, purchaseDate: '', purchasePrice: '', actualPrice: '', points: '', b1name: '', b1amount: '', b1date: '', b2name: '', b2amount: '', b2date: '', b1done: false, b2done: false, listPrice: '', photo: '', status: 'hold', saleDate: '', salePrice: '', penalty: '', u: '' }, i);
+  const items = (Array.isArray(o.items) ? o.items : []).filter(i => i && i.id && i.item).map(i0 => {
+    const i = Object.assign({}, i0, { cat: sCatKeep(i0.cat) }), b = Object.assign({ store: '', qty: 1, purchaseDate: '', purchasePrice: '', actualPrice: '', points: '', b1name: '', b1amount: '', b1date: '', b2name: '', b2amount: '', b2date: '', b1done: false, b2done: false, listPrice: '', photo: '', status: 'hold', saleDate: '', salePrice: '', penalty: '', u: '' }, i);
     b.status = b.status === 'sold' ? 'sold' : 'hold'; b.id = String(b.id); b.u = String(b.u || ''); b.qty = Number(b.qty) || 1; b.b1done = Shop.isDone(b.b1done); b.b2done = Shop.isDone(b.b2done); { const a = Number(b.p1) || 0, c = Number(b.p2) || 0, tot = Number(b.points) || 0; if (b.p1 === undefined || a + c !== tot) { b.p1 = tot; b.p2 = 0; } else { b.p1 = a; b.p2 = c; } }
     b.size = String(b.size == null ? '' : b.size).trim(); b.memo = String(b.memo == null ? '' : b.memo); b.brand = b.cat === 'fashion' && i.brand === undefined ? '8second' : String(b.brand == null ? '' : b.brand).trim();
     b.tName = String(b.tName || '').trim(); b.tAmount = (b.tAmount === '' || b.tAmount == null || !isFinite(Number(b.tAmount))) ? '' : Number(b.tAmount); b.tDate = String(b.tDate || '');
@@ -5625,17 +5638,10 @@ function migrateAD(){
 /* 보험 갱신 알림: 갱신일 30일 전부터 알림 표시. 갱신(새 가입 건)이 생기면 자동 완료 */
 function carAlertSync(){
   try {
-    const want = {}, now = nowIso();
+    const want = {};
     carRenewals().forEach(x => { want['rm_car_' + x.car + '_' + x.start] = { title: '자동차보험 갱신 — ' + carName(x.car), date: x.date, lead: 14, memo: '현재 ' + (x.ins || '보험사 미입력') + (x.prem !== '' ? ' ' + won(x.prem) : '') + ' (시작 ' + x.start + '). 갱신 전에 견적을 비교해 보세요. 내 차 > 보험 > ↻ 갱신 견적' }; });
     carMaintStatus().forEach(x => { if (!x.due) return; const kh = x.kind.split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36); want['rm_cm_' + x.car + '_' + kh + '_' + x.last.date] = { title: '정비 — ' + carName(x.car) + ' ' + x.kind, date: x.due, lead: 14, memo: '마지막 ' + x.last.date + (x.last.km !== '' ? ' · ' + carKm(x.last.km) : '') + (x.dueKm ? '. 다음 교체 주행거리 ' + carKm(x.dueKm) : '') + '. 내 차 > 정비' }; });
-    let ch = false;
-    Object.keys(want).forEach(id => {
-      const w = want[id], ex = RM.items.find(r => r.id === id);
-      if (ex) { if (ex.title !== w.title || ex.memo !== w.memo || ex.date !== w.date) { if (ex.date !== w.date) ex.done = false; ex.title = w.title; ex.memo = w.memo; ex.date = w.date; ex.u = now; ch = true; } }
-      else if (!RM.del[id]) { RM.items.push({ id, title: w.title, date: w.date, lead: w.lead, memo: w.memo, link: '', done: false, u: now }); ch = true; }
-    });
-    RM.items.forEach(r => { if ((r.id.indexOf('rm_car_') === 0 || r.id.indexOf('rm_cm_') === 0) && !r.done && !want[r.id]) { r.done = true; r.u = now; ch = true; } });
-    if (ch) { RM = rmNorm(RM); rmSave(); changed(); }
+    rmAutoSync(want, ['rm_car_', 'rm_cm_'], '');
   } catch (e) { /* 알림 오류가 앱을 막지 않게 */ }
 }
 
@@ -5905,14 +5911,9 @@ $('rs-body').addEventListener('click', e => {
 });
 function rsAlertSync(){
   try {
-    const want = {}, now = nowIso();
+    const want = {};
     rsCalc().out.filter(x => !x.off && x.left <= 14 && x.left >= -14).forEach(x => { want['rm_rs_' + x.it.id + '_' + x.exp] = { title: '재구매 — ' + x.it.name, date: x.exp, lead: 7, memo: '평균 ' + x.cycle + '일마다 구매 · 마지막 ' + x.last + ' · 가격 > 재구매에서 확인' }; });
-    let ch = false;
-    Object.keys(want).forEach(id => { const w = want[id], ex = RM.items.find(r => r.id === id);
-      if (ex) { if (ex.title !== w.title || ex.memo !== w.memo || ex.date !== w.date) { if (ex.date !== w.date) ex.done = false; ex.title = w.title; ex.memo = w.memo; ex.date = w.date; ex.u = now; ch = true; } }
-      else if (!RM.del[id]) { RM.items.push({ id, title: w.title, date: w.date, lead: w.lead, memo: w.memo, link: '', done: false, u: now }); ch = true; } });
-    RM.items.forEach(r => { if (r.id.indexOf('rm_rs_') === 0 && !r.done && !want[r.id]) { r.done = true; r.u = now; ch = true; } });
-    if (ch) { RM = rmNorm(RM); rmSave(); changed(); }
+    rmAutoSync(want, ['rm_rs_'], '');
   } catch (e) { /* 알림 오류가 앱을 막지 않게 */ }
 }
 
@@ -5930,14 +5931,9 @@ function sbDdayRender(){
 $('sb-dday').addEventListener('click', e => { const el = e.target.closest('[data-dd]'); if (!el) return; if (el.dataset.dd === 'car') setMode('car'); else openSub(el.dataset.id); });
 function sbEndSync(){
   try {
-    const want = {}, now = nowIso(), t = todayStr();
+    const want = {}, t = todayStr();
     SB.items.filter(i => i.active !== false && i.endDate && i.endKind).forEach(i => { if (nfDiff(t, i.endDate) < -7) return; want['rm_sbe_' + i.id + '_' + i.endDate] = { title: i.name + ' — ' + i.endKind, date: i.endDate, lead: 14, memo: (i.amount != null ? won(i.amount) + ' · ' : '') + '구독·보험에서 “' + i.name + '” 항목을 눌러 확인하세요.' }; });
-    let ch = false;
-    Object.keys(want).forEach(id => { const w = want[id], ex = RM.items.find(r => r.id === id);
-      if (ex) { if (ex.title !== w.title || ex.memo !== w.memo || ex.date !== w.date) { if (ex.date !== w.date) ex.done = false; ex.title = w.title; ex.memo = w.memo; ex.date = w.date; ex.u = now; ch = true; } }
-      else if (!RM.del[id]) { RM.items.push({ id, title: w.title, date: w.date, lead: w.lead, memo: w.memo, link: '', done: false, u: now }); ch = true; } });
-    RM.items.forEach(r => { if (r.id.indexOf('rm_sbe_') === 0 && !r.done && !want[r.id]) { r.done = true; r.u = now; ch = true; } });
-    if (ch) { RM = rmNorm(RM); rmSave(); changed(); }
+    rmAutoSync(want, ['rm_sbe_'], '');
   } catch (e) { /* 알림 오류가 앱을 막지 않게 */ }
 }
 
@@ -6043,9 +6039,10 @@ function bNorm(o){
     newCard: String(i.newCard || ''), ccDate: /^\d{4}-\d{2}-\d{2}$/.test(String(i.ccDate || '')) ? String(i.ccDate) : '', ccLast: String(i.ccLast || ''),
     cat: SB_CATS.indexOf(i.cat) >= 0 ? i.cat : '구독', amount: numB(i.amount) === '' ? null : numB(i.amount),
     disc: { kind: ['pct', 'point', 'text'].indexOf(d.kind) >= 0 ? d.kind : '', value: numB(d.value) === '' ? null : numB(d.value), text: String(d.text || '') },
-    hist: (Array.isArray(i.hist) ? i.hist : []).filter(h => h && h.from && isFinite(Number(h.amount))).map(h => ({ from: String(h.from), amount: Number(h.amount) })),
+    hist: (Array.isArray(i.hist) ? i.hist : []).filter(h => h && h.from && isFinite(Number(h.amount))).map(h => ({ from: String(h.from), amount: h.amount === '' || h.amount == null ? null : Number(h.amount) })).sort((a, b) => a.from < b.from ? -1 : 1),
     endKind: SB_END_KINDS.indexOf(i.endKind) >= 0 && nfDate(i.endDate) ? i.endKind : '', endDate: SB_END_KINDS.indexOf(i.endKind) >= 0 ? nfDate(i.endDate) : '',
     active: i.active !== false, kw: String(i.kw || '').slice(0, 200), al: String(i.al || '').slice(0, 200), am: i.am === 'off' ? 'off' : '', u: String(i.u || '') }; });
+  items.forEach(i => { if (i.hist.length) i.amount = i.hist[i.hist.length - 1].amount; });   // 현재 금액 = 이력의 마지막 금액(둘이 어긋난 예전 기록도 맞춤)
   const ids = {}; items.forEach(i => { ids[i.id] = 1; });
   const pays = (Array.isArray(o.pays) ? o.pays : []).filter(p => p && p.itemId && p.month && ids[p.itemId]).map(p => ({ id: pk(p.itemId, p.month), itemId: String(p.itemId), month: String(p.month), amount: numB(p.amount), done: !!p.done, off: p.off === true, auto: p.auto && p.auto.tx ? { tx: String(p.auto.tx), date: String(p.auto.date || ''), merch: String(p.auto.merch || '').slice(0, 60), amt: Number(p.auto.amt) || 0, by: p.auto.by === 'ok' ? 'ok' : 'auto', ...(p.auto.fcur && Number(p.auto.famt) > 0 ? { fcur: String(p.auto.fcur).slice(0, 3), famt: Number(p.auto.famt) } : {}) } : null, u: String(p.u || '') }));
   return { items, pays, cfg: { costIsNet: !!(o.cfg && o.cfg.costIsNet), lateDays: sbLateN(o.cfg && o.cfg.lateDays), u: String((o.cfg && o.cfg.u) || '') }, del: cleanDel(o.del) };
@@ -6163,7 +6160,7 @@ function openSub(id){
   $('sb-f-dkind').value = d.kind; $('sb-f-dvalue').value = d.value == null ? '' : d.value; $('sb-f-dtext').value = d.text; $('sb-f-hfrom').value = '';
   const pay = it ? Life.payMap(SB.pays)[pk(it.id, sbMonth)] : null;
   $('sb-f-mlabel').textContent = sbMonth + ' 금액만 다르게'; $('sb-f-mamount').value = pay && pay.amount !== '' ? pay.amount : '';
-  $('sb-f-hist').textContent = it && it.hist.length ? '금액 변경 이력: ' + it.hist.map(h => (h.from === '0000-01' ? '처음' : h.from + '부터') + ' ' + won(h.amount)).join(' → ') : '';
+  $('sb-f-hist').textContent = it && it.hist.length ? '금액 변경 이력: ' + it.hist.map(h => (h.from === '0000-01' ? '처음' : h.from + '부터') + ' ' + (h.amount == null ? '변동' : won(h.amount))).join(' → ') : '';
   $('sb-d-delete').hidden = !it; $('sb-dlg').showModal();
 }
 function saveSub(){
@@ -6181,11 +6178,8 @@ function saveSub(){
     disc: { kind: $('sb-f-dkind').value, value: $('sb-f-dvalue').value === '' ? null : Number($('sb-f-dvalue').value), text: $('sb-f-dtext').value.trim() }, endKind: sbEndRead().k, endDate: sbEndRead().d, al: alTxt.slice(0, 200), kw: (kwTxt && CardCalc.subKw({ name, kw: kwTxt }).join(',') !== CardCalc.subKw({ name }).join(',')) ? kwTxt.slice(0, 200) : '', am: $('sb-f-am').value === 'off' ? 'off' : '', u: t };
   let cur = it;
   if (it) {
-    if (amt !== null && it.amount !== null && amt !== it.amount) {
-      if (hfrom) { const h = it.hist.length ? it.hist.slice() : [{ from: '0000-01', amount: it.amount }]; it.hist = h.filter(x => x.from !== hfrom).concat([{ from: hfrom, amount: amt }]).sort((a, b) => a.from < b.from ? -1 : 1); }
-      else if (it.hist.length) { it.hist[it.hist.length - 1].amount = amt; }
-    }
-    Object.assign(it, base, { amount: amt });
+    const sh = Life.histSet(it, amt, hfrom, todayStr().slice(0, 7)); it.hist = sh.hist;
+    Object.assign(it, base, { amount: sh.amount });
   } else { cur = Object.assign({ id: uid('sb'), amount: amt, hist: [], active: true, newCard: '', ccDate: '', ccLast: '', kw: '', al: '', am: '' }, base); SB.items.push(cur); }
   const mv = $('sb-f-mamount').value, key = pk(cur.id, sbMonth), pay = SB.pays.find(p => p.id === key);
   if (mv !== '') { if (pay) { pay.amount = Number(mv); pay.u = t; } else SB.pays.push({ id: key, itemId: cur.id, month: sbMonth, amount: Number(mv), done: false, u: t }); }
@@ -6627,7 +6621,7 @@ function skNorm(o){
   const uses = (Array.isArray(o.uses) ? o.uses : []).filter(x => x && x.id && mids[x.memId] && Calc.validDate(x.date)).map(x => ({ id: String(x.id), memId: String(x.memId), date: x.date, memo: String(x.memo || ''), amt: Number(x.amt) >= 0 && x.amt !== '' && x.amt != null ? Number(x.amt) : 0, u: String(x.u || '') }));
   return { items, sessions, mems, uses, del: cleanDel(o.del) };
 }
-let SK = loadK(SKIN_KEY, SKIN_SEED, skNorm), skEditing = null, skDraft = [], skFilter = { func: 'all', stat: 'all' };   // 2026-12-29: 새로 열면 늘 전체부터
+let SK = loadK(SKIN_KEY, SKIN_SEED, skNorm), skEditing = null, skDraft = [], skOpenIds = {}, skFilter = { func: 'all', stat: 'all' };   // 2026-12-29: 새로 열면 늘 전체부터
 function skSave(){ saveK(SKIN_KEY, SK); }
 function skFilterSave(){ try { localStorage.setItem('sk_filter_v1', JSON.stringify(skFilter)); } catch (e) { /* 무시 */ } }
 const FOLD_KEY = 'fold_v1';
@@ -6653,7 +6647,7 @@ function renderSkinMem(){
       '<div class="pc-row2" style="margin-top:8px"><button type="button" class="pc-btn small primary" data-sk="mem-use" data-id="' + esc(m.id) + '">＋ 사용 추가</button><button type="button" class="pc-btn small" data-sk="mem-edit" data-id="' + esc(m.id) + '">✎ 수정</button></div></div>';
   }).join('') : '<div class="empty">아직 등록된 멤버십이 없어요. “+ 멤버십 추가”로 결제액·적립액을 넣으면 사용할 때마다 잔액이 계산돼요.</div>';
 }
-let skmEditing = null, skmDraft = [];
+let skmEditing = null, skmDraft = [], skmOpenIds = {};
 function skmCalcUI(){
   const m = { id: '__d', paid: $('skm-paid').value, credit: $('skm-credit').value }, t = Skin.memStats(m, skmDraft.map(d => ({ memId: '__d', amt: d.amt, date: d.date })));
   $('skm-count').textContent = skmDraft.length ? '(' + skmDraft.length + '건)' : '';
@@ -6668,7 +6662,7 @@ function openMem(id, focusUse){
   $('skm-clinic').value = m ? m.clinic : (SK.mems.length ? SK.mems.slice().sort((a, b) => String(b.u).localeCompare(String(a.u)))[0].clinic : ''); $('skm-name').value = m ? m.name : '';
   $('skm-paid').value = m && m.paid ? m.paid : ''; $('skm-credit').value = m && m.credit ? m.credit : ''; $('skm-date').value = m ? m.date : todayStr(); $('skm-memo').value = m ? m.memo : '';
   $('skm-n-date').value = todayStr(); $('skm-n-memo').value = ''; $('skm-n-amt').value = '';
-  skmDraft = m ? SK.uses.filter(x => x.memId === m.id).map(x => ({ id: x.id, date: x.date, memo: x.memo, amt: x.amt })) : [];
+  skmDraft = m ? SK.uses.filter(x => x.memId === m.id).map(x => ({ id: x.id, date: x.date, memo: x.memo, amt: x.amt })) : []; skmOpenIds = {}; skmDraft.forEach(x => { skmOpenIds[x.id] = 1; });
   skmCalcUI(); $('skm-delete').hidden = !m; $('skm-dlg').showModal(); if (focusUse) { try { $('skm-n-memo').focus(); } catch (e) { /* 무시 */ } }
 }
 function saveMem(){
@@ -6678,7 +6672,7 @@ function saveMem(){
   const t = nowIso(), d = { clinic, name, paid, credit, date: Calc.validDate($('skm-date').value) || '', memo: $('skm-memo').value.trim(), u: t };
   let m = skmEditing ? SK.mems.find(x => x.id === skmEditing) : null;
   if (m) Object.assign(m, d); else { m = Object.assign({ id: uid('sm') }, d); SK.mems.push(m); }
-  const keep = Object.create(null); skmDraft.forEach(x => { if (x.id) keep[x.id] = true; });
+  const keep = Object.create(null); skmDraft.forEach(x => { if (x.id) keep[x.id] = true; }); SK.uses.forEach(x => { if (!skmOpenIds[x.id]) keep[x.id] = true; });   // 창을 연 뒤 동기화로 들어온 내역은 지우지 않음
   SK.uses.filter(x => x.memId === m.id && !keep[x.id]).forEach(x => { SK.del[x.id] = t; });
   SK.uses = SK.uses.filter(x => x.memId !== m.id || keep[x.id]);
   skmDraft.forEach(x => { if (!x.id) SK.uses.push({ id: uid('mu'), memId: m.id, date: x.date, memo: x.memo || '', amt: x.amt, u: t }); });
@@ -6804,7 +6798,7 @@ function openSkin(id){
   $('sk-f-name').value = it ? it.name : ''; $('sk-f-clinic').value = it ? it.clinic : (SK.items.length ? SK.items.slice().sort((a, b) => String(b.u).localeCompare(String(a.u)))[0].clinic : '');
   $('sk-f-func2').value = it ? it.func : ''; $('sk-f-cost').value = it && it.cost ? it.cost : ''; $('sk-f-total').value = it ? it.total : ''; $('sk-f-pre').value = it && it.pre ? it.pre : ''; $('sk-f-open').checked = !!(it && it.open); $('sk-f-free').checked = !!(it && it.free); $('sk-f-newcost').value = it && it.open ? it.cost || '' : '';
   $('sk-f-date').value = it ? it.date : todayStr(); $('sk-f-memo').value = it ? it.memo : ''; $('sk-f-newdate').value = todayStr();
-  skDraft = it ? SK.sessions.filter(x => x.itemId === it.id).map(x => ({ id: x.id, date: x.date, cost: x.cost === undefined ? '' : x.cost, memo: x.memo, clinic: x.clinic || '', parts: x.parts || [] })) : [];
+  skDraft = it ? SK.sessions.filter(x => x.itemId === it.id).map(x => ({ id: x.id, date: x.date, cost: x.cost === undefined ? '' : x.cost, memo: x.memo, clinic: x.clinic || '', parts: x.parts || [] })) : []; skOpenIds = {}; skDraft.forEach(x => { skOpenIds[x.id] = 1; });
   skCycV = it ? it.cyc || '' : ''; skCalcUI(); $('sk-d-delete').hidden = !it; $('sk-dlg').showModal();
 }
 function saveSkin(){
@@ -6814,7 +6808,7 @@ function saveSkin(){
   const t = nowIso(), d = { name, clinic: $('sk-f-clinic').value.trim(), func: $('sk-f-func2').value.trim(), cost, total, open, free: $('sk-f-free').checked, pre: Math.max(0, Math.round(Number($('sk-f-pre').value)) || 0), date: Calc.validDate($('sk-f-date').value) || '', cyc: skCycV, memo: $('sk-f-memo').value.trim(), u: t };
   let it = skEditing ? SK.items.find(x => x.id === skEditing) : null;
   if (it) Object.assign(it, d); else { it = Object.assign({ id: uid('sk') }, d); SK.items.push(it); }
-  const keep = Object.create(null); skDraft.forEach(x => { if (x.id) keep[x.id] = true; });
+  const keep = Object.create(null); skDraft.forEach(x => { if (x.id) keep[x.id] = true; }); SK.sessions.forEach(x => { if (!skOpenIds[x.id]) keep[x.id] = true; });   // 창을 연 뒤 동기화로 들어온 회차는 지우지 않음
   SK.sessions.filter(x => x.itemId === it.id && !keep[x.id]).forEach(x => { SK.del[x.id] = t; });
   SK.sessions = SK.sessions.filter(x => x.itemId !== it.id || keep[x.id]);
   skDraft.forEach(x => {
@@ -7367,7 +7361,7 @@ function dirCardHtml(){
   const a = dirResolve(), cfg = dirCfg();
   if (!a.length) return GD.items.length && !(tdPrefs().direction === false) ? '<!--c:direction--><div class="td-card"><h3>나의 방향</h3><p class="td-note">가이드에 적어 둔 문장 중 홈에 보고 싶은 것을 골라 보세요.</p><div class="pc-row2"><button type="button" class="pc-btn primary" data-td="dirset">문장 고르기</button><button type="button" class="pc-btn" data-td="dirhide">이 카드 안 보기</button></div></div>' : '';
   if (cfg.mode === 'random' && window.__dirRnd === undefined) window.__dirRnd = Math.random();
-  const ix = cfg.mode === 'fixed' ? 0 : cfg.mode === 'random' ? Math.floor(window.__dirRnd * a.length) : Math.floor(Date.now() / 864e5) % a.length, c = a[ix % a.length];
+  const ix = cfg.mode === 'fixed' ? 0 : cfg.mode === 'random' ? Math.floor(window.__dirRnd * a.length) : Math.floor(Date.parse(todayStr()) / 864e5) % a.length, c = a[ix % a.length];
   return '<!--c:direction--><div class="td-dir" role="button" tabindex="0" data-td="dir" data-id="' + esc(c.it.id) + '"><button type="button" class="td-dir-gear" data-td="dirset" aria-label="홈 문장 바꾸기">⚙ 바꾸기</button><small>' + esc(GD_KINDS[c.it.kind] || '') + (a.length > 1 ? ' · ' + (ix % a.length + 1) + '/' + a.length : '') + '</small><b>' + esc(c.main) + '</b>' + (c.sub ? '<span>' + esc(c.sub) + '</span>' : '') + (cfg.open ? '<u>눌러서 전문 보기 ›</u>' : '') + '</div>';
 }
 /* 오늘 화면 문장 고르기 */
@@ -7998,10 +7992,13 @@ function mdSaveItem(force){
 }
 function mdDelItem(){
   if (!mdEditing || !confirm('이 진료 건을 삭제할까요? (신청·입금 기록에서도 빠져요)')) return;
-  const id = mdEditing, t = nowIso(), rec = mdMpRec(mdItem(id));
+  const id = mdEditing, t = nowIso(), gone = mdItem(id), rec = mdMpRec(gone);
   if (rec && confirm('연동된 도수치료 기록(' + rec.date.slice(5).replace('-', '/') + ' ' + rec.cnt + '회)도 함께 지울까요? (취소하면 도수치료 기록은 그대로 남아요)')) { MP.items = MP.items.filter(x => x.id !== rec.id); MP.del[rec.id] = t; mpSave(); }
   MD.items = MD.items.filter(x => x.id !== id); MD.del[id] = t;
-  MD.claims.forEach(c => { if (c.ids.indexOf(id) >= 0) { c.ids = c.ids.filter(x => x !== id); c.u = t; } });
+  MD.claims.forEach(c => { if (c.ids.indexOf(id) < 0) return;   // 입금 전 묶음 신청이면 남은 진료 건으로 예상액을 다시 계산(직접 고친 예상액은 그대로)
+    const rest = c.ids.filter(x => x !== id), lst = a => a.map(x => x === id ? gone : mdItem(x)).filter(Boolean);
+    if (rest.length && c.st !== 'paid' && c.exp != null && Number(c.exp) === mdClAuto(c, lst(c.ids))) c.exp = mdClAuto(c, lst(rest));
+    c.ids = rest; c.u = t; });
   MD.claims.filter(c => !c.ids.length).forEach(c => { MD.del[c.id] = t; });
   MD.claims = MD.claims.filter(c => c.ids.length); mdSave(); changed(); $('md-dlg').close(); renderAll();
 }
@@ -8923,14 +8920,28 @@ function rmNorm(o){
   o = o && typeof o === 'object' ? o : {};
   const items = (Array.isArray(o.items) ? o.items : []).filter(i => i && i.id && String(i.title || '').trim() && /^\d{4}-\d{2}-\d{2}$/.test(String(i.date || ''))).map(i => ({
     id: String(i.id), title: String(i.title).trim(), date: String(i.date), lead: [0, 1, 3, 7, 14].indexOf(Number(i.lead)) >= 0 ? Number(i.lead) : 0,
-    memo: String(i.memo || ''), link: String(i.link || ''), done: i.done === true || i.done === 'true',
+    memo: String(i.memo || ''), link: String(i.link || ''), done: i.done === true || i.done === 'true', ad: i.ad === true && (i.done === true || i.done === 'true'),
     rep: Cyc.normRep(i.rep), day: Cyc.normRep(i.rep) ? Math.min(31, Math.max(1, Math.round(Number(i.day)) || Number(String(i.date).slice(8)))) : 0,   // 반복(개월)·원래 정한 날(31일 → 2월 말일 → 다시 31일)
     prev: /^\d{4}-\d{2}-\d{2}$/.test(String(i.prev || '')) ? String(i.prev) : '', pat: /^\d{4}-\d{2}-\d{2}$/.test(String(i.pat || '')) ? String(i.pat) : '',   // 직전 날짜·완료한 날(되돌리기용)
     u: String(i.u || '') }));
   return { items, del: cleanDel(o.del) };
 }
 let RM = loadK(RM_KEY, { items: [], del: {} }, rmNorm), rmEditing = null, rmNotifyOn = (function () { try { return localStorage.getItem(RM_NOTI_KEY) === '1'; } catch (e) { return false; } })();
-function rmSave(){ saveK(RM_KEY, RM); }
+function rmSave(){ RM.items.forEach(r => { if (!r.done) r.ad = false; }); saveK(RM_KEY, RM); }
+/* 자동 알림(차보험·정비·재구매·구독 갱신·도수 한도) 맞추기. want = { 알림 id: {title, date, lead, memo, first} }, pre = 이 종류의 id 앞부분
+   ad = 조건이 사라져 앱이 끝낸 것 → 조건이 다시 맞으면 되살림(직접 [완료]한 것은 그대로). first = 처음 뜬 날짜를 유지(날짜가 매일 바뀌어 완료가 풀리지 않게) */
+function rmAutoSync(want, pre, link){
+  let ch = false; const now = nowIso();
+  Object.keys(want).forEach(id => {
+    const w = want[id], ex = RM.items.find(r => r.id === id);
+    if (ex) {
+      const date = w.first ? ex.date : w.date;
+      if (ex.title !== w.title || ex.memo !== w.memo || ex.date !== date || (ex.done && ex.ad)) { if (ex.date !== date || ex.ad) { ex.done = false; ex.ad = false; } ex.title = w.title; ex.memo = w.memo; ex.date = date; ex.u = now; ch = true; }
+    } else if (!RM.del[id]) { RM.items.push({ id, title: w.title, date: w.date, lead: w.lead, memo: w.memo, link, done: false, u: now }); ch = true; }
+  });
+  RM.items.forEach(r => { if (pre.some(p => r.id.indexOf(p) === 0) && !r.done && !want[r.id]) { r.done = true; r.ad = true; r.u = now; ch = true; } });
+  if (ch) { RM = rmNorm(RM); rmSave(); changed(); }
+}
 const rmDiff = r => Life.dd(todayStr(), r.date);
 function rmWhen(r){ const d = rmDiff(r); return d === 0 ? '오늘' : (d > 0 ? 'D-' + d : Math.abs(d) + '일 지남') + ' · ' + r.date; }
 function rmDue(){ return RM.items.filter(r => !r.done && rmDiff(r) !== null && rmDiff(r) <= r.lead).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0); }
@@ -9710,20 +9721,13 @@ function mpAlertSync(){
       const cy = Manual.cycles(MP.items.filter(r => (r.dz || '') === dz), null, t), st = cy.status, last = cy.cycles[cy.cycles.length - 1], nm = dz || '미분류', k = hs(dz);
       if (st.state === 'active' && last) {
         const rem = st.remain, base = 'rm_mpl_' + k + '_' + st.start;
-        [[5, 'r5'], [2, 'r2']].forEach(x => { if (rem <= x[0]) want[base + '_' + x[1]] = { title: '도수치료 한도 잔여 ' + rem + '회 — ' + nm, date: t, lead: 0, memo: st.used + '/' + cy.limit.limitCnt + '회 사용 · 한도 기간 ' + st.start + ' ~ ' + st.end }; });
+        [[5, 'r5'], [2, 'r2']].forEach(x => { if (rem <= x[0]) want[base + '_' + x[1]] = { title: '도수치료 한도 잔여 ' + rem + '회 — ' + nm, date: t, first: true, lead: 0, memo: st.used + '/' + cy.limit.limitCnt + '회 사용 · 한도 기간 ' + st.start + ' ~ ' + st.end }; });
         const ed = Manual.addDays(st.end, -60); want[base + '_end'] = { title: '도수치료 한도 기간 곧 종료 — ' + nm, date: ed, lead: 0, memo: '한도 기간 ' + st.end + ' 종료 · 남은 ' + rem + '회' };
       } else if (st.state === 'locked') {
         want['rm_mpl_' + k + '_lock_' + st.lockStart] = { title: '도수치료 보상 불가기간 종료 — ' + nm, date: st.nextEligible, lead: 7, memo: st.lockStart + ' ~ ' + st.lockEnd + ' 보상 불가 · ' + st.nextEligible + '부터 다시 청구 가능' };
       }
     });
-    let ch = false; const now = nowIso();
-    Object.keys(want).forEach(id => {
-      const w = want[id], ex = RM.items.find(r => r.id === id);
-      if (ex) { if (ex.title !== w.title || ex.memo !== w.memo || ex.date !== w.date) { if (ex.date !== w.date) ex.done = false; ex.title = w.title; ex.memo = w.memo; ex.date = w.date; ex.u = now; ch = true; } }
-      else if (!RM.del[id]) { RM.items.push({ id, title: w.title, date: w.date, lead: w.lead, memo: w.memo, link: 'mpb:', done: false, u: now }); ch = true; }
-    });
-    RM.items.forEach(r => { if (r.id.indexOf('rm_mpl_') === 0 && !r.done && !want[r.id]) { r.done = true; r.u = now; ch = true; } });
-    if (ch) { RM = rmNorm(RM); rmSave(); changed(); }
+    rmAutoSync(want, ['rm_mpl_'], 'mpb:');
   } catch (e) { /* 알림 오류가 앱을 막지 않게 */ }
 }
 function mpbSync(){   // 연동되었거나 기록이 없어진 묶음 확인 항목은 자동 완료
@@ -10046,7 +10050,7 @@ function undoCapture(){
   UNDO.snap = snap;
   clearTimeout(UNDO.timer);
   setTimeout(() => {   // 삭제 처리가 끝난 뒤 실제로 바뀐 경우에만 표시
-    let diff = false; try { for (const k of Object.keys(snap)) { if (localStorage.getItem(k) !== snap[k]) { diff = true; break; } } } catch (e) { /* 무시 */ }
+    let diff = false; try { for (const k of Object.keys(snap)) { if (localStorage.getItem(k) !== snap[k]) diff = true; else delete snap[k]; } } catch (e) { /* 무시 */ }   // 이 삭제로 바뀐 기록만 되돌림(같은 주소를 쓰는 다른 앱·그 뒤에 바뀐 기록은 그대로)
     if (!diff) { UNDO.snap = null; return; }
     $('undo-bar').hidden = false;
     UNDO.timer = setTimeout(undoHide, 12000);
@@ -10074,7 +10078,7 @@ function undoApply(){
     } catch (e) { out = s0[k]; }
     try { localStorage.setItem(k, out); } catch (e) { /* 무시 */ }
   });
-  try { localStorage.setItem('sync_dirty_v1', now); } catch (e) { /* 무시 */ }
+  try { localStorage.setItem('sync_dirty_v1', now); localStorage.removeItem('srv_ver_v1'); } catch (e) { /* 무시 */ }   // 서버 번호를 지워 다음 동기화가 전체 받기로 합치게 함
   UNDO.snap = null; undoHide();
   location.reload();
 }
@@ -11474,15 +11478,16 @@ mxRender();
    코드에서 .value를 읽으면 쉼표 없는 숫자만 돌려주므로 기존 계산은 그대로 동작해요. ---------- */
 const MNY_IDS = ['pc-paid', 'pc-points', 'pc-points2', 'pc-e-paid', 'pc-e-points', 'pc-e-points2', 'md-cfg-ded', 'md-cfg-sp', 'mp-f-cost', 'mp-f-paid', 'md-f-total', 'md-f-extra', 'md-f-cov', 'md-f-xcl', 'qk-amt', 'md-cl-exp', 'md-cl-paid', 'py-f-salary', 'py-f-bonus', 'py-f-opi', 'py-f-tai1', 'py-f-tai2', 'py-f-scap', 'py-f-scap2', 'py-f-xb', 'sk-f-cost', 'sk-f-newcost', 'gr-f-price', 'ci-prem', 'cw-cost', 'cm-cost', 'sb-f-amount', 'sb-f-mamount', 'fe-amt', 'rc-amt', 'sh-f-listPrice', 'sh-f-purchasePrice', 'sh-f-points', 'sh-f-points2', 'sh-f-actualPrice', 'sh-f-b1amount', 'sh-f-b2amount', 'sh-f-salePrice', 'sh-f-penalty', 'sh-f-tAmount', 'md-wz-amt', 'newAmount', 'drawerBudgetInput', 'budgetView'];
 const MNY_SEL = MNY_IDS.map(id => 'input#' + id).concat(['input[data-f="amount"]', 'input[data-cv="v"]', 'input.sk-sc', 'input[data-mds="extra"]', 'input[data-qkm="amount"]', 'input[data-mny]']).join(',');
+const mnyWhole = v => { const s = String(v == null ? '' : v); return /^\d+\.\d+$/.test(s) ? String(Math.round(Number(s))) : s; };   // 소수가 섞인 금액은 반올림(점을 지우면 10배가 됨)
 const mnyFmt = d => (d === '' ? '' : Number(d).toLocaleString('ko-KR'));
 const MNY_PROTO = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
 function mnyBind(el){
   if (!el || el.__mny) return; el.__mny = 1;
-  const initial = MNY_PROTO.get.call(el).replace(/\D/g, '');
+  const initial = mnyWhole(MNY_PROTO.get.call(el)).replace(/\D/g, '');
   try { el.type = 'text'; } catch (e) { /* 무시 */ } el.setAttribute('inputmode', 'numeric'); el.setAttribute('autocomplete', 'off');
   Object.defineProperty(el, 'value', { configurable: true,
     get(){ return MNY_PROTO.get.call(el).replace(/\D/g, ''); },
-    set(v){ const d = String(v == null ? '' : v).replace(/\D/g, ''); MNY_PROTO.set.call(el, mnyFmt(d)); } });
+    set(v){ const d = mnyWhole(v).replace(/\D/g, ''); MNY_PROTO.set.call(el, mnyFmt(d)); } });
   MNY_PROTO.set.call(el, mnyFmt(initial));
   el.addEventListener('input', () => {
     const cur = MNY_PROTO.get.call(el), pos = el.selectionStart == null ? cur.length : el.selectionStart, before = cur.slice(0, pos).replace(/\D/g, '').length, f = mnyFmt(cur.replace(/\D/g, ''));
