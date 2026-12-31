@@ -40,9 +40,9 @@
   },
   "shortcuts": [
     {
-      "name": "회의비 입력",
-      "short_name": "회의비",
-      "url": "./?go=exp",
+      "name": "의료비 입력",
+      "short_name": "의료비",
+      "url": "./?go=med",
       "icons": [
         {
           "src": "icon-192.png",
@@ -52,9 +52,9 @@
       ]
     },
     {
-      "name": "가격 체크",
-      "short_name": "가격",
-      "url": "./?go=price",
+      "name": "회의비 입력",
+      "short_name": "회의비",
+      "url": "./?go=exp",
       "icons": [
         {
           "src": "icon-192.png",

@@ -1003,4 +1003,42 @@ try {
   }, { waitMs: 300 });
 } catch (e) { results.push({ name: '버그 총점검 시험 실행', ok: false, expected: '실행됨', actual: String(e && e.message || e).slice(0, 300) }); }
 
+/* ===== [2026-12-31] 홈 아이콘 메뉴 · 움직임 3개(앱 2026-12-31-d): ✓는 실제로 저장·백업됐을 때만 ===== */
+try {
+  const { readFileSync } = await import('node:fs'), { seed } = await import('./ux-seed.mjs');
+  const cuts = JSON.parse(readFileSync('mylife.webmanifest', 'utf8')).shortcuts.map(x => x.url);
+  await withApp('index.html', async (page0) => {
+    const browser = page0.context().browser(), errs = [];
+    const srv = fakeServer(Object.assign(baseData(), { _rev: 'r0' })), D = await device(browser, srv, 'D', baseData(), { ls: Object.assign({}, seed, { meeting_budget_app_v1: baseData() }) }), pg = D.page;
+    const opened = [];
+    for (const u of [...cuts, './?go=price']) { await pg.goto(new URL(u, 'http://golden.local/index.html').href, { waitUntil: 'load' }); await pg.waitForTimeout(500);
+      opened.push(await pg.evaluate(() => [(document.querySelector('dialog[open]') || {}).id || '', ['todayView', 'medView', 'shopView', 'priceView'].find(v => !document.getElementById(v).hidden), location.search])); }
+    add('홈 아이콘 메뉴: 의료비 입력 · 회의비 입력 · 구매 기록이 바로 열림(옛 메뉴의 가격 체크도 열림)', [['md-sms-dlg', 'medView', ''], ['qk-dlg', 'todayView', ''], ['sh-dlg', 'shopView', ''], ['', 'priceView', '']], opened);
+    // 설정 단추 표시를 처음부터 끝까지 기록
+    await pg.goto('http://golden.local/index.html', { waitUntil: 'load' }); await pg.waitForTimeout(800); await D.sync(); await D.sync(); await pg.waitForTimeout(2300);
+    await pg.evaluate(() => { const b = document.getElementById('gSettings'); window.__bk = []; new MutationObserver(() => { const c = ['bk-run', 'bk-ok'].filter(x => b.classList.contains(x)).join(); if (c !== window.__bk[window.__bk.length - 1]) window.__bk.push(c); }).observe(b, { attributes: true, attributeFilter: ['class'] }); });
+    const marks = async f => { await pg.evaluate(() => { window.__bk = []; }); await f(); await pg.waitForTimeout(2300); return pg.evaluate(() => window.__bk.filter(Boolean)); };
+    const touch = () => pg.evaluate(() => window.AppSync.touch());
+    add('백업 ✓: 바뀐 게 없어 보내지 않으면 아무 표시 없음', [], await marks(() => D.sync()));
+    add('백업 ✓: 보내는 동안 고리 → 서버 저장 확인 뒤 ✓', ['bk-run', 'bk-ok'], await marks(async () => { await touch(); await D.sync(); }));
+    add('백업 ✓: 보내는 사이 또 바뀌어 못 올린 변경이 남으면 ✓ 없음', ['bk-run'], await marks(async () => { await touch(); await pg.evaluate(() => { const o = window.AppSync.onState; window.AppSync.onState = () => { o(); if (window.AppSync.state().stage === 'verify') window.AppSync.touch(); }; const p = window.AppSync.up(true); return p.then(() => { window.AppSync.onState = o; }); }); }));
+    await pg.route('https://script.google.com/**', r => r.request().method() === 'POST' ? r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: '{"ok":false,"error":"가짜 오류"}' }) : r.fallback());
+    add('백업 ✓: 서버가 저장에 실패하면 ✓ 없음', ['bk-run'], await marks(async () => { await touch(); await D.sync(); }));
+    await pg.unroute('https://script.google.com/**');
+    // 저장 알림 ✓: 성공 / 저장공간이 가득 차 실패
+    const add1 = full => pg.evaluate(async full => { const $ = x => document.getElementById(x), raw = Storage.prototype.setItem; if (full) Storage.prototype.setItem = function (k) { if (k === 'guide_v1') { try { raw.call(this, k, 'x'.repeat(6e6)); } catch (e) { throw e; } } return raw.apply(this, arguments); };
+      $('modeToday').click(); document.querySelector('[data-ux="gdedit"]').click(); document.querySelector('#guideView [data-gd="edit"]').click(); document.querySelector('#gd-dlg [data-gd="d-save"]').click(); Storage.prototype.setItem = raw; const t = $('pc-toast'); return [t.classList.contains('ok'), t.textContent.slice(0, 8)]; }, full);
+    const okT = await add1(false), badT = await add1(true);
+    add('저장 알림: 저장되면 ✓, 저장공간이 가득 차 실패하면 ✓ 없이 실패로 알림', [[true, '저장했어요.'], [false, '저장하지 못했어']], [okT, badT]);
+    // 창·펼치기 움직임과 동작 줄이기
+    const move = async rm => { await pg.emulateMedia({ reducedMotion: rm }); return pg.evaluate(async () => { const wait = ms => new Promise(f => setTimeout(f, ms)), $ = x => document.getElementById(x); $('modeToday').click(); await wait(300);
+      $('uxAdd').click(); const dlg = $('ux-add-dlg').getAnimations().length > 0; $('ux-add-dlg').close();
+      const d = document.querySelector('#td-body details.ux-fold'); d.open = false; await wait(400); const h0 = d.offsetHeight; d.open = true; const h1 = d.offsetHeight; await wait(500); const h2 = d.offsetHeight;
+      return [dlg, h2 > h0, h1 < h2, !('interpolateSize' in document.documentElement.style)]; }); };
+    const m1 = await move('no-preference'), m2 = await move('reduce');
+    add('창·펼치기: 움직이며 열리고, 동작 줄이기면 바로 열림', [[true, true, m1[3] ? false : true], [false, true, false]], [m1.slice(0, 3), m2.slice(0, 3)]);
+    errs.push(...D.errs.filter(x => !/저장 실패/.test(x))); add('홈 아이콘 메뉴·움직임 시험 중 화면 오류 없음', [], errs); await D.ctx.close();
+  }, { waitMs: 300 });
+} catch (e) { results.push({ name: '홈 아이콘 메뉴·움직임 시험 실행', ok: false, expected: '실행됨', actual: String(e && e.message || e).slice(0, 300) }); }
+
 report(results);
