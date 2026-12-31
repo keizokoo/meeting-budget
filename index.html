@@ -1071,6 +1071,8 @@ body{ word-break:keep-all; font-variant-numeric:tabular-nums; padding-bottom:cal
 .ux-fit-body{ padding:0 0 4px; } .ux-fit-row{ padding:9px 0; border-top:1px solid var(--line); } .ux-fit-head{ display:flex; align-items:center; gap:8px; min-width:0; } .ux-fit-g{ flex:0 0 92px; font-size:13px; }
 .ux-fit-base{ flex:1; min-width:0; text-align:left; border:0; background:none; padding:0; font:inherit; font-size:13.5px; font-weight:800; color:var(--accent-ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; } .ux-fit-base small{ font-weight:500; color:var(--ink2); }
 .ux-fit-pick{ flex:1; min-width:0; max-width:100%; min-height:36px; border:1px solid var(--line2); border-radius:10px; background:var(--surface); color:var(--text); font:inherit; font-size:13px; padding:0 8px; }
+.ux-fit-edit{ flex:none; border:0; background:none; padding:2px 0; margin-left:auto; font:inherit; font-size:12.5px; font-weight:700; color:var(--accent-ink); cursor:pointer; }
+.ux-fit-nodim{ font-size:12.5px; color:var(--ink2); margin:3px 0 0; }
 #szr-rows [data-szr="delrow"]{ align-self:end; min-height:40px; } .ux-fit-vals{ display:flex; flex-wrap:wrap; gap:2px 10px; margin-top:3px; font-size:12.5px; color:var(--ink2); } .ux-fit-vals b{ color:var(--text); }
 .ux-fit-hist{ font-size:12.5px; color:var(--good); margin:3px 0 0; } .ux-fit-hist:empty{ display:none; }
 .ux-seg{ display:flex; margin:4px 0 8px; } .ux-seg button{ flex:1; min-height:40px; border:0; background:rgba(127,127,135,.16); color:var(--text); font:inherit; font-weight:600; cursor:pointer; } .ux-seg button:first-child{ border-radius:12px 0 0 12px; } .ux-seg button:last-child{ border-radius:0 12px 12px 0; } .ux-seg button.on{ background:var(--accent); color:var(--on-accent); }
@@ -4433,9 +4435,9 @@ document.addEventListener('click', e => {   // 메모: 2줄로 줄여 보이다�
   const m = e.target.closest && e.target.closest('.mx'); if (!m) return;
   if (m.classList.contains('open') || m.scrollHeight > m.clientHeight + 1) { m.classList.toggle('open'); e.stopPropagation(); e.preventDefault(); }
 }, true);
-const APP_BUILD_VERSION = '2026-12-30-a (옷 사이즈: 의류군별 기준옷·밴딩 분리·단면↔둘레 비교·착용감 1탭, Code.gs v46과 짝 · 머니트레일 서버 2026-12-27a와 짝)';
+const APP_BUILD_VERSION = '2026-12-31-a (옷 기준옷: 치수 있는 보유 옷 전부 후보로·언제든 변경/해제, Code.gs v46과 짝 · 머니트레일 서버 2026-12-27a와 짝)';
 window.APP_BUILD_VERSION = APP_BUILD_VERSION;
-const APP_RECENT = ['쇼핑 › 패션에 내 기준 사이즈 카드, 새 옷 실측 비교(단면·둘레 자동 환산), 착용감 1탭을 넣었어요. 기존 기록은 그대로예요.','고른 항목은 파란색, 화면 안 탭은 머니트레일·바디처럼 회색 이어붙인 줄로 맞췄어요. 기록과 기능은 그대로예요.','연봉을 돈 메뉴의 다섯 번째 탭으로 옮겼어요.','메뉴를 홈 · 돈 · 관리 · 일상으로 바꾸고, 앱을 새로 열면 늘 홈부터 보여요. 「지금 할 일」은 날짜가 이른 것부터 나와요.','구독에 「결제 확인」·「미결제 확인 필요」 표시가 생겼고, 병원·약국·닥터나우 카드 결제가 의료비에 없으면 홈에서 물어봐요.','피부관리는 오늘 · 일정 · 시술권으로 나눴어요. 인맥·연차·쿠폰은 설정 › 보관한 기록에 그대로 있어요.','건강 › 피부에 「예약 이력」이 생겼어요. 피부과 예약·변경·취소 알림을 최신순으로 보여 줘요(시술 횟수는 그대로).','연차를 숨긴 기기에서는 오늘 일정의 “오늘 연차” 줄도 안 나와요. 설정에서 연차를 켜면 다시 보여요.','메뉴를 오늘 · 돈 · 건강 · 쇼핑 4개로 줄였어요. 도수치료는 의료비 안의 버튼으로, 인맥·연차·가이드·쿠폰은 설정 › 보이는 기능 선택에서 켜요. Claude 확인함은 설정으로 옮겼어요.','앱 아이콘을 파란 고리와 체크 모양으로 바꿨어요.','화면을 새로 정리했어요. 메뉴는 오늘 · 돈 · 건강 · 쇼핑 · 생활 5개, 폰을 펼치면 두 칸으로 보여요. 기록과 계산은 그대로예요.','오늘 화면은 「지금 할 것」부터 보여요. 누르면 그 자리에서 처리하고, 잘못 눌러도 되돌릴 수 있어요.','백업 · 데이터 점검 · 연결 설정 · 다크 모드는 오른쪽 위 설정으로 모았어요. 예전 바이올렛 색은 설정 → 앱 스타일에서 고를 수 있어요.','🏥 통장 입금 캡처를 Claude 채팅에 올리면 의료비 신청이 「입금 확인」으로 바뀌어요. 금액이 안 맞거나 신청을 못 찾으면 넣지 않고 오늘 화면 확인함에 알려 드려요.','💳 해외 카드 문자에서 루피(LKR)와 "10.36(EUR)" 같은 표기도 읽어요.','🤖 Claude가 작업 뒤 "폰에서 확인해 주세요"라고 부탁하던 항목이 이제 오늘 화면 "Claude 확인함" 카드에 모여요. [정상]·[이상해요]를 누르면 다음 백업 때 Claude에게 결과가 전해져요.','📅 캘린더에서 앱이 만든 일정(인맥 예약·연차 알림·알림)을 옮기거나 지우면 앱 기록도 따라 바뀌어요. 오늘 화면에서 무엇이 바뀌었는지 보고 되돌릴 수 있어요.'];
+const APP_RECENT = ['쇼핑 › 패션 「내 기준 사이즈」의 기준옷을 언제든 바꾸거나 해제할 수 있고, 치수가 있는 보유 옷이 의류군마다 빠짐없이 나와요.','쇼핑 › 패션에 내 기준 사이즈 카드, 새 옷 실측 비교(단면·둘레 자동 환산), 착용감 1탭을 넣었어요. 기존 기록은 그대로예요.','고른 항목은 파란색, 화면 안 탭은 머니트레일·바디처럼 회색 이어붙인 줄로 맞췄어요. 기록과 기능은 그대로예요.','연봉을 돈 메뉴의 다섯 번째 탭으로 옮겼어요.','메뉴를 홈 · 돈 · 관리 · 일상으로 바꾸고, 앱을 새로 열면 늘 홈부터 보여요. 「지금 할 일」은 날짜가 이른 것부터 나와요.','구독에 「결제 확인」·「미결제 확인 필요」 표시가 생겼고, 병원·약국·닥터나우 카드 결제가 의료비에 없으면 홈에서 물어봐요.','피부관리는 오늘 · 일정 · 시술권으로 나눴어요. 인맥·연차·쿠폰은 설정 › 보관한 기록에 그대로 있어요.','건강 › 피부에 「예약 이력」이 생겼어요. 피부과 예약·변경·취소 알림을 최신순으로 보여 줘요(시술 횟수는 그대로).','연차를 숨긴 기기에서는 오늘 일정의 “오늘 연차” 줄도 안 나와요. 설정에서 연차를 켜면 다시 보여요.','메뉴를 오늘 · 돈 · 건강 · 쇼핑 4개로 줄였어요. 도수치료는 의료비 안의 버튼으로, 인맥·연차·가이드·쿠폰은 설정 › 보이는 기능 선택에서 켜요. Claude 확인함은 설정으로 옮겼어요.','앱 아이콘을 파란 고리와 체크 모양으로 바꿨어요.','화면을 새로 정리했어요. 메뉴는 오늘 · 돈 · 건강 · 쇼핑 · 생활 5개, 폰을 펼치면 두 칸으로 보여요. 기록과 계산은 그대로예요.','오늘 화면은 「지금 할 것」부터 보여요. 누르면 그 자리에서 처리하고, 잘못 눌러도 되돌릴 수 있어요.','백업 · 데이터 점검 · 연결 설정 · 다크 모드는 오른쪽 위 설정으로 모았어요. 예전 바이올렛 색은 설정 → 앱 스타일에서 고를 수 있어요.','🏥 통장 입금 캡처를 Claude 채팅에 올리면 의료비 신청이 「입금 확인」으로 바뀌어요. 금액이 안 맞거나 신청을 못 찾으면 넣지 않고 오늘 화면 확인함에 알려 드려요.','💳 해외 카드 문자에서 루피(LKR)와 "10.36(EUR)" 같은 표기도 읽어요.','🤖 Claude가 작업 뒤 "폰에서 확인해 주세요"라고 부탁하던 항목이 이제 오늘 화면 "Claude 확인함" 카드에 모여요. [정상]·[이상해요]를 누르면 다음 백업 때 Claude에게 결과가 전해져요.','📅 캘린더에서 앱이 만든 일정(인맥 예약·연차 알림·알림)을 옮기거나 지우면 앱 기록도 따라 바뀌어요. 오늘 화면에서 무엇이 바뀌었는지 보고 되돌릴 수 있어요.'];
 const APP_NAME = '마이라이프';
 const $ = id => document.getElementById(id);
 const PRICE_KEY = 'price_check_app_v2', SHOP_KEY = 'shopping_history_app_v1', NOTIFY_KEY = 'shopping_notify_v1';
@@ -7032,6 +7034,7 @@ function szNorm(o){
     if (Object.keys(m2).length) it.m2 = m2;
     if (i.fitType === 'banding' || i.fitType === 'standard') it.fitType = i.fitType;
     if (i.sleeve === 'short' || i.sleeve === 'long') it.sleeve = i.sleeve;
+    if (i.baseSh) it.baseSh = String(i.baseSh);   // 기준옷으로 고른 옷(쇼핑 기록) id — 같은 치수표를 여러 옷이 쓸 때 표시용(2026-12-31)
     return it;
   });
   return { items, del: cleanDel(o.del) };
@@ -7137,7 +7140,8 @@ function saveSize(next){
   const ft = kind === '바지' ? $('ux-f-band').value : '', sl = kind === '티셔츠' ? $('ux-f-sleeve').value : '';
   if (szEditing) { z = SZ.items.find(x => x.id === szEditing); if (z) { Object.assign(z, d); delete z.fitType; delete z.sleeve; if (Object.keys(m2).length) z.m2 = m2; else delete z.m2; } } else { z = Object.assign({ id: uid('sz'), shId: szLinkShId }, d); if (Object.keys(m2).length) z.m2 = m2; SZ.items.push(z); }
   if (z) { if (ft) z.fitType = ft; if (sl) z.sleeve = sl; }
-  if (z && d.base) { const g = Fit.group(z); SZ.items.forEach(x => { if (x !== z && x.base && Fit.group(x) === g) { x.base = false; x.u = d.u; } }); }   // 한 의류군에 ⭐ 기준은 하나
+  if (z && d.base) { const g = Fit.group(z); SZ.items.forEach(x => { if (x !== z && x.base && Fit.group(x) === g) { x.base = false; x.u = d.u; delete x.baseSh; } }); }   // 한 의류군에 ⭐ 기준은 하나
+  if (z && !z.base && z.baseSh) delete z.baseSh;
   if (z && szLinkShId) { const c = SH.items.find(x => x.id === szLinkShId); if (c) { c.szId = z.id; c.u = nowIso(); sSave(); } }
   szSave(); changed(); $('sz-dlg').close();
   if (next) { toast('저장했어요. 같은 품목의 다음 사이즈를 입력하세요.'); renderAll(); openSize(null, { name: d.name, brand: d.brand, kind, fitType: ft, sleeve: sl }); $('sz-f-size').focus(); return; }
@@ -11026,25 +11030,56 @@ function uxItemGroup(i){   // 옷의 의류군: 연결된 치수 → 없으면 �
 }
 function uxSuccess(){ return Fit.success(SH.items.filter(i => i.cat === 'fashion').map(i => ({ brand: i.brand, size: i.size, fit: i.fit, g: uxItemGroup(i) }))); }
 const uxHist = x => (x.brand ? x.brand + ' ' : '') + Fit.info(x.g).t + ' ' + x.size + ' (딱맞음 ' + x.n + '건)';
-function uxSetBase(z, on, now){
+function uxSetBase(z, on, now, shId){
   const g = Fit.group(z);
-  if (on) SZ.items.forEach(x => { if (x !== z && x.base && Fit.group(x) === g) { x.base = false; x.u = now; } });
-  z.base = on; z.u = now; szSave(); changed();
+  if (on) SZ.items.forEach(x => { if (x !== z && x.base && Fit.group(x) === g) { x.base = false; x.u = now; delete x.baseSh; } });
+  z.base = on; z.u = now;
+  if (!on) delete z.baseSh; else if (shId !== undefined) { if (shId) z.baseSh = shId; else delete z.baseSh; }
+  szSave(); changed();
 }
 function uxZName(z){ const sh = z.name ? null : SH.items.find(i => i.szId === z.id); return z.name || (sh ? sh.item : '(품목명 없음)'); }
+/* 기준옷 후보(2026-12-31): 치수가 있는 '보유 옷'은 옷마다 하나씩(쇼핑 기록 기준, 판매완료 제외),
+   옷 기록에 연결되지 않은 치수표 항목도 함께. 값 = 'sh:<옷 id>' | 'z:<치수 id>' */
+function uxFitCands(gk){
+  const out = [], linked = {};
+  SH.items.forEach(i => { if (i.cat === 'fashion' && i.szId && SZ.items.some(z => z.id === i.szId)) linked[i.szId] = true; });
+  SH.items.forEach(i => {
+    if (i.cat !== 'fashion' || i.status === 'sold' || !i.szId) return;
+    const z = SZ.items.find(x => x.id === i.szId && SZ_HIDDEN_KINDS.indexOf(x.kind) < 0);
+    if (!z || Fit.group(z) !== gk) return;
+    out.push({ v: 'sh:' + i.id, z: z, label: (i.brand ? i.brand + ' ' : '') + (i.size ? i.size + ' · ' : '') + i.item });
+  });
+  SZ.items.forEach(z => {
+    if (linked[z.id] || SZ_HIDDEN_KINDS.indexOf(z.kind) >= 0 || Fit.group(z) !== gk) return;
+    out.push({ v: 'z:' + z.id, z: z, label: (z.brand || '공통') + (z.size ? ' ' + z.size : '') + (z.name ? ' · ' + z.name : '') + ' (치수표)' });
+  });
+  return out;
+}
+function uxFitBaseVal(b, cands){
+  if (!b) return '';
+  if (b.baseSh) { const v = 'sh:' + b.baseSh; if (cands.some(c => c.v === v && c.z.id === b.id)) return v; }
+  const hit = cands.find(c => c.z.id === b.id && c.v.indexOf('sh:') === 0) || cands.find(c => c.z.id === b.id);
+  return hit ? hit.v : '';
+}
 function uxFitCardHtml(){
   const hist = uxSuccess();
   const groups = Fit.GROUPS.concat(SZ.items.filter(z => z.base && SZ_HIDDEN_KINDS.indexOf(z.kind) < 0 && !Fit.GROUPS.some(g => g.k === Fit.group(z))).map(z => Fit.info(Fit.group(z))));
+  const nod = {};   // 치수가 없어 기준옷 목록에 못 넣은 보유 옷 수(의류군별)
+  SH.items.forEach(i => { if (i.cat !== 'fashion' || i.status === 'sold') return; if (i.szId && SZ.items.some(z => z.id === i.szId)) return; const k = uxItemGroup(i); if (k) nod[k] = (nod[k] || 0) + 1; });
   const rows = groups.map(g => {
     const all = SZ.items.filter(z => Fit.group(z) === g.k), b = all.filter(z => z.base).sort((x, y) => String(y.u).localeCompare(String(x.u)))[0];
+    const cands = uxFitCands(g.k), curV = uxFitBaseVal(b, cands);
+    let opts = cands.map(c => '<option value="' + esc(c.v) + '"' + (c.v === curV ? ' selected' : '') + '>' + esc(c.label) + '</option>').join('');
+    if (b && !curV) opts = '<option value="z:' + esc(b.id) + '" selected>' + esc((b.brand || '공통') + (b.size ? ' ' + b.size : '') + ' · ' + uxZName(b)) + '</option>' + opts;
+    const sel = (cands.length || b)
+      ? '<select class="ux-fit-pick" aria-label="' + esc(g.t) + ' 기준옷"><option value=""' + (!b ? ' selected' : '') + '>' + (b ? '✕ 기준옷 없음 (해제)' : '기준옷 고르기 (' + cands.length + ')') + '</option>' + opts + '</select>'
+      : '<span class="pc-dim">치수 없음</span>';
     const fs = (g.kind === '바지' ? ['허리', '엉덩이', '밑위', '밑단', '총장'] : ['어깨', '가슴', '기장']);
     const h = hist.filter(x => x.g === g.k).slice(0, 2).map(x => (x.brand ? x.brand + ' ' : '') + x.size + ' (딱맞음 ' + x.n + '건)').join(' · ');
-    return '<div class="ux-fit-row" data-g="' + esc(g.k) + '"><div class="ux-fit-head"><b class="ux-fit-g">' + esc(g.t) + '</b>' +
-      (b ? '<button type="button" class="ux-fit-base" data-uxfit="edit" data-id="' + esc(b.id) + '">' + esc((b.brand ? b.brand + ' ' : '') + (b.size || '')) + ' <small>' + esc(uxZName(b)) + '</small></button>'
-        : all.length ? '<select class="ux-fit-pick" aria-label="' + esc(g.t) + ' 기준옷 고르기"><option value="">기준옷 고르기 (' + all.length + ')</option>' + all.map(z => '<option value="' + esc(z.id) + '">' + esc((z.brand || '공통') + ' ' + z.size + ' · ' + uxZName(z)) + '</option>').join('') + '</select>'
-        : '<span class="pc-dim">치수 없음</span>') + '</div>' +
-      (b ? '<div class="ux-fit-vals tabular">' + fs.filter(f => szFieldVal(b, f) != null).map(f => '<span>' + (f === '기장' ? '총장' : f) + ' <b>' + szFieldVal(b, f) + '</b></span>').join('') + '</div>' : '') +
-      (h ? '<div class="ux-fit-hist">✔ ' + esc(h) + '</div>' : '') + '</div>';
+    return '<div class="ux-fit-row" data-g="' + esc(g.k) + '"><div class="ux-fit-head"><b class="ux-fit-g">' + esc(g.t) + '</b>' + sel + '</div>' +
+      (b ? '<div class="ux-fit-vals tabular">' + fs.filter(f => szFieldVal(b, f) != null).map(f => '<span>' + (f === '기장' ? '총장' : f) + ' <b>' + szFieldVal(b, f) + '</b></span>').join('') + '<button type="button" class="ux-fit-edit" data-uxfit="edit" data-id="' + esc(b.id) + '">치수 수정</button></div>' : '') +
+      (h ? '<div class="ux-fit-hist">✔ ' + esc(h) + '</div>' : '') +
+      (nod[g.k] ? '<div class="ux-fit-nodim">📏 치수 없는 옷 ' + nod[g.k] + '벌은 목록에 없어요 · 치수를 넣으면 고를 수 있어요</div>' : '') + '</div>';
   }).join('');
   return uxFold('szbase', '⭐ 내 기준 사이즈', '<div class="ux-fit-body">' + rows + '<p class="pc-hint">cm · 가슴·허리·엉덩이는 둘레, 바지 밑단은 단면</p><button type="button" class="pc-btn wide primary" data-uxfit="compare">⚖ 새 옷 실측 비교</button></div>', true);
 }
@@ -11071,7 +11106,24 @@ $('ux-dlgfit-chips').addEventListener('click', e => {
 });
 ['ux-fit-sh', 'ux-fit-sz'].forEach(id => {
   $(id).addEventListener('click', e => { const b = e.target.closest('[data-uxfit]'); if (!b) return; if (b.dataset.uxfit === 'compare') szrOpen(); else openSize(b.dataset.id); });
-  $(id).addEventListener('change', e => { const z = SZ.items.find(x => x.id === e.target.value); if (!z) return; uxSetBase(z, true, nowIso()); renderShop(); toast(Fit.info(Fit.group(z)).t + ' 기준옷을 정했어요.'); });
+  $(id).addEventListener('change', e => {
+    const sel = e.target.closest('.ux-fit-pick'); if (!sel) return;
+    const row = sel.closest('.ux-fit-row'), gk = row ? row.dataset.g : '', cur = SZ.items.find(z => gk && Fit.group(z) === gk && z.base), v = sel.value || '';
+    if (!v) {   // 기준옷 해제
+      if (!cur) return;
+      uxSetBase(cur, false, nowIso()); renderShop(); toast(Fit.info(gk).t + ' 기준옷을 해제했어요.');
+      return;
+    }
+    if (v.indexOf('sh:') === 0) {
+      const sh = SH.items.find(i => i.id === v.slice(3)), z = sh && sh.szId ? SZ.items.find(x => x.id === sh.szId) : null; if (!z) return;
+      uxSetBase(z, true, nowIso(), sh.id); renderShop(); toast(Fit.info(Fit.group(z)).t + ' 기준옷을 정했어요.');
+      return;
+    }
+    if (v.indexOf('z:') === 0) {
+      const z = SZ.items.find(x => x.id === v.slice(2)); if (!z) return;
+      uxSetBase(z, true, nowIso(), ''); renderShop(); toast(Fit.info(Fit.group(z)).t + ' 기준옷을 정했어요.');
+    }
+  });
 });
 /* </SZ-RECO> */
 $('sz-f-kind').addEventListener('change', e => { szFilter.kind = e.target.value; szFilterSave(); renderSizes(); });
