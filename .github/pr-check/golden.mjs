@@ -929,6 +929,7 @@ try {
 
 /* ===== [2026-12-31] 버그 총점검 — 조용히 바뀌거나 사라지던 기록(앱 2026-12-31-c / Code.gs v47). 고치기 전 코드에서 모두 ❌였던 시험 ===== */
 {
+  const J = x => JSON.parse(JSON.stringify(x));
   // 서버: 4만 자 경계의 이모지 — UTF-8로 저장되는 가짜 시트(반쪽 글자는 깨짐)
   const g = [], utf8 = x => typeof x === 'string' ? Buffer.from(x, 'utf8').toString('utf8') : x;
   const sh = { getLastRow: () => g.length, getRange: (r, c, h = 1, w = 1) => ({ getValue: () => (g[r - 1] || [])[c - 1] ?? '', getValues: () => Array.from({ length: h }, (_, i) => Array.from({ length: w }, (_, k) => (g[r - 1 + i] || [])[c - 1 + k] ?? '')), setValues: v => v.forEach((row, i) => { g[r - 1 + i] = row.map(utf8); }) }) };
