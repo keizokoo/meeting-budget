@@ -927,4 +927,79 @@ try {
   }, { waitMs: 500 });
 } catch (e) { results.push({ name: '홈·구독·피부 화면 시험 실행', ok: false, expected: '실행됨', actual: String(e && e.message || e).slice(0, 300) }); }
 
+/* ===== [2026-12-31] 버그 총점검 — 조용히 바뀌거나 사라지던 기록(앱 2026-12-31-c / Code.gs v47). 고치기 전 코드에서 모두 ❌였던 시험 ===== */
+{
+  // 서버: 4만 자 경계의 이모지 — UTF-8로 저장되는 가짜 시트(반쪽 글자는 깨짐)
+  const g = [], utf8 = x => typeof x === 'string' ? Buffer.from(x, 'utf8').toString('utf8') : x;
+  const sh = { getLastRow: () => g.length, getRange: (r, c, h = 1, w = 1) => ({ getValue: () => (g[r - 1] || [])[c - 1] ?? '', getValues: () => Array.from({ length: h }, (_, i) => Array.from({ length: w }, (_, k) => (g[r - 1 + i] || [])[c - 1 + k] ?? '')), setValues: v => v.forEach((row, i) => { g[r - 1 + i] = row.map(utf8); }) }) };
+  const day = d => new Date(d + 'T00:00:00+09:00'), ymd = d => new Date(d.getTime() + 9 * 3600000).toISOString();
+  const today = ymd(new Date()).slice(0, 10), D = n => new Date(day(today).getTime() + n * 86400000);
+  const ev = (id, a, b, all) => ({ getId: () => id, getTitle: () => id, isAllDayEvent: () => all, getAllDayStartDate: () => a, getStartTime: () => a, getEndTime: () => b, getLocation: () => '' });
+  const evs = [ev('여행', D(-1), D(2), true), ev('어제끝', D(-1), D(0), true), ev('밤샘', new Date(D(0).getTime() - 3600000), new Date(D(0).getTime() + 3600000), false), ev('내일', D(1), D(2), true)];
+  const made = [], cal = { getName: () => '가짜', getEvents: () => evs, createEvent: (t, a, b, o) => { made.push(o.description.split('\n')[0]); return { getId: () => 'n' + made.length, removeAllReminders() {}, addPopupReminder() {} }; }, getEventById: () => ({ deleteEvent() {} }) };
+  const G = loadGas('gas/Code.gs', { SpreadsheetApp: { flush() {}, getActiveSpreadsheet: () => ({}) }, Session: { getScriptTimeZone: () => 'Asia/Seoul' }, CalendarApp: { getCalendarById: () => cal },
+    Utilities: { formatDate: (d, tz, f) => f === 'HH:mm' ? ymd(d).slice(11, 16) : ymd(d).slice(0, 10), parseDate: s => new Date(s.replace(' ', 'T') + ':00+09:00') } });
+  const txt = '{"a":"' + '가'.repeat(39993) + '😀끝"}'; G.saveRaw_({ getSheetByName: () => sh }, txt);
+  add('원본 저장: 조각 경계의 이모지가 깨지지 않음', [2, true], [g.filter(r => r[0]).length, G.readRaw_(sh) === txt]);
+  let map = {}; Object.assign(G, { readCalMap_: () => ({}), readAgendaMap_: () => ({}), readCouponCalMap_: () => ({}), readLeaveCalMap_: () => ({}), readMedCalMap_: () => map, writeMedCalMap_: (s, m) => { map = m; }, getCal_: () => cal });
+  add('오늘 일정: 어제 시작해 이어지는 일정은 오늘로, 끝난 일정은 뺌', [['여행', today], ['밤샘', today], ['내일', ymd(D(1)).slice(0, 10)]], J(G.agendaList_('x', 7).events.map(e => [e.id, e.date])));
+  const md = p => ({ cfg: { cal: true }, items: [{ id: 'm', date: today, place: p }], claims: [{ id: 'c', t: 'co', ids: ['m'], cdate: today, due: ymd(D(20)).slice(0, 10), exp: 1000, st: 'claimed' }] });
+  G.syncMedCalendar_({}, md('가의원')); G.syncMedCalendar_({}, md('가의원')); G.syncMedCalendar_({}, md('나의원'));
+  add('의료비 입금 일정: 그대로면 안 만들고 병원이 바뀌면 설명을 새로 씀', [today + ' 가의원', today + ' 나의원'], made);
+}
+try {
+  const { seed } = await import('./ux-seed.mjs');
+  const U = '2027-03-01T00:00:00.000Z', U2 = '2027-03-09T00:00:00.000Z';
+  await withApp('index.html', async (page, errs) => {
+    page.on('dialog', d => d.accept());
+    const load = async (over = {}) => { await page.clock.setFixedTime(new Date('2027-03-10T03:00:00Z')); await page.evaluate(o => { localStorage.clear(); Object.keys(o).forEach(k => localStorage.setItem(k, JSON.stringify(o[k]))); }, Object.assign({}, seed, over)); await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(250); };
+    const get = k => page.evaluate(k => JSON.parse(localStorage.getItem(k)), k), run = (f, a) => page.evaluate(f, a), wait = ms => page.waitForTimeout(ms);
+    add('카드 문자: 누적 금액이 어디 있어도 결제액만 읽음', [[81800, '가짜치킨'], [5000, '가짜커피'], [5000, '가짜커피'], [null, '가짜커피']], await run(() => ['가짜카드 1*2* 승인 홍*동 81,800원 일시불 03/02 21:27 가짜치킨 누적1,234,567원', '가짜카드 승인 누적 1,234,567원 5,000원 03/02 21:27 가짜커피', '가짜카드 승인 03/02 21:27 5,000원 가짜커피 누적 1,234,567원', '가짜카드 03/02 21:27 가짜커피 누적1,234,567원'].map(t => { const r = window.AppMeeting.parseSms(t); return [r.amount, r.item]; })));
+    // 회의비: 목록에 없는 카드 구분
+    await load({ meeting_budget_app_v1: { cardTypes: ['MG', '원더'], budgets: { '2027-03': 300000 }, expenses: [{ id: 'e1', date: '2027-03-04', item: '가짜 커피', amount: 48000, cardType: '옛카드', u: U }], settings: {} } });
+    await run(() => { document.querySelector('[data-edit="e1"]').click(); document.querySelector('[data-save="e1"]').click(); });
+    add('회의비 수정: 목록에서 지운 카드 구분이 첫 카드로 바뀌지 않음', '옛카드', (await get('meeting_budget_app_v1')).expenses[0].cardType);
+    // 쇼핑: 다른 기기가 지운 분류를 쓰는 품목
+    const sh = (id, cat) => ({ id, cat, item: '가짜' + id, qty: 1, purchasePrice: 1000, purchaseDate: '2027-03-01', u: U });
+    await load({ opts_v1: { shopCats: [{ k: 'c_x', label: '가짜분류', u: U, del: true }] }, shopping_history_app_v1: { items: [sh('s1', 'c_x'), sh('s2', 'c_none')], del: {} } });
+    add('쇼핑: 지운 분류를 쓰는 품목이 사라지지 않고 분류가 되살아남', [[['s1', 'c_x'], ['s2', 'electronics']], false], [await run(() => window.AppExtras.exportSync().shopping.items.map(i => [i.id, i.cat])), (await get('opts_v1')).shopCats[0].del]);
+    // 구독: 금액 이력 · 갱신일 알림 · 소수 금액
+    const sub = o => ({ subscriptions_v1: { items: [Object.assign({ id: 'sx', name: '가짜약정', day: 20, amount: 12000, cat: '구독', card: '가짜카드', endKind: '갱신일', endDate: '2027-03-20', hist: [{ from: '0000-01', amount: 10000 }, { from: '2027-01', amount: 12000 }], u: U }, o)], pays: [], cfg: {}, del: {} } });
+    const edit = v => run(v => { const $ = x => document.getElementById(x); $('modeSub').click(); document.querySelector('.sb-row[data-id="sx"]').click(); Object.keys(v).forEach(k => { $(k).value = v[k]; }); const was = $('sb-f-amount').value; document.querySelector('#sb-dlg [data-sb="d-save"]').click(); return was; }, v);
+    const it = async () => { const i = (await get('subscriptions_v1')).items[0]; return [i.amount, i.hist.map(h => h.from + ':' + h.amount).join()]; };
+    await load(sub()); await edit({ 'sb-f-amount': '11000', 'sb-f-hfrom': '2026-06' });
+    add('구독 금액: 지난 달부터의 금액을 넣어도 현재 금액은 그대로', [12000, '0000-01:10000,2026-06:11000,2027-01:12000'], await it());
+    await edit({ 'sb-f-amount': '' }); const v1 = await it(); await edit({ 'sb-f-amount': '13000' });
+    add('구독 금액: 변동으로 비우면 이번 달부터 변동, 다시 넣으면 그 금액', [[null, '0000-01:10000,2026-06:11000,2027-01:12000,2027-03:null'], [13000, '0000-01:10000,2026-06:11000,2027-01:12000,2027-03:13000']], [v1, await it()]);
+    const rm = async p => (await get('reminders_v1')).items.filter(r => r.id.indexOf(p) === 0).map(r => r.id.slice(-10) + ':' + r.done);
+    await load(sub()); await edit({ 'sb-f-enddate': '2027-04-20' }); await edit({ 'sb-f-enddate': '2027-03-20' }); const r1 = await rm('rm_sbe_');
+    await run(() => { document.getElementById('modeToday').click(); if (document.querySelector('[data-ux="more"]')) document.querySelector('[data-ux="more"]').click(); document.querySelector('[data-ux="quick"][data-k^="rm:rm_sbe_"]').click(); }); await edit({ 'sb-f-memo': '가짜' });
+    add('갱신일 알림: 날짜를 바꿨다 되돌리면 다시 뜨고, 직접 완료한 것은 안 살아남', [['2027-03-20:false', '2027-04-20:true'], ['2027-03-20:true', '2027-04-20:true']], [r1, await rm('rm_sbe_')]);
+    await load(sub({ amount: 9900.5, hist: [] })); add('금액 칸: 소수가 섞인 금액이 10배로 보이지 않음', '9901', await edit({}));
+    // 도수치료 한도 알림: 완료하면 다음 날 다시 안 뜸(30회 중 26회 = 잔여 4회)
+    await load({ manual_care_v1: { items: Array.from({ length: 26 }, (_, i) => ({ id: 'p' + i, date: '2027-02-' + String(1 + i).padStart(2, '0'), cnt: 1, part: '허리', cost: 0, paid: 0, claimed: true, dz: '가짜질환', u: U })), del: {} } });
+    const r5 = async () => (await get('reminders_v1')).items.filter(r => /^rm_mpl_.*_r5$/.test(r.id)).map(r => [r.date, r.done]); const d1 = await r5();
+    await run(() => { const o = JSON.parse(localStorage.getItem('reminders_v1')); o.items.forEach(r => { r.done = true; }); localStorage.setItem('reminders_v1', JSON.stringify(o)); }); await page.clock.setFixedTime(new Date('2027-03-11T03:00:00Z')); await page.reload({ waitUntil: 'load' }); await wait(250);
+    add('도수 한도 알림: 완료하면 다음 날 다시 뜨지 않음', [[['2027-03-10', false]], [['2027-03-10', true]]], [d1, await r5()]);
+    // 피부관리: 수정 창을 연 사이 다른 기기에서 들어온 회차·사용 내역
+    const sk = Object.assign({}, seed.skin_care_v1, { mems: [{ id: 'mm', clinic: '가짜피부과', name: '', paid: 100000, credit: 120000, date: '2027-02-01', memo: '', u: U }], uses: [{ id: 'mu1', memId: 'mm', date: '2027-02-10', memo: '', amt: 10000, u: U }, { id: 'mu0', memId: 'mm', date: '2027-02-11', memo: '', amt: 5000, u: U }] });
+    const sk2 = Object.assign({}, sk, { sessions: sk.sessions.concat({ id: 'ks2', itemId: 'k1', date: '2027-03-09', u: U2 }), uses: sk.uses.concat({ id: 'mu2', memId: 'mm', date: '2027-03-09', memo: '', amt: 20000, u: U2 }) });
+    await load({ skin_care_v1: sk });
+    await run(o => { const q = s => document.querySelector(s); q('#modeSkin').click(); q('.sk-card[data-id="k1"], [data-sk="edit"][data-id="k1"]').click(); window.AppExtras.importSync({ skin: o }); q('#sk-dlg [data-sk="d-save"]').click(); }, sk2);
+    const s1 = (await get('skin_care_v1')).sessions.map(x => x.id); await load({ skin_care_v1: sk });
+    await run(o => { const q = s => document.querySelector(s); q('#modeSkin').click(); q('[data-sk="mem-edit"][data-id="mm"]').click(); q('#skm-dlg [data-skm="delUse"][data-i="1"]').click(); window.AppExtras.importSync({ skin: o }); q('#skm-dlg [data-skm="save"]').click(); }, sk2);
+    const s2 = await get('skin_care_v1');
+    add('피부관리: 수정 창을 연 사이 들어온 회차·사용 내역은 남고, 창에서 지운 것만 지워짐', [['ks1', 'ks2'], ['mu1', 'mu2'], ['mu0']], [s1, s2.uses.map(x => x.id), Object.keys(s2.del)]);
+    // 의료비: 묶음 신청에서 진료 1건 삭제. 회사 30,000 − 1,980 = 28,020 / 10,000 − 660 = 9,340, 합 37,360
+    const med = exp => ({ medical_exp_v1: { items: [{ id: 'm1', date: '2027-03-01', who: '본인', place: '가짜의원', total: 30000, extra: 0, u: U }, { id: 'm2', date: '2027-03-01', who: '본인', place: '가짜약국', total: 10000, extra: 0, u: U }], claims: [{ id: 'c1', t: 'co', ids: ['m1', 'm2'], cdate: '2027-03-02', due: '2027-03-25', exp, pdate: '', paid: null, st: 'claimed', u: U }], cfg: {}, del: {} } });
+    const delM2 = async exp => { await load(med(exp)); await run(() => { document.getElementById('modeMed').click(); document.querySelector('.md-row[data-id="m2"]').click(); }); await wait(80); await run(() => { if (!document.getElementById('md-dlg').open) document.querySelector('[data-md="edit"][data-id="m2"]').click(); document.querySelector('#md-dlg [data-md="d-delete"]').click(); }); const c = (await get('medical_exp_v1')).claims[0]; return [c.ids.join(), c.exp]; };
+    add('의료비: 묶음에서 1건을 지우면 예상액도 줄고, 직접 고친 예상액은 그대로', [['m1', 28020], ['m1', 35000]], [await delM2(37360), await delM2(35000)]);
+    // 삭제 되돌리기: 지운 기록만 돌아오고 같은 주소의 다른 앱 기록은 그대로
+    await load({ other_app: '옛값', srv_ver_v1: { v: 'x' } }); await run(() => { const q = s => document.querySelector(s); q('#modeSkin').click(); q('.sk-card[data-id="k1"], [data-sk="edit"][data-id="k1"]').click(); q('#sk-dlg [data-sk="d-delete"]').click(); }); await wait(250);
+    const gone = (await get('skin_care_v1')).items.length; await run(() => { localStorage.setItem('other_app', '"새값"'); document.getElementById('undo-do').click(); }); await wait(700);
+    add('삭제 되돌리기: 지운 기록은 돌아오고 다른 앱 기록은 안 건드리며 다음 동기화는 전체 받기', [0, 1, '새값', null], [gone, (await get('skin_care_v1')).items.length, await get('other_app'), await get('srv_ver_v1')]);
+    add('버그 총점검 시험 중 화면 오류 없음', [], errs);
+  }, { waitMs: 300 });
+} catch (e) { results.push({ name: '버그 총점검 시험 실행', ok: false, expected: '실행됨', actual: String(e && e.message || e).slice(0, 300) }); }
+
 report(results);
