@@ -1078,6 +1078,10 @@ body{ word-break:keep-all; font-variant-numeric:tabular-nums; padding-bottom:cal
 .ux-seg{ display:flex; margin:4px 0 8px; } .ux-seg button{ flex:1; min-height:40px; border:0; background:rgba(127,127,135,.16); color:var(--text); font:inherit; font-weight:600; cursor:pointer; } .ux-seg button:first-child{ border-radius:12px 0 0 12px; } .ux-seg button:last-child{ border-radius:0 12px 12px 0; } .ux-seg button.on{ background:var(--accent); color:var(--on-accent); }
 .ux-fc-paste{ margin:0 0 8px; } .ux-fc-paste textarea{ width:100%; box-sizing:border-box; margin:6px 0; } .ux-fc-conv{ display:block; min-height:15px; font-size:11.5px; color:var(--accent-ink); }
 .ux-fc-res{ border-top:1px solid var(--line); padding:10px 0; } .ux-fc-top{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; } .ux-fc-top .pc-btn{ margin-left:auto; } .ux-fc-diffs{ display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; }
+/* 그래프 짚어 보기(2026-12-31) */
+[data-scrub]{ touch-action:pan-y pinch-zoom; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+.mv-tip{ position:fixed; z-index:1000; pointer-events:none; background:var(--surface); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:5px 10px; font-size:12.5px; font-weight:700; white-space:nowrap; box-shadow:0 4px 14px rgba(0,0,0,.18); }
+circle.mv-on{ r:7px; } .cr-months>div.mv-on i{ filter:brightness(1.25); }
 </style>
 </head>
 <body>
@@ -4435,9 +4439,9 @@ document.addEventListener('click', e => {   // 메모: 2줄로 줄여 보이다�
   const m = e.target.closest && e.target.closest('.mx'); if (!m) return;
   if (m.classList.contains('open') || m.scrollHeight > m.clientHeight + 1) { m.classList.toggle('open'); e.stopPropagation(); e.preventDefault(); }
 }, true);
-const APP_BUILD_VERSION = '2026-12-31-a (옷 기준옷: 치수 있는 보유 옷 전부 후보로·언제든 변경/해제, Code.gs v46과 짝 · 머니트레일 서버 2026-12-27a와 짝)';
+const APP_BUILD_VERSION = '2026-12-31-b (숫자·그래프 움직임·짚어 보기, Code.gs v46과 짝 · 머니트레일 서버 2026-12-27a와 짝)';
 window.APP_BUILD_VERSION = APP_BUILD_VERSION;
-const APP_RECENT = ['쇼핑 › 패션 「내 기준 사이즈」의 기준옷을 언제든 바꾸거나 해제할 수 있고, 치수가 있는 보유 옷이 의류군마다 빠짐없이 나와요.','쇼핑 › 패션에 내 기준 사이즈 카드, 새 옷 실측 비교(단면·둘레 자동 환산), 착용감 1탭을 넣었어요. 기존 기록은 그대로예요.','고른 항목은 파란색, 화면 안 탭은 머니트레일·바디처럼 회색 이어붙인 줄로 맞췄어요. 기록과 기능은 그대로예요.','연봉을 돈 메뉴의 다섯 번째 탭으로 옮겼어요.','메뉴를 홈 · 돈 · 관리 · 일상으로 바꾸고, 앱을 새로 열면 늘 홈부터 보여요. 「지금 할 일」은 날짜가 이른 것부터 나와요.','구독에 「결제 확인」·「미결제 확인 필요」 표시가 생겼고, 병원·약국·닥터나우 카드 결제가 의료비에 없으면 홈에서 물어봐요.','피부관리는 오늘 · 일정 · 시술권으로 나눴어요. 인맥·연차·쿠폰은 설정 › 보관한 기록에 그대로 있어요.','건강 › 피부에 「예약 이력」이 생겼어요. 피부과 예약·변경·취소 알림을 최신순으로 보여 줘요(시술 횟수는 그대로).','연차를 숨긴 기기에서는 오늘 일정의 “오늘 연차” 줄도 안 나와요. 설정에서 연차를 켜면 다시 보여요.','메뉴를 오늘 · 돈 · 건강 · 쇼핑 4개로 줄였어요. 도수치료는 의료비 안의 버튼으로, 인맥·연차·가이드·쿠폰은 설정 › 보이는 기능 선택에서 켜요. Claude 확인함은 설정으로 옮겼어요.','앱 아이콘을 파란 고리와 체크 모양으로 바꿨어요.','화면을 새로 정리했어요. 메뉴는 오늘 · 돈 · 건강 · 쇼핑 · 생활 5개, 폰을 펼치면 두 칸으로 보여요. 기록과 계산은 그대로예요.','오늘 화면은 「지금 할 것」부터 보여요. 누르면 그 자리에서 처리하고, 잘못 눌러도 되돌릴 수 있어요.','백업 · 데이터 점검 · 연결 설정 · 다크 모드는 오른쪽 위 설정으로 모았어요. 예전 바이올렛 색은 설정 → 앱 스타일에서 고를 수 있어요.','🏥 통장 입금 캡처를 Claude 채팅에 올리면 의료비 신청이 「입금 확인」으로 바뀌어요. 금액이 안 맞거나 신청을 못 찾으면 넣지 않고 오늘 화면 확인함에 알려 드려요.','💳 해외 카드 문자에서 루피(LKR)와 "10.36(EUR)" 같은 표기도 읽어요.','🤖 Claude가 작업 뒤 "폰에서 확인해 주세요"라고 부탁하던 항목이 이제 오늘 화면 "Claude 확인함" 카드에 모여요. [정상]·[이상해요]를 누르면 다음 백업 때 Claude에게 결과가 전해져요.','📅 캘린더에서 앱이 만든 일정(인맥 예약·연차 알림·알림)을 옮기거나 지우면 앱 기록도 따라 바뀌어요. 오늘 화면에서 무엇이 바뀌었는지 보고 되돌릴 수 있어요.'];
+const APP_RECENT = ['화면을 열면 큰 숫자가 올라가고 그래프가 그려져요. 가격 추이·월별 세차비 그래프는 짚으면 값이 보여요.','쇼핑 › 패션 「내 기준 사이즈」의 기준옷을 언제든 바꾸거나 해제할 수 있고, 치수가 있는 보유 옷이 의류군마다 빠짐없이 나와요.','쇼핑 › 패션에 내 기준 사이즈 카드, 새 옷 실측 비교(단면·둘레 자동 환산), 착용감 1탭을 넣었어요. 기존 기록은 그대로예요.','고른 항목은 파란색, 화면 안 탭은 머니트레일·바디처럼 회색 이어붙인 줄로 맞췄어요. 기록과 기능은 그대로예요.','연봉을 돈 메뉴의 다섯 번째 탭으로 옮겼어요.','메뉴를 홈 · 돈 · 관리 · 일상으로 바꾸고, 앱을 새로 열면 늘 홈부터 보여요. 「지금 할 일」은 날짜가 이른 것부터 나와요.','구독에 「결제 확인」·「미결제 확인 필요」 표시가 생겼고, 병원·약국·닥터나우 카드 결제가 의료비에 없으면 홈에서 물어봐요.','피부관리는 오늘 · 일정 · 시술권으로 나눴어요. 인맥·연차·쿠폰은 설정 › 보관한 기록에 그대로 있어요.','건강 › 피부에 「예약 이력」이 생겼어요. 피부과 예약·변경·취소 알림을 최신순으로 보여 줘요(시술 횟수는 그대로).','연차를 숨긴 기기에서는 오늘 일정의 “오늘 연차” 줄도 안 나와요. 설정에서 연차를 켜면 다시 보여요.','메뉴를 오늘 · 돈 · 건강 · 쇼핑 4개로 줄였어요. 도수치료는 의료비 안의 버튼으로, 인맥·연차·가이드·쿠폰은 설정 › 보이는 기능 선택에서 켜요. Claude 확인함은 설정으로 옮겼어요.','앱 아이콘을 파란 고리와 체크 모양으로 바꿨어요.','화면을 새로 정리했어요. 메뉴는 오늘 · 돈 · 건강 · 쇼핑 · 생활 5개, 폰을 펼치면 두 칸으로 보여요. 기록과 계산은 그대로예요.','오늘 화면은 「지금 할 것」부터 보여요. 누르면 그 자리에서 처리하고, 잘못 눌러도 되돌릴 수 있어요.','백업 · 데이터 점검 · 연결 설정 · 다크 모드는 오른쪽 위 설정으로 모았어요. 예전 바이올렛 색은 설정 → 앱 스타일에서 고를 수 있어요.','🏥 통장 입금 캡처를 Claude 채팅에 올리면 의료비 신청이 「입금 확인」으로 바뀌어요. 금액이 안 맞거나 신청을 못 찾으면 넣지 않고 오늘 화면 확인함에 알려 드려요.','💳 해외 카드 문자에서 루피(LKR)와 "10.36(EUR)" 같은 표기도 읽어요.','🤖 Claude가 작업 뒤 "폰에서 확인해 주세요"라고 부탁하던 항목이 이제 오늘 화면 "Claude 확인함" 카드에 모여요. [정상]·[이상해요]를 누르면 다음 백업 때 Claude에게 결과가 전해져요.','📅 캘린더에서 앱이 만든 일정(인맥 예약·연차 알림·알림)을 옮기거나 지우면 앱 기록도 따라 바뀌어요. 오늘 화면에서 무엇이 바뀌었는지 보고 되돌릴 수 있어요.'];
 const APP_NAME = '마이라이프';
 const $ = id => document.getElementById(id);
 const PRICE_KEY = 'price_check_app_v2', SHOP_KEY = 'shopping_history_app_v1', NOTIFY_KEY = 'shopping_notify_v1';
@@ -4701,7 +4705,7 @@ function chartSVG(it, pts){
   lo -= span * 0.28; hi += span * 0.28;
   const X = t => t1 === t0 ? L + (W - L - R) / 2 : L + (t - t0) / (t1 - t0) * (W - L - R);
   const Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
-  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(it.name) + ' 단가 추이">';
+  let s = '<svg data-scrub viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(it.name) + ' 단가 추이">';
   [lo + (hi - lo) * 0.1, (lo + hi) / 2, hi - (hi - lo) * 0.1].forEach(v => {
     s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" stroke="var(--line)"/>' +
       '<text x="' + (L - 6) + '" y="' + (Y(v) + 4).toFixed(1) + '" font-size="10" text-anchor="end" fill="var(--ink2)">' + fmtU(v) + '</text>';
@@ -4719,7 +4723,7 @@ function chartSVG(it, pts){
     let anchor = n === 1 ? 'middle' : (i === 0 ? 'start' : (i === n - 1 ? 'end' : 'middle'));
     if (anchor === 'middle' && !labeled[i]) anchor = x > W - R - 90 ? 'end' : (x < L + 90 ? 'start' : 'middle');
     const dl = p.date.slice(5).replace('-', '/');
-    s += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4.5" fill="var(--pc)" stroke="var(--surface)" stroke-width="2"/>' +
+    s += '<circle data-tip="' + esc(p.date + ' · ' + fmtU(p.u) + (p.r && p.r.store ? ' · ' + p.r.store : '')) + '" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4.5" fill="var(--pc)" stroke="var(--surface)" stroke-width="2"/>' +
       '<text x="' + x.toFixed(1) + '" y="' + (above ? y - 9 : y + 18).toFixed(1) + '" font-size="11" font-weight="700" text-anchor="' + anchor + '" fill="var(--ink)">' + fmtU(p.u) +
       (labeled[i] ? '' : '<tspan font-weight="400" fill="var(--ink2)" font-size="10"> · ' + dl + '</tspan>') + '</text>';
     if (labeled[i]) s += '<text x="' + x.toFixed(1) + '" y="' + (H - 8) + '" font-size="10" text-anchor="' + anchor + '" fill="var(--ink2)">' + dl + '</text>';
@@ -5467,7 +5471,7 @@ function carSumHtml(){
   }
   const mo = []; for (let m = 1; m <= 12; m++) mo.push(carPick(CAR.wash).filter(r => r.date.slice(0, 7) === yr + '-' + String(m).padStart(2, '0')).reduce((s, r) => s + carNum(r.cost), 0));
   const mx = Math.max.apply(null, mo.concat([1]));
-  h += '<div class="cr-year"><b>' + yr + '년 월별 세차비</b><span></span></div><div class="cr-card"><div class="cr-months">' + mo.map((v, i) => '<div title="' + (i + 1) + '월 ' + won(v) + '"><i style="height:' + Math.round(v / mx * 100) + '%"></i><small>' + (i + 1) + '</small></div>').join('') + '</div></div>';
+  h += '<div class="cr-year"><b>' + yr + '년 월별 세차비</b><span></span></div><div class="cr-card"><div class="cr-months" data-scrub>' + mo.map((v, i) => '<div data-tip="' + (i + 1) + '월 ' + won(v) + '" title="' + (i + 1) + '월 ' + won(v) + '"><i style="height:' + Math.round(v / mx * 100) + '%"></i><small>' + (i + 1) + '</small></div>').join('') + '</div></div>';
   h += '<div class="cr-year"><b>연도별 이력</b><span></span></div><div class="cr-card">' + (tbl.length ? '<div class="cr-tbl cr-tbl-h"><span>연도</span><span>보험</span><span>세차</span><span>정비</span><span>합계</span></div>' + tbl.map(x => '<div class="cr-tbl"><b>' + x.y + '</b><span>' + won(x.ins) + '</span><span>' + won(x.wash) + '</span><span>' + won(x.mt || 0) + '</span><b>' + won(x.tot) + '</b></div>').join('') : '<div class="empty" style="padding:14px">기록이 쌓이면 연도별로 정리돼요.</div>') + '</div>';
   /* 갱신 예정 */
   const rn = carRenewals(); if (rn.length) h += '<div class="cr-year"><b>보험 갱신 예정</b><span></span></div><div class="cr-card">' + rn.map(x => '<div class="cr-top" style="padding:6px 0"><b>' + esc(carName(x.car)) + '</b><span>' + x.date + ' (' + (x.d >= 0 ? x.d + '일 후' : -x.d + '일 지남') + ') · ' + esc(x.ins || '') + '</span></div>').join('') + '</div><p class="pc-hint">갱신 14일 전부터 알림이 앱 맨 위에 표시돼요.</p>';
@@ -11502,6 +11506,110 @@ rmPurge();
 try { history.scrollRestoration = 'manual'; } catch (e) { /* 무시 */ }
 setMode('today');
 try { rcInit(); } catch (e) { /* 공유 받기 오류가 앱을 막지 않게 */ }
+})();
+</script>
+<script>
+/* 2026-12-31 숫자·그래프 움직임(화면만): 화면을 열면 큰 숫자는 0에서 올라가고, 선은 왼쪽부터 그려지고, 막대는 자람.
+   계산·저장은 건드리지 않고 글자를 잠깐 바꿨다가 원래 글자를 그대로 되돌려 놓음. 같은 화면이 동기화 등으로 다시 그려질 때는 반복하지 않음.
+   '동작 줄이기'·금액 숨김 중에는 숫자를 바로 표시. 새 그래프는 MV_* 목록에 추가하고, 짚어서 값 보기는 상자에 data-scrub, 점·칸에 data-tip. */
+(function(){
+  const DUR = 900;
+  const MV_NUM = '.ux-tiles b, .ux-big, .scard .v, .pp-big, .nf-big, .skm-bal, .pc-stat b, .kpi .v';
+  const MV_W = '.td-bar i, .bk-fill, .mfill, .cr-track i, .nf-bar i, .pp-prog i, .pp-bar i, .mp-bar i, .md-rpbar .b i, .fz-bar .b i';
+  const MV_H = '.cr-months i';
+  const MV_SVG = 'svg.ch, .pc-chartcard svg[data-scrub], svg.pc-spark';
+  const VIEWS = ['todayView', 'mtgView', 'priceView', 'shopView', 'subView', 'carView', 'leaveView', 'peopleView', 'skinView', 'medView', 'payView', 'guideView', 'couponView', 'annualModal'];
+  /* 금액·개수처럼 단위가 붙은 수만 셈(날짜 12/31, D-30, 연도는 그대로) */
+  const RE = /(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?(?=\s*(?:억|만원|만|원|건|회|명|벌|일(?!\s*(?:뒤|전|지남)))))/g;
+  const seen = {}, running = new Set();
+  const still = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const ease = t => 1 - Math.pow(1 - t, 3);
+  const shown = el => el.checkVisibility ? el.checkVisibility() : el.getClientRects().length > 0;
+
+  function countUp(node){
+    const full = node.nodeValue, parts = full.split(RE);
+    if (parts.length < 2) return;
+    const frame = k => parts.map((p, i) => {
+      if (!(i % 2)) return p;
+      const dec = (p.split('.')[1] || '').length, v = Number(p.replace(/,/g, '')) * k;
+      return p.indexOf(',') >= 0 ? v.toLocaleString('ko-KR', { minimumFractionDigits: dec, maximumFractionDigits: dec }) : v.toFixed(dec);
+    }).join('');
+    const job = { node, full, last: frame(0), raf: 0 };
+    let t0 = null;
+    const end = () => { cancelAnimationFrame(job.raf); clearTimeout(job.tm); if (node.nodeValue === job.last) node.nodeValue = full; running.delete(job); };
+    job.end = end; node.nodeValue = job.last; running.add(job);
+    const step = ts => {
+      if (t0 === null) t0 = ts;
+      const k = Math.min(1, (ts - t0) / DUR);
+      if (k >= 1 || !node.isConnected || node.nodeValue !== job.last) return end();
+      job.last = frame(ease(k)); node.nodeValue = job.last; job.raf = requestAnimationFrame(step);
+    };
+    job.raf = requestAnimationFrame(step); job.tm = setTimeout(end, DUR + 300);   // 화면이 가려져 그리기가 멈춰도 실제 값으로 끝남
+  }
+  /* 누르는 순간 올라가던 숫자는 바로 실제 값으로(금액 숨김·예산 고치기 등이 중간 값을 읽지 않게) */
+  document.addEventListener('pointerdown', () => running.forEach(j => j.end()), true);
+  document.addEventListener('click', () => running.forEach(j => j.end()), true);
+
+  const opt = { duration: DUR, easing: 'cubic-bezier(.22,.8,.3,1)', fill: 'backwards' };
+  function grow(el, prop){ const v = el.style[prop]; if (v && el.animate) el.animate([{ [prop]: '0px' }, { [prop]: v }], opt); }
+  function drawSvg(svg){
+    if (!svg.animate) return;
+    svg.querySelectorAll('rect').forEach((r, i) => { r.style.transformBox = 'fill-box'; r.style.transformOrigin = '50% 100%'; r.animate([{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], opt); });
+    const vb = svg.viewBox && svg.viewBox.baseVal, W = (vb && vb.width) || 1;
+    svg.querySelectorAll('path[fill="none"], polyline').forEach(p => {
+      const len = Math.ceil(p.getTotalLength ? p.getTotalLength() : 0); if (!len) return;
+      p.animate([{ strokeDasharray: len + ' ' + len, strokeDashoffset: len }, { strokeDasharray: len + ' ' + len, strokeDashoffset: 0 }], opt);
+    });
+    svg.querySelectorAll('circle, text').forEach(c => {
+      const x = Number(c.getAttribute('cx') || c.getAttribute('x')) || 0;
+      c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, delay: DUR * 0.75 * Math.min(1, x / W), fill: 'backwards' });
+    });
+  }
+
+  let sig = '';
+  function scan(){
+    const view = VIEWS.slice(0, -1).map(id => document.getElementById(id)).find(v => v && !v.hidden);
+    if (!view) return;
+    /* 화면이나 화면 안 탭을 바꾸면 다시 움직임 */
+    const s = view.id + (view.classList.contains('ux-gift') ? '+gift' : '') + Array.from(view.querySelectorAll('[data-t].on, [data-k].on, .pc-sec.on')).map(b => b.dataset.t || b.dataset.k || b.id).join();
+    if (s !== sig) { sig = s; Object.keys(seen).forEach(k => { if (k[0] !== 'a') delete seen[k]; }); }
+    const am = document.getElementById('annualModal'), amOn = !!am && am.classList.contains('show');
+    if (!amOn) Object.keys(seen).forEach(k => { if (k[0] === 'a') delete seen[k]; });
+    const roots = amOn ? [[view, 'v'], [am, 'a']] : [[view, 'v']], off = still(), masked = document.body.classList.contains('ml-mask');
+    roots.forEach(([root, r]) => {
+      const each = (sel, kind, fn) => root.querySelectorAll(sel).forEach((el, i) => { const k = r + kind + i; if (seen[k] || !shown(el)) return; seen[k] = 1; if (!off) fn(el); });
+      each(MV_NUM, 'n', el => { if (masked || el.closest('.editable')) return; /* 눌러서 고치는 칸(예산)은 늘 실제 값 */ const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), a = []; while (w.nextNode()) a.push(w.currentNode); a.forEach(countUp); });
+      each(MV_W, 'w', el => grow(el, 'width'));
+      each(MV_H, 'h', el => grow(el, 'height'));
+      each(MV_SVG, 's', drawSvg);
+    });
+  }
+  const safe = () => { try { scan(); } catch (e) { console.error(e); } };
+  new MutationObserver(safe).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class', 'open'] });
+  safe();
+
+  /* 그래프를 손가락으로 짚거나 옆으로 옮기면 가장 가까운 날짜·항목의 값(위아래로 밀면 화면이 그대로 움직임) */
+  const tip = document.createElement('div'); tip.className = 'mv-tip'; tip.hidden = true; document.body.appendChild(tip);
+  let hot = null, tm = 0;
+  const hide = () => { tip.hidden = true; if (hot) hot.classList.remove('mv-on'); hot = null; };
+  function scrub(e){
+    const box = e.target.closest && e.target.closest('[data-scrub]'); if (!box) return;
+    let best = null, d = Infinity;
+    box.querySelectorAll('[data-tip]').forEach(p => { const r = p.getBoundingClientRect(), dx = Math.abs(r.left + r.width / 2 - e.clientX); if (dx < d) { d = dx; best = p; } });
+    if (!best) return;
+    clearTimeout(tm); if (hot && hot !== best) hot.classList.remove('mv-on'); hot = best; hot.classList.add('mv-on');
+    let t = best.dataset.tip; if (document.body.classList.contains('ml-mask')) t = t.replace(/\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?(?=\s*(?:억|만원|만|원))|\d{6,}/g, '•••');
+    tip.textContent = t; tip.hidden = false;
+    const r = best.getBoundingClientRect(), z = parseFloat(document.documentElement.style.zoom) || 1, w = tip.offsetWidth, vw = document.documentElement.clientWidth;
+    const bx = box.getBoundingClientRect(), x = Math.max(6, Math.min(vw - w - 6, (r.left + r.width / 2) / z - w / 2));
+    const y = (best.tagName === 'circle' ? r.top : bx.top) / z - tip.offsetHeight - 8;
+    tip.style.left = x + 'px'; tip.style.top = Math.max(6, y) + 'px';
+  }
+  document.addEventListener('pointerdown', e => { if (!(e.target.closest && e.target.closest('[data-scrub]'))) hide(); else scrub(e); }, { passive: true });
+  document.addEventListener('pointermove', scrub, { passive: true });
+  document.addEventListener('pointerup', () => { clearTimeout(tm); tm = setTimeout(hide, 2500); }, { passive: true });
+  document.addEventListener('pointercancel', hide, { passive: true });
+  window.addEventListener('scroll', hide, { passive: true, capture: true });
 })();
 </script>
 </body>
