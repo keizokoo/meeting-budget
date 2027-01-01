@@ -10,6 +10,11 @@
  *  3) 동시에 두 기기가 저장해도 섞이지 않도록 잠금(LockService) 사용
  *  4) 읽기 쉬운 표 정리에 문제가 생겨도 원본(RAW_JSON) 저장은 먼저 끝내고, 경고만 돌려줍니다.
  *
+ * v48 변경점 (2027-01-02) — 앱 2027-01-02-a와 짝 (앱·시트 숫자 맞추기, 읽기 쉬운 표만 바뀌고 원본은 그대로)
+ *  1) 인맥_이력: 취소한 약속을 '완료' 대신 '취소'로. 인맥_사람의 마지막 만남·다음 예약에서도 취소한 약속은 뺌(앱과 같은 기준).
+ *  2) 연봉이력: 총연봉에 목표인센티브·샐러리캡·추가상여를 더함(앱 Pay와 같은 기준). 더한 금액은 맨 끝 새 열에 보임.
+ *  3) 피부관리_멤버십: 날짜가 없거나 연도가 빠진 사용 내역은 '마지막 사용'에서 빼고, 사용일은 적힌 글자 그대로 둠('7/16'이 올해 날짜로 바뀌지 않게).
+ *
  * v47 변경점 (2026-12-31) — 앱 2026-12-31-c와 짝 (버그 총점검)
  *  1) 원본·이전 버전을 4만 자씩 나눌 때 이모지 한가운데서 자르지 않음(chunkText_).
  *  2) 오늘 일정: 며칠짜리 일정이 둘째 날부터 앱에서 사라지던 문제 — 이어지는 일정은 오늘 날짜로 넘김.
@@ -175,7 +180,7 @@
  * priceCheck(가격), shopping(쇼핑), golf(골프장), subs(구독·결제), people(인맥) 항목이 같이 들어 있습니다.
  */
 
-var CODE_VERSION = 'v47 (2026-12-31)';   // v47: 버그 총점검(이모지 자르기·이어지는 일정·의료비 일정 설명, 앱 2026-12-31-c와 짝) / v46: 읽기 쉬운 표 '확인함' 추가 — Claude 확인함 항목·결과(앱 2026-12-23-b와 짝)
+var CODE_VERSION = 'v48 (2027-01-02)';   // v48: 앱·시트 숫자 맞추기(취소한 약속·총연봉·멤버십 날짜, 앱 2027-01-02-a와 짝) / v47: 버그 총점검(이모지 자르기·이어지는 일정·의료비 일정 설명, 앱 2026-12-31-c와 짝) / v46: 읽기 쉬운 표 '확인함' 추가 — Claude 확인함 항목·결과(앱 2026-12-23-b와 짝)
 // (이전) v44: 저장에 성공하면 그 기기의 '못 올린 변경' 기록을 지움(백업 밀림 거짓 알림 고침, 앱 변경 없음)
 // (이전) v43 (2026-12-22)   // v43: 이전 버전 하루 1개씩 30일 보관 · 원본을 한 번에 저장 · 캘린더 지우기 실패는 다음 백업 때 재시도 · testSetup 삭제(앱 2026-12-22-b와 짝)
 // (이전) v42 (2026-12-21)   // v42: 연차 알림 캘린더 — 같은 제목·날짜 중복과 맵에 없는 고아 일정을 백업 때 정리, 맵이 가리키는 일정이 사라져도 있는 일정을 이어받음 / '캘린더연동' 칸이 이미 'Thu Jan 07 2027…' 글자로 굳어 있으면 날짜·시간으로 되돌림(캘린더에서 바꾼 시간이 앱에 안 들어오던 원인, 서버만·앱 변경 없음) / v41: '캘린더연동' 날짜·시간을 글자로 저장·읽기 — 캘린더에서 바꾼 예약 날짜·시간이 앱에 다시 반영됨(서버만, 앱 변경 없음) / v40: 시간 없는 인맥 예약은 방식별 기본 시간으로 캘린더에 올림(점심 11:30~12:30·저녁 18~21·커피 11~12, 골프는 종일 · 앱 2026-12-20-b와 짝) / v39: 인맥 예약 캘린더 — 방식·내용을 바꿔도 지우고 새로 만들지 않고 기존 일정을 고침(앱 2026-12-20-a와 짝) / v38: 피부관리_시술기록에 회차별 피부과·부위별 내역 열(앱 2026-12-15-b와 짝) / v37: 피부관리 멤버십 적립금 표 '피부관리_멤버십'·'피부관리_멤버십_사용내역' 추가(앱 2026-12-15-a와 짝) / v36: 구독 정기결제 캘린더 일정 정리 ?action=subcalclean(앱 2026-12-12-f와 짝) / v35: 의료비 공휴일 MED_HOL_에 2027-05-03(노동절 대체) 추가(앱 2026-12-11-a와 짝) / v34: 연차 예정 알림 → 캘린더(syncLeaveCalendar_, 앱 2026-12-10-c와 짝)
@@ -572,12 +577,13 @@ function writeReadable_(ss, payload) {
     if (kMems.length) {
       var mRows = [['피부과', '멤버십', '결제일', '결제액', '적립액', '사용 합계', '잔액', '사용 건수', '마지막 사용', '메모']];
       var mLog = [['사용일', '피부과', '멤버십', '내용', '금액']];
+      var kDay = function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(String(d || '')) ? String(d) : ''; };   // 온전한 날짜만(앱 Skin.useDay와 같은 기준)
       kMems.slice().sort(function (a, b) { return String(a.date || '') < String(b.date || '') ? 1 : String(a.date || '') > String(b.date || '') ? -1 : 0; }).forEach(function (m) {
-        var mine = kUses.filter(function (x) { return x.memId === m.id; }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+        var mine = kUses.filter(function (x) { return x.memId === m.id; }).sort(function (a, b) { var x = kDay(a.date), y = kDay(b.date); return x < y ? -1 : x > y ? 1 : 0; });
         var used = 0; mine.forEach(function (x) { used += Number(x.amt) || 0; });
         var credit = Number(m.credit) || 0;
-        mRows.push([m.clinic || '', m.name || '', m.date || '', Number(m.paid) || 0, credit, used, credit - used, mine.length, mine.length ? mine[mine.length - 1].date : '', m.memo || '']);
-        mine.forEach(function (x) { mLog.push([x.date, m.clinic || '', m.name || '', x.memo || '', Number(x.amt) || 0]); });
+        mRows.push([m.clinic || '', m.name || '', m.date || '', Number(m.paid) || 0, credit, used, credit - used, mine.length, mine.length ? kDay(mine[mine.length - 1].date) : '', m.memo || '']);
+        mine.forEach(function (x) { mLog.push([kDay(x.date) || (x.date ? "'" + x.date : ''), m.clinic || '', m.name || '', x.memo || '', Number(x.amt) || 0]); });
       });
       writeTable_(ss, '피부관리_멤버십', mRows);
       writeTable_(ss, '피부관리_멤버십_사용내역', mLog);
@@ -659,6 +665,7 @@ function writeReadable_(ss, payload) {
     var pp = payload.people, people = pp.people || [], meets = pp.meets || [], last = {}, next = {};
     var todayKst = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
     meets.forEach(function (m) {
+      if (m.st === 'cancel') return;   // 취소한 약속은 만남도 예약도 아님(앱 Life.isMet·isPlan과 같은 기준)
       var plan = isPlan_(m, todayKst);
       (m.pids || []).forEach(function (id) {
         if (plan) { if (m.date >= todayKst && (!next[id] || m.date < next[id])) next[id] = m.date; }
@@ -678,7 +685,7 @@ function writeReadable_(ss, payload) {
     var mRows = [['날짜', '시간', '상태', '모임', '방식', '사람', '장소', '메모', '에너지']];
     meets.slice().sort(function (a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); }).forEach(function (m) {
       var mc = clubOfMeet_(m, clubs);
-      mRows.push([m.date, m.time || '', isPlan_(m, todayKst) ? '예약' : '완료', mc ? mc.name : '', m.type, (m.pids || []).map(function (id) { return nm[id] || '(삭제된 사람)'; }).join(', '), m.place || '', m.memo || '', en[m.energy] || '']);
+      mRows.push([m.date, m.time || '', m.st === 'cancel' ? '취소' : isPlan_(m, todayKst) ? '예약' : '완료', mc ? mc.name : '', m.type, (m.pids || []).map(function (id) { return nm[id] || '(삭제된 사람)'; }).join(', '), m.place || '', m.memo || '', en[m.energy] || '']);
     });
     writeTable_(ss, '인맥_이력', mRows);
   }
@@ -720,11 +727,13 @@ function writeReadable_(ss, payload) {
     writeTable_(ss, '도수치료', mrows);
   }
   if (payload.pay) {
-    var yrows = [['연도', '직급', '연차', '연봉(만원)', '연봉상승률(%)', '인상률 구성', '업무성과급(원)', '업무성과급률(%)', 'OPI(원)', 'OPI률(%)', '총연봉(원, 연봉+업무성과급+OPI)', '메모']];
+    var yrows = [['연도', '직급', '연차', '연봉(만원)', '연봉상승률(%)', '인상률 구성', '업무성과급(원)', '업무성과급률(%)', 'OPI(원)', 'OPI률(%)', '총연봉(원, 연봉+성과급+OPI+인센티브·추가상여)', '메모', '목표인센티브·샐러리캡·추가상여(원)']];
+    var pos = function (v) { return Number(v) > 0 ? Number(v) : 0; };
     (payload.pay.items || []).slice().sort(function (a, b) { return b.year - a.year; }).forEach(function (r) {
       var sal = Number(r.salary) || 0, bon = Number(r.bonus) || 0, opi = Number(r.opi) || 0;
+      var inc = pos(r.tai1) + pos(r.tai2) + pos(r.scap) + pos(r.scap2) + pos(r.xb);   // 앱 Pay의 inc와 같은 항목
       var opiRate = (r.opiRate !== '' && r.opiRate != null && isFinite(Number(r.opiRate))) ? Number(r.opiRate) : (sal > 0 && opi > 0 ? Math.round(opi / (sal * 10000) * 1000) / 10 : '');
-      yrows.push([r.year, r.cl || '', r.tenure || '', sal, r.rate === '' || r.rate == null ? '' : Number(r.rate), r.parts || '', bon, sal > 0 && bon > 0 ? Math.round(bon / (sal * 10000) * 1000) / 10 : '', opi || '', opiRate, sal > 0 ? sal * 10000 + bon + opi : '', r.memo || '']);
+      yrows.push([r.year, r.cl || '', r.tenure || '', sal, r.rate === '' || r.rate == null ? '' : Number(r.rate), r.parts || '', bon, sal > 0 && bon > 0 ? Math.round(bon / (sal * 10000) * 1000) / 10 : '', opi || '', opiRate, sal > 0 ? Math.round(sal * 10000) + pos(bon) + pos(opi) + inc : '', r.memo || '', inc || '']);
     });
     writeTable_(ss, '연봉이력', yrows);
   }

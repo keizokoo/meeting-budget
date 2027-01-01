@@ -4482,9 +4482,9 @@ document.addEventListener('click', e => {   // 메모: 2줄로 줄여 보이다�
   const m = e.target.closest && e.target.closest('.mx'); if (!m) return;
   if (m.classList.contains('open') || m.scrollHeight > m.clientHeight + 1) { m.classList.toggle('open'); e.stopPropagation(); e.preventDefault(); }
 }, true);
-const APP_BUILD_VERSION = '2027-01-01-a (브라우저 탭 아이콘, Code.gs v47과 짝 · 머니트레일 서버 2026-12-27a와 짝)';
+const APP_BUILD_VERSION = '2027-01-02-a (앱·시트 숫자 맞추기, Code.gs v48과 짝 · 머니트레일 서버 2026-12-27a와 짝)';
 window.APP_BUILD_VERSION = APP_BUILD_VERSION;
-const APP_RECENT = ['PC 크롬 탭에 회색 지구본 대신 마이라이프 아이콘이 나와요.','홈 아이콘을 길게 누르면 의료비 입력·회의비 입력·구매 기록이 나와요. 창과 펼치기가 부드럽게 열리고, 저장·백업이 끝나면 ✓가 떠요.','기록이 조용히 바뀌거나 사라지던 버그 11가지를 고쳤어요(구독 현재 금액, 의료비 묶음 예상액, 피부 시술 회차 등). 화면은 그대로예요.','화면을 열면 큰 숫자가 올라가고 그래프가 그려져요. 가격 추이·월별 세차비 그래프는 짚으면 값이 보여요.','쇼핑 › 패션 「내 기준 사이즈」의 기준옷을 언제든 바꾸거나 해제할 수 있고, 치수가 있는 보유 옷이 의류군마다 빠짐없이 나와요.','쇼핑 › 패션에 내 기준 사이즈 카드, 새 옷 실측 비교(단면·둘레 자동 환산), 착용감 1탭을 넣었어요. 기존 기록은 그대로예요.','고른 항목은 파란색, 화면 안 탭은 머니트레일·바디처럼 회색 이어붙인 줄로 맞췄어요. 기록과 기능은 그대로예요.','연봉을 돈 메뉴의 다섯 번째 탭으로 옮겼어요.','메뉴를 홈 · 돈 · 관리 · 일상으로 바꾸고, 앱을 새로 열면 늘 홈부터 보여요. 「지금 할 일」은 날짜가 이른 것부터 나와요.','구독에 「결제 확인」·「미결제 확인 필요」 표시가 생겼고, 병원·약국·닥터나우 카드 결제가 의료비에 없으면 홈에서 물어봐요.','피부관리는 오늘 · 일정 · 시술권으로 나눴어요. 인맥·연차·쿠폰은 설정 › 보관한 기록에 그대로 있어요.','건강 › 피부에 「예약 이력」이 생겼어요. 피부과 예약·변경·취소 알림을 최신순으로 보여 줘요(시술 횟수는 그대로).','연차를 숨긴 기기에서는 오늘 일정의 “오늘 연차” 줄도 안 나와요. 설정에서 연차를 켜면 다시 보여요.','메뉴를 오늘 · 돈 · 건강 · 쇼핑 4개로 줄였어요. 도수치료는 의료비 안의 버튼으로, 인맥·연차·가이드·쿠폰은 설정 › 보이는 기능 선택에서 켜요. Claude 확인함은 설정으로 옮겼어요.','앱 아이콘을 파란 고리와 체크 모양으로 바꿨어요.','화면을 새로 정리했어요. 메뉴는 오늘 · 돈 · 건강 · 쇼핑 · 생활 5개, 폰을 펼치면 두 칸으로 보여요. 기록과 계산은 그대로예요.','오늘 화면은 「지금 할 것」부터 보여요. 누르면 그 자리에서 처리하고, 잘못 눌러도 되돌릴 수 있어요.','백업 · 데이터 점검 · 연결 설정 · 다크 모드는 오른쪽 위 설정으로 모았어요. 예전 바이올렛 색은 설정 → 앱 스타일에서 고를 수 있어요.','🏥 통장 입금 캡처를 Claude 채팅에 올리면 의료비 신청이 「입금 확인」으로 바뀌어요. 금액이 안 맞거나 신청을 못 찾으면 넣지 않고 오늘 화면 확인함에 알려 드려요.','💳 해외 카드 문자에서 루피(LKR)와 "10.36(EUR)" 같은 표기도 읽어요.','🤖 Claude가 작업 뒤 "폰에서 확인해 주세요"라고 부탁하던 항목이 이제 오늘 화면 "Claude 확인함" 카드에 모여요. [정상]·[이상해요]를 누르면 다음 백업 때 Claude에게 결과가 전해져요.','📅 캘린더에서 앱이 만든 일정(인맥 예약·연차 알림·알림)을 옮기거나 지우면 앱 기록도 따라 바뀌어요. 오늘 화면에서 무엇이 바뀌었는지 보고 되돌릴 수 있어요.'];
+const APP_RECENT = ['날짜가 없는 멤버십 사용 내역도 잔액에서 빠져요. 한글로 적힌 옷 착용감도 보여요. 시트의 취소한 약속과 총연봉도 앱과 같아졌어요.','PC 크롬 탭에 회색 지구본 대신 마이라이프 아이콘이 나와요.','홈 아이콘을 길게 누르면 의료비 입력·회의비 입력·구매 기록이 나와요. 창과 펼치기가 부드럽게 열리고, 저장·백업이 끝나면 ✓가 떠요.','기록이 조용히 바뀌거나 사라지던 버그 11가지를 고쳤어요(구독 현재 금액, 의료비 묶음 예상액, 피부 시술 회차 등). 화면은 그대로예요.','화면을 열면 큰 숫자가 올라가고 그래프가 그려져요. 가격 추이·월별 세차비 그래프는 짚으면 값이 보여요.','쇼핑 › 패션 「내 기준 사이즈」의 기준옷을 언제든 바꾸거나 해제할 수 있고, 치수가 있는 보유 옷이 의류군마다 빠짐없이 나와요.','쇼핑 › 패션에 내 기준 사이즈 카드, 새 옷 실측 비교(단면·둘레 자동 환산), 착용감 1탭을 넣었어요. 기존 기록은 그대로예요.','고른 항목은 파란색, 화면 안 탭은 머니트레일·바디처럼 회색 이어붙인 줄로 맞췄어요. 기록과 기능은 그대로예요.','연봉을 돈 메뉴의 다섯 번째 탭으로 옮겼어요.','메뉴를 홈 · 돈 · 관리 · 일상으로 바꾸고, 앱을 새로 열면 늘 홈부터 보여요. 「지금 할 일」은 날짜가 이른 것부터 나와요.','구독에 「결제 확인」·「미결제 확인 필요」 표시가 생겼고, 병원·약국·닥터나우 카드 결제가 의료비에 없으면 홈에서 물어봐요.','피부관리는 오늘 · 일정 · 시술권으로 나눴어요. 인맥·연차·쿠폰은 설정 › 보관한 기록에 그대로 있어요.','건강 › 피부에 「예약 이력」이 생겼어요. 피부과 예약·변경·취소 알림을 최신순으로 보여 줘요(시술 횟수는 그대로).','연차를 숨긴 기기에서는 오늘 일정의 “오늘 연차” 줄도 안 나와요. 설정에서 연차를 켜면 다시 보여요.','메뉴를 오늘 · 돈 · 건강 · 쇼핑 4개로 줄였어요. 도수치료는 의료비 안의 버튼으로, 인맥·연차·가이드·쿠폰은 설정 › 보이는 기능 선택에서 켜요. Claude 확인함은 설정으로 옮겼어요.','앱 아이콘을 파란 고리와 체크 모양으로 바꿨어요.','화면을 새로 정리했어요. 메뉴는 오늘 · 돈 · 건강 · 쇼핑 · 생활 5개, 폰을 펼치면 두 칸으로 보여요. 기록과 계산은 그대로예요.','오늘 화면은 「지금 할 것」부터 보여요. 누르면 그 자리에서 처리하고, 잘못 눌러도 되돌릴 수 있어요.','백업 · 데이터 점검 · 연결 설정 · 다크 모드는 오른쪽 위 설정으로 모았어요. 예전 바이올렛 색은 설정 → 앱 스타일에서 고를 수 있어요.','🏥 통장 입금 캡처를 Claude 채팅에 올리면 의료비 신청이 「입금 확인」으로 바뀌어요. 금액이 안 맞거나 신청을 못 찾으면 넣지 않고 오늘 화면 확인함에 알려 드려요.','💳 해외 카드 문자에서 루피(LKR)와 "10.36(EUR)" 같은 표기도 읽어요.','🤖 Claude가 작업 뒤 "폰에서 확인해 주세요"라고 부탁하던 항목이 이제 오늘 화면 "Claude 확인함" 카드에 모여요. [정상]·[이상해요]를 누르면 다음 백업 때 Claude에게 결과가 전해져요.','📅 캘린더에서 앱이 만든 일정(인맥 예약·연차 알림·알림)을 옮기거나 지우면 앱 기록도 따라 바뀌어요. 오늘 화면에서 무엇이 바뀌었는지 보고 되돌릴 수 있어요.'];
 const APP_NAME = '마이라이프';
 const $ = id => document.getElementById(id);
 const PRICE_KEY = 'price_check_app_v2', SHOP_KEY = 'shopping_history_app_v1', NOTIFY_KEY = 'shopping_notify_v1';
@@ -4866,6 +4866,9 @@ function sCatKeep(cat){
   const x = OPT.shopCats.find(y => y.k === cat); if (!x) return 'electronics';
   x.del = false; x.u = nowIso(); optSave(); optApplyAll(); return Shop.CATS[cat] ? cat : 'electronics';
 }
+/* 착용감: 앱은 영문 4단계로 저장하지만 한글로 적혀 들어온 값도 읽음(예전엔 빈칸이 됐음). '오버'는 가장 큰 단계인 '큼'으로 */
+const SH_FIT_ALIAS = { '작음': 'small', '딱맞음': 'ok', '여유': 'loose', '큼': 'big', '오버': 'big' };
+function shFitNorm(v){ const k = String(v == null ? '' : v).replace(/\s/g, ''); return ['small', 'ok', 'loose', 'big'].indexOf(k) >= 0 ? k : (Object.prototype.hasOwnProperty.call(SH_FIT_ALIAS, k) ? SH_FIT_ALIAS[k] : ''); }
 function sNormalize(o){
   o = o && typeof o === 'object' ? o : {};
   const items = (Array.isArray(o.items) ? o.items : []).filter(i => i && i.id && i.item).map(i0 => {
@@ -4873,7 +4876,7 @@ function sNormalize(o){
     b.status = b.status === 'sold' ? 'sold' : 'hold'; b.id = String(b.id); b.u = String(b.u || ''); b.qty = Number(b.qty) || 1; b.b1done = Shop.isDone(b.b1done); b.b2done = Shop.isDone(b.b2done); { const a = Number(b.p1) || 0, c = Number(b.p2) || 0, tot = Number(b.points) || 0; if (b.p1 === undefined || a + c !== tot) { b.p1 = tot; b.p2 = 0; } else { b.p1 = a; b.p2 = c; } }
     b.size = String(b.size == null ? '' : b.size).trim(); b.memo = String(b.memo == null ? '' : b.memo); b.brand = b.cat === 'fashion' && i.brand === undefined ? '8second' : String(b.brand == null ? '' : b.brand).trim();
     b.tName = String(b.tName || '').trim(); b.tAmount = (b.tAmount === '' || b.tAmount == null || !isFinite(Number(b.tAmount))) ? '' : Number(b.tAmount); b.tDate = String(b.tDate || '');
-    b.szId = String(b.szId || ''); b.fit = ['small', 'ok', 'loose', 'big'].indexOf(b.fit) >= 0 ? b.fit : ''; b.photo = typeof b.photo === 'string' && b.photo.indexOf('data:image/') === 0 ? b.photo : ''; return b;
+    b.szId = String(b.szId || ''); b.fit = shFitNorm(b.fit); b.photo = typeof b.photo === 'string' && b.photo.indexOf('data:image/') === 0 ? b.photo : ''; return b;
   });
   return { items, del: cleanDel(o.del) };
 }
@@ -6620,9 +6623,11 @@ const Skin = (() => {
     return { cost, used, pre, total, remain: Math.max(0, total - used), over: Math.max(0, used - total), unit: total > 0 ? Math.round(cost / total) : 0,
       usedCost, remainValue: cost - usedCost, done: total > 0 && used >= total, last: dates.length ? dates[dates.length - 1] : '' };
   }
+  // 사용 내역 날짜는 비어 있거나 '7/16'처럼 연도가 없을 수 있음(적힌 그대로 보관) — 정렬·마지막 사용일에는 온전한 날짜만 씀
+  const useDay = d => /^\d{4}-\d{2}-\d{2}$/.test(String(d || '')) ? String(d) : '';
   // 멤버십 적립금: 잔액 = 적립액 − 사용 합계. 적립액이 결제액보다 크면 그 차이가 추가 적립(bonus)
   function memStats(m, uses){
-    const mine = uses.filter(x => x.memId === m.id), used = mine.reduce((a, x) => a + n(x.amt), 0), credit = n(m.credit), paid = n(m.paid), ds = mine.map(x => x.date).sort();
+    const mine = uses.filter(x => x.memId === m.id), used = mine.reduce((a, x) => a + n(x.amt), 0), credit = n(m.credit), paid = n(m.paid), ds = mine.map(x => useDay(x.date)).filter(Boolean).sort();
     return { paid, credit, bonus: credit - paid, used, balance: credit - used, count: mine.length, last: ds.length ? ds[ds.length - 1] : '' };
   }
   function memSummarize(mems, uses){
@@ -6635,7 +6640,7 @@ const Skin = (() => {
     items.forEach(it => { const t = stats(it, sess); r.cost += t.cost; r.usedCost += t.usedCost; if (t.done) r.done++; else { r.active++; r.remain += t.remain; r.remainValue += t.remainValue; } });
     return r;
   }
-  return { FUNCS, stats, summarize, memStats, memSummarize };
+  return { FUNCS, stats, summarize, memStats, memSummarize, useDay };
 })();
 // </SKINCALC>
 const SKIN_KEY = 'skin_care_v1', SKIN_SEED = { items: [], sessions: [], mems: [], uses: [], del: {} };
@@ -6655,7 +6660,8 @@ function skNorm(o){
   const mems = (Array.isArray(o.mems) ? o.mems : []).filter(m => m && m.id && (String(m.clinic || '').trim() || String(m.name || '').trim())).map(m => ({ id: String(m.id), clinic: String(m.clinic || ''), name: String(m.name || ''),
     date: Calc.validDate(m.date) || '', paid: Number(m.paid) >= 0 && m.paid !== '' && m.paid != null ? Number(m.paid) : 0, credit: Number(m.credit) >= 0 && m.credit !== '' && m.credit != null ? Number(m.credit) : 0, memo: String(m.memo || ''), u: String(m.u || '') }));
   const mids = Object.create(null); mems.forEach(m => { mids[m.id] = true; });
-  const uses = (Array.isArray(o.uses) ? o.uses : []).filter(x => x && x.id && mids[x.memId] && Calc.validDate(x.date)).map(x => ({ id: String(x.id), memId: String(x.memId), date: x.date, memo: String(x.memo || ''), amt: Number(x.amt) >= 0 && x.amt !== '' && x.amt != null ? Number(x.amt) : 0, u: String(x.u || '') }));
+  // 날짜가 없거나 연도가 빠진 내역도 버리지 않음(버리면 잔액이 실제보다 많게 나오고, 백업 때 시트에서도 사라짐)
+  const uses = (Array.isArray(o.uses) ? o.uses : []).filter(x => x && x.id && mids[x.memId]).map(x => ({ id: String(x.id), memId: String(x.memId), date: String(x.date == null ? '' : x.date).trim(), memo: String(x.memo || ''), amt: Number(x.amt) >= 0 && x.amt !== '' && x.amt != null ? Number(x.amt) : 0, u: String(x.u || '') }));
   return { items, sessions, mems, uses, del: cleanDel(o.del) };
 }
 let SK = loadK(SKIN_KEY, SKIN_SEED, skNorm), skEditing = null, skDraft = [], skOpenIds = {}, skFilter = { func: 'all', stat: 'all' };   // 2026-12-29: 새로 열면 늘 전체부터
@@ -6674,12 +6680,12 @@ function renderSkinMem(){
   const box = $('sk-mem-list'); if (!box) return;
   const mems = SK.mems.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
   box.innerHTML = mems.length ? mems.map(m => {
-    const t = Skin.memStats(m, SK.uses), mine = SK.uses.filter(x => x.memId === m.id).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0), pct = t.credit > 0 ? Math.min(100, Math.round(t.used / t.credit * 100)) : 0;
+    const t = Skin.memStats(m, SK.uses), mine = SK.uses.filter(x => x.memId === m.id).sort((a, b) => Skin.useDay(b.date).localeCompare(Skin.useDay(a.date))), pct = t.credit > 0 ? Math.min(100, Math.round(t.used / t.credit * 100)) : 0;
     return '<div class="sk-card sk-mem"><div class="sk-top"><span>' + esc(m.clinic) + (m.name ? ' · ' + esc(m.name) : '') + '</span><span class="sk-badge' + (t.balance > 0 ? ' on' : '') + '">' + (t.balance < 0 ? '적립금 초과' : t.balance === 0 ? '모두 사용' : '잔액 있음') + '</span></div>' +
       '<div class="sk-meta">결제 ' + esc(m.date || '-') + (t.last ? ' · 마지막 사용 ' + esc(t.last) : '') + '</div>' +
       '<div class="skm-bal tabular' + (t.balance < 0 ? ' neg' : '') + '">잔액 ' + won(t.balance) + '</div><div class="pp-prog"><i style="width:' + pct + '%"></i></div>' +
       '<div class="sk-meta">결제 <b>' + won(t.paid) + '</b> · 적립 <b>' + won(t.credit) + '</b>' + (t.bonus > 0 ? ' (+' + won(t.bonus) + ')' : '') + ' · 사용 <b>' + won(t.used) + '</b> (' + t.count + '건)</div>' +
-      (mine.length ? '<details class="skm-hist"><summary>사용 내역 ' + mine.length + '건 보기</summary>' + mine.map(x => '<div class="skm-row"><span class="d">' + esc(x.date) + '</span><span class="m">' + esc(x.memo || '-') + '</span><span class="a">' + won(x.amt) + '</span></div>').join('') + '</details>' : '<div class="sk-meta">아직 사용 내역이 없어요.</div>') +
+      (mine.length ? '<details class="skm-hist"><summary>사용 내역 ' + mine.length + '건 보기</summary>' + mine.map(x => '<div class="skm-row"><span class="d">' + esc(x.date || '날짜 모름') + '</span><span class="m">' + esc(x.memo || '-') + '</span><span class="a">' + won(x.amt) + '</span></div>').join('') + '</details>' : '<div class="sk-meta">아직 사용 내역이 없어요.</div>') +
       (m.memo ? '<div class="sk-meta">' + esc(m.memo) + '</div>' : '') +
       '<div class="pc-row2" style="margin-top:8px"><button type="button" class="pc-btn small primary" data-sk="mem-use" data-id="' + esc(m.id) + '">＋ 사용 추가</button><button type="button" class="pc-btn small" data-sk="mem-edit" data-id="' + esc(m.id) + '">✎ 수정</button></div></div>';
   }).join('') : '<div class="empty">아직 등록된 멤버십이 없어요. “+ 멤버십 추가”로 결제액·적립액을 넣으면 사용할 때마다 잔액이 계산돼요.</div>';
@@ -6689,8 +6695,8 @@ function skmCalcUI(){
   const m = { id: '__d', paid: $('skm-paid').value, credit: $('skm-credit').value }, t = Skin.memStats(m, skmDraft.map(d => ({ memId: '__d', amt: d.amt, date: d.date })));
   $('skm-count').textContent = skmDraft.length ? '(' + skmDraft.length + '건)' : '';
   $('skm-calc').textContent = '적립 ' + won(t.credit) + ' − 사용 ' + won(t.used) + ' = 잔액 ' + won(t.balance) + (t.bonus > 0 ? ' (추가 적립 ' + won(t.bonus) + ')' : '');
-  const sorted = skmDraft.map((d, idx) => ({ d, idx })).sort((a, b) => a.d.date < b.d.date ? -1 : (a.d.date > b.d.date ? 1 : 0));
-  $('skm-uses').innerHTML = sorted.map(x => '<div class="sk-sess"><span class="d">' + esc(x.d.date) + ' · ' + esc(x.d.memo || '-') + '</span><b class="tabular">' + won(x.d.amt) + '</b><button type="button" data-skm="delUse" data-i="' + x.idx + '" aria-label="이 사용 내역 삭제">✕</button></div>').join('') || '<p class="pc-hint" style="margin:0">아직 사용 내역이 없어요.</p>';
+  const sorted = skmDraft.map((d, idx) => ({ d, idx })).sort((a, b) => Skin.useDay(a.d.date).localeCompare(Skin.useDay(b.d.date)));
+  $('skm-uses').innerHTML = sorted.map(x => '<div class="sk-sess"><span class="d">' + esc(x.d.date || '날짜 모름') + ' · ' + esc(x.d.memo || '-') + '</span><b class="tabular">' + won(x.d.amt) + '</b><button type="button" data-skm="delUse" data-i="' + x.idx + '" aria-label="이 사용 내역 삭제">✕</button></div>').join('') || '<p class="pc-hint" style="margin:0">아직 사용 내역이 없어요.</p>';
 }
 function openMem(id, focusUse){
   const m = id ? SK.mems.find(x => x.id === id) : null; if (id && !m) return;
@@ -8668,6 +8674,7 @@ window.AppExtras = {
       S = pNormalize({ items: mi.items, records: mr.items, del: mi.del }); pSave(); ch = true;
     }
     if (ok('shopping')) {
+      Cyc.fill(SH.items, json.shopping.items, ['fit']);   // 한글 착용감을 빈칸으로 받아 둔 기기도 같은 수정 시각이면 다시 채움
       const r = json.shopping, m = Shop.mergeById(SH.items, r.items, SH.del, cleanDel(r.del));
       SH = sNormalize({ items: m.items, del: m.del }); sSave(); ch = true;
     }
