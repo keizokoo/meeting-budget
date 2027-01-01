@@ -1041,4 +1041,42 @@ try {
   }, { waitMs: 300 });
 } catch (e) { results.push({ name: '홈 아이콘 메뉴·움직임 시험 실행', ok: false, expected: '실행됨', actual: String(e && e.message || e).slice(0, 300) }); }
 
+/* ===== [2027-01-02] 앱·시트 숫자 맞추기(앱 2027-01-02-a / Code.gs v48): 같은 가짜 기록을 앱과 서버 표에 함께 넣어 대조 =====
+   손계산 — 멤버십 1: 적립 120,000 − (30,000 + 20,000(날짜 없음) + 15,000('7/16')) = 55,000 / 멤버십 2: 50,000 − 60,000 = −10,000
+   총연봉 — 2026: 50,000,000 + 3,000,000 + 2,000,000 + (1,000,000 + 500,000 + 700,000 + 300,000 + 250,000 = 2,750,000) = 57,750,000 / 2025: 40,000,000 그대로 / 2024: 연봉 없음 = 빈칸 */
+try {
+  const U = '2027-01-01T00:00:00.000Z';
+  const skin = { items: [], sessions: [], del: {}, mems: [{ id: 'm1', clinic: '가짜피부과', paid: 100000, credit: 120000, date: '2027-02-01', u: U }, { id: 'm2', clinic: '가짜의원', paid: 50000, credit: 50000, date: '2027-01-01', u: U }],
+    uses: [{ id: 'u1', memId: 'm1', date: '2027-02-10', memo: '', amt: 30000, u: U }, { id: 'u2', memId: 'm1', date: '', memo: '', amt: 20000, u: U }, { id: 'u3', memId: 'm1', date: '7/16', memo: '', amt: 15000, u: U }, { id: 'u4', memId: 'm2', date: '', memo: '', amt: 60000, u: U }] };
+  const pay = { items: [{ id: 'y1', year: 2026, salary: 5000, bonus: 3000000, opi: 2000000, tai1: 1000000, tai2: 500000, scap: 700000, scap2: 300000, xb: 250000, u: U }, { id: 'y2', year: 2025, salary: 4000, u: U }, { id: 'y3', year: 2024, salary: 0, bonus: 1000000, u: U }], del: {} };
+  const people = { people: [{ id: 'p1', name: '가짜1', group: '' }, { id: 'p2', name: '가짜2', group: '' }], clubs: [], meets: [{ id: 'a', date: '2027-01-10', pids: ['p1'], st: 'done' }, { id: 'b', date: '2027-01-20', pids: ['p1', 'p2'], st: 'cancel' }, { id: 'c', date: '2099-01-01', pids: ['p1'], st: 'cancel' }, { id: 'd', date: '2099-02-01', pids: ['p2'], st: 'plan' }] };
+  const out = {}, sheet = n => ({ clearContents() {}, getRange: () => ({ setValues(v) { out[n] = v; } }) });
+  const G = loadGas('gas/Code.gs', { Utilities: { formatDate: () => '2027-03-10' } });
+  G.writeReadable_({ getSheetByName: sheet, insertSheet: sheet }, { skin, pay, people });
+  const T = (n, cols) => out[n].slice(1).map(r => cols.map(c => r[c]));
+  add('서버 표: 멤버십 잔액은 날짜 없는 사용까지, 마지막 사용은 온전한 날짜만', [[65000, 55000, 3, '2027-02-10'], [60000, -10000, 1, '']], T('피부관리_멤버십', [5, 6, 7, 8]));
+  add("서버 표: 연도 없는 사용일은 글자 그대로('7/16이 올해 날짜로 바뀌지 않게)", ['', "'7/16", '2027-02-10', ''], T('피부관리_멤버십_사용내역', [0]).flat());
+  add('서버 표: 취소한 약속은 취소로, 마지막 만남·다음 예약에서 빠짐', [[['가짜1', '2027-01-10', ''], ['가짜2', '', '2099-02-01']], ['예약', '취소', '취소', '완료']], [T('인맥_사람', [0, 3, 4]), T('인맥_이력', [2]).flat()]);
+  add('서버 표: 총연봉 = 연봉+성과급+OPI+목표인센티브·샐러리캡·추가상여(손계산)', [[2026, 57750000, 2750000], [2025, 40000000, ''], [2024, '', '']], T('연봉이력', [0, 10, 12]));
+  const Pay = vm.runInNewContext(readFileSync('index.html', 'utf8').match(/\/\/ <PAYCALC>([\s\S]*?)\/\/ <\/PAYCALC>/)[1] + ';Pay');
+  add('총연봉: 앱과 서버 표가 같음', T('연봉이력', [0, 10]), Pay.rows(pay.items).map(x => [x.year, x.total ?? '']).reverse());
+  await withApp('index.html', async (page, errs) => {
+    const shop = (id, fit, u = U) => ({ id, cat: 'fashion', brand: '가짜', item: '가짜 옷 ' + id, size: 'M', purchaseDate: '2027-01-01', fit, u });
+    await page.evaluate(x => { localStorage.setItem('shopping_history_app_v1', JSON.stringify({ items: x, del: {} })); }, [shop('s1', ''), shop('s7', '', '2027-02-01T00:00:00.000Z')]);   // s1 = 예전 앱이 빈칸으로 받아 둔 옷, s7 = 이 기기에서 나중에 착용감을 지운 옷
+    await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(500);
+    const r = await page.evaluate(async ({ skin, items }) => {
+      const E = window.AppExtras; E.importSync({ skin, shopping: { items, del: {} } }); const ex = E.exportSync();
+      document.getElementById('modeSkin').click(); await new Promise(f => setTimeout(f, 300));
+      const box = document.getElementById('sk-mem-list'); box.querySelector('[data-sk="mem-edit"][data-id="m1"]').click(); const q = x => document.querySelector(x);
+      const calc = document.getElementById('skm-calc').textContent; q('#skm-dlg [data-skm="save"]').click();
+      return { uses: ex.skin.uses.map(x => [x.id, x.date, x.amt]), bal: [...box.querySelectorAll('.skm-bal')].map(x => x.textContent), d: [...box.querySelector('.skm-hist').querySelectorAll('.d')].map(x => x.textContent), last: box.querySelector('.sk-meta').textContent, calc, after: E.exportSync().skin.uses.map(x => x.date),
+        fit: ex.shopping.items.map(x => x.id + ':' + x.fit).sort() };
+    }, { skin, items: [shop('s1', '여유'), shop('s2', '작음'), shop('s3', '딱 맞음'), shop('s4', '큼'), shop('s5', '오버'), shop('s6', 'loose'), shop('s7', '여유'), shop('s8', '모르는말')] });
+    add('앱 멤버십: 날짜 없거나 연도 없는 사용 내역도 적힌 그대로 남음(저장 창을 거쳐도)', [[['u1', '2027-02-10', 30000], ['u2', '', 20000], ['u3', '7/16', 15000], ['u4', '', 60000]], ['2027-02-10', '', '7/16', '']], [r.uses, r.after]);
+    add('앱 멤버십 화면: 잔액 55,000원·−10,000원(손계산), 날짜 없으면 "날짜 모름"', [[55000, 10000], ['2027-02-10', '날짜 모름', '7/16'], true, true], [r.bal.map(x => Number(x.replace(/[^0-9]/g, ''))), r.d, /마지막 사용 2027-02-10$/.test(r.last), r.calc.includes('55,000')]);
+    add('앱 착용감: 한글 값도 읽고, 빈칸으로 받아 둔 옷은 다시 채우고, 나중에 직접 지운 것은 그대로', ['s1:loose', 's2:small', 's3:ok', 's4:big', 's5:big', 's6:loose', 's7:', 's8:'], r.fit);
+    add('앱·시트 숫자 맞추기 시험 중 화면 오류 없음', [], errs);
+  });
+} catch (e) { results.push({ name: '앱·시트 숫자 맞추기 시험 실행', ok: false, expected: '실행됨', actual: String(e && e.message || e).slice(0, 300) }); }
+
 report(results);
