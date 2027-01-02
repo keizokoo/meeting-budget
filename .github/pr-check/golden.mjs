@@ -1079,4 +1079,43 @@ try {
   });
 } catch (e) { results.push({ name: '앱·시트 숫자 맞추기 시험 실행', ok: false, expected: '실행됨', actual: String(e && e.message || e).slice(0, 300) }); }
 
+/* ===== [2027-01-02] 내 정보 — 가짜 값만. 가림·복사, 홈에는 "내 정보 만료 D-n"만, 서버 표·캘린더·검색에 값 없음, 두 기기 병합, 옛 앱이 기억한 저장 번호 =====
+   손계산: 기준일 2027-01-02 → 2027-02-01은 30일(표시), 2027-02-02는 31일(숨김), 2027-01-02는 D-day, 2026-12-31은 D+2 */
+try {
+  const I = vm.runInNewContext(readFileSync('index.html', 'utf8').match(/\/\/ <INFOCALC>([\s\S]*?)\/\/ <\/INFOCALC>/)[1] + ';InfoCalc');
+  add('내 정보 만료: 30일 전부터(지난 것 포함), 같은 날은 한 줄', [['2026-12-31', 'D+2'], ['2027-01-02', 'D-day'], ['2027-02-01', 'D-30']],
+    I.due([{ exp: '2027-02-02' }, { exp: '2027-02-01' }, { exp: '2027-02-01' }, { exp: '2027-01-02' }, { exp: '2026-12-31' }, { exp: '' }], '2027-01-02').map(x => [x.exp, I.label(x.n)]));
+  const VAL = 'FAKE-VALUE-7788', NAME = '가짜여권', out = {}, sheet = n => ({ clearContents() {}, getRange: () => ({ setValues(v) { out[n] = v; } }) });
+  loadGas('gas/Code.gs', { Utilities: { formatDate: () => '2027-01-02' } }).writeReadable_({ getSheetByName: sheet, insertSheet: sheet }, { myinfo: { items: [{ id: 'i1', name: NAME, value: VAL, exp: '2027-01-10', memo: '', u: '' }], del: {} } });
+  add('내 정보: 서버 읽기용 표에 이름·값이 안 들어감', [false, false], [JSON.stringify(out).includes(VAL), JSON.stringify(out).includes(NAME)]);
+  await withApp('index.html', async (page0) => {
+    const browser = page0.context().browser(), srv = fakeServer(Object.assign(baseData(), { _rev: 'r0' }));
+    const A = await device(browser, srv, 'A', baseData()), B = await device(browser, srv, 'B', baseData());
+    await A.page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: { writeText: v => { window.__clip = v; return Promise.resolve(); } }, configurable: true }));   // 시험 주소(http)에는 복사 기능이 없어 대역을 씀
+    const d = await A.page.evaluate(() => { const x = new Date(Date.now() + 10 * 86400000); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); });
+    await A.page.click('.grpbtn[data-grp="health"]'); await A.page.click('#modeInfo'); await A.page.click('[data-in="add"]');
+    await A.page.fill('#in-f-name', NAME); await A.page.fill('#in-f-value', VAL); await A.page.fill('#in-f-exp', d); await A.page.click('#in-dlg [data-in="d-save"]');
+    const list = () => A.page.locator('#in-list').innerText();
+    const masked = await list(); await A.page.click('[data-in="show"]'); const shown = await list();
+    await A.page.click('[data-in="copy"]'); const clip = await A.page.evaluate(() => window.__clip);
+    await A.page.click('.grpbtn[data-grp="home"]'); const home = await A.page.locator('#td-body').innerText();
+    await A.page.click('.grpbtn[data-grp="health"]'); await A.page.click('#modeInfo'); const again = await list();
+    add('내 정보 화면: 기본 가림 → 보기 → 복사, 화면을 옮기면 다시 가림', [false, true, true, VAL, false], [masked.includes(VAL), masked.includes('••••'), shown.includes(VAL), clip, again.includes(VAL)]);
+    add('홈: "내 정보 만료 D-10"만 보이고 이름·값·날짜 없음', [true, false, false, false], [home.includes('내 정보 만료 D-10'), home.includes(NAME), home.includes(VAL), home.includes(d.slice(5).replace('-', '/'))]);
+    await A.sync(); await B.sync();
+    const got = () => B.page.evaluate(() => JSON.parse(localStorage.getItem('my_info_v1') || '{}').items.map(x => x.name + '=' + x.value));
+    add('내 정보: 다른 기기에 병합, 캘린더로 보내는 목록(_agenda)에는 없음', [[NAME + '=' + VAL], false], [await got(), JSON.stringify(JSON.parse(srv.raw)._agenda || null).includes(NAME)]);
+    // 옛 앱이 이 저장 번호를 "최신"으로 기억해 둔 기기(표시 set 없음) → 업데이트 뒤 전체를 다시 받아야 지우지 않음
+    await B.page.evaluate(() => { const v = JSON.parse(localStorage.getItem('srv_ver_v1')); delete v.set; localStorage.setItem('srv_ver_v1', JSON.stringify(v)); localStorage.removeItem('my_info_v1'); });
+    await B.page.reload({ waitUntil: 'load' }); await B.page.waitForTimeout(2500); await B.sync();
+    add('내 정보: 옛 앱 때 기억한 저장 번호는 버리고 다시 받음(시트 값 유지)', [['i'], [NAME + '=' + VAL]], [srv.ids('myinfo').map(() => 'i'), await got()]);
+    await A.page.click('[data-in="edit"]'); A.page.once('dialog', x => x.accept()); await A.page.click('#in-d-delete'); await A.sync(); await B.sync();
+    add('내 정보: 삭제가 다른 기기에도 반영되고 되살아나지 않음', [[], []], [srv.ids('myinfo'), await got()]);
+    const off = await A.page.evaluate(() => { const c = document.getElementById('nav-info'); c.checked = false; c.dispatchEvent(new Event('change')); const r = [!!document.getElementById('modeInfo'), document.getElementById('infoView').hidden]; c.checked = true; c.dispatchEvent(new Event('change')); return r.concat(!!document.getElementById('modeInfo')); });
+    add('내 정보: 설정에서 끄면 메뉴·화면이 빠지고 켜면 돌아옴', [false, true, true], off);
+    add('내 정보 시험 중 화면 오류 없음', [], [...A.errs, ...B.errs]);
+    await A.ctx.close(); await B.ctx.close();
+  });
+} catch (e) { results.push({ name: '내 정보 시험 실행', ok: false, expected: '실행됨', actual: String(e && e.message || e).slice(0, 300) }); }
+
 report(results);

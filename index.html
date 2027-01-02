@@ -787,10 +787,10 @@ try{ var __st = localStorage.getItem('mylife_style_v1'); var __mv = { blue:'ocea
   .py-row{ padding:11px 2px; border-bottom:1px solid var(--line); cursor:pointer; } .py-row:hover{ background:var(--pc-soft); }
   .py-top{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; } .py-top b{ font-size:15px; } .py-top span{ font-size:12.5px; color:var(--ink2); } .py-top .py-sal{ margin-left:auto; font-size:15px; font-weight:800; color:var(--ink); font-variant-numeric:tabular-nums; }
   .py-sub{ font-size:12px; color:var(--ink2); margin-top:3px; line-height:1.5; } .py-sub .tag{ display:inline-block; font-weight:800; border:1px solid var(--line2); border-radius:999px; padding:0 7px; margin-right:5px; color:var(--ink); }
-  #mp-dlg, #gd-dlg, #py-dlg{ border:1px solid var(--line); border-radius:12px; padding:18px; width:min(94vw,480px); max-height:92vh; overflow-y:auto; background:var(--surface); color:var(--ink); }
-  #mp-dlg::backdrop, #gd-dlg::backdrop, #py-dlg::backdrop{ background:var(--backdrop); }
-  #mp-dlg h3, #gd-dlg h3, #py-dlg h3{ margin:0 0 4px; font-size:16px; }
-  #mp-dlg .pc-f input, #mp-dlg .pc-f select, #cl-dlg .pc-f select, #mp-frow .pc-f select, #gd-dlg .pc-f input, #gd-dlg .pc-f select, #gd-dlg .pc-f textarea, #py-dlg .pc-f input{ font:inherit; font-size:15px; color:var(--ink); background:var(--surface); border:1px solid var(--line2); border-radius:8px; padding:10px 11px; width:100%; min-height:42px; }
+  #mp-dlg, #gd-dlg, #py-dlg, #in-dlg{ border:1px solid var(--line); border-radius:12px; padding:18px; width:min(94vw,480px); max-height:92vh; overflow-y:auto; background:var(--surface); color:var(--ink); }
+  #mp-dlg::backdrop, #gd-dlg::backdrop, #py-dlg::backdrop, #in-dlg::backdrop{ background:var(--backdrop); }
+  #mp-dlg h3, #gd-dlg h3, #py-dlg h3, #in-dlg h3{ margin:0 0 4px; font-size:16px; }
+  #mp-dlg .pc-f input, #mp-dlg .pc-f select, #cl-dlg .pc-f select, #mp-frow .pc-f select, #gd-dlg .pc-f input, #gd-dlg .pc-f select, #gd-dlg .pc-f textarea, #py-dlg .pc-f input, #in-dlg .pc-f input, #in-dlg .pc-f textarea{ font:inherit; font-size:15px; color:var(--ink); background:var(--surface); border:1px solid var(--line2); border-radius:8px; padding:10px 11px; width:100%; min-height:42px; }
   #gd-dlg .pc-f textarea{ min-height:180px; line-height:1.6; resize:vertical; }
   #gd-dlg .pc-f textarea#gd-f-hl{ min-height:68px; }
   .gd-tx p{ margin:0 0 10px; font-size:15px; line-height:1.85; } .gd-tx .gd-q{ border-left:4px solid var(--accent); padding:2px 0 2px 12px; margin:16px 0; font-weight:800; font-size:16px; line-height:1.6; }
@@ -1120,6 +1120,15 @@ circle.mv-on{ r:7px; } .cr-months>div.mv-on i{ filter:brightness(1.25); }
 .ux-scfg select{ border:1px solid var(--line2); border-radius:8px; padding:8px 10px; font-size:12.5px; background:var(--bg); color:var(--ink); } .ux-scfg .toolbtn{ display:flex; }
 .ux-scfg .note{ font-size:12px; color:var(--ink3); line-height:1.6; }
 .drawer #ux-set [data-hold] .block{ margin-bottom:14px; } .drawer #ux-set [data-hold] .fieldrow label{ display:block; margin-bottom:5px; } .drawer #ux-set .dsec{ margin-top:22px; }
+/* 내 정보 */
+.in-row{ border:1px solid var(--line); border-radius:12px; background:var(--surface); padding:12px; margin-bottom:8px; }
+.in-top{ display:flex; justify-content:space-between; gap:8px; align-items:baseline; }
+.in-top b{ min-width:0; overflow-wrap:anywhere; }
+.in-top span{ flex:none; font-size:12px; color:var(--muted); }
+.in-val{ margin:6px 0; font-size:16px; overflow-wrap:anywhere; white-space:pre-wrap; }
+.in-memo{ margin:0 0 6px; font-size:13px; color:var(--muted); overflow-wrap:anywhere; white-space:pre-wrap; }
+.in-acts{ display:flex; gap:6px; flex-wrap:wrap; }
+.in-masked{ -webkit-text-security:disc; }
 </style>
 </head>
 <body>
@@ -1620,6 +1629,16 @@ circle.mv-on{ r:7px; } .cr-months>div.mv-on i{ filter:brightness(1.25); }
 </div>
 
 <!-- ===== [신규] 가이드(골프 · 피부 루틴 등) ===== -->
+<!-- ===== 내 정보 (2027-01-02) ===== -->
+<div id="infoView" hidden>
+ <div class="pc-wrap">
+  <div class="sectionhead"><h3>내 정보</h3><span class="sh-hbtns"><button type="button" class="pc-btn small primary" data-in="add">+ 추가</button></span></div>
+  <div id="in-list"></div>
+  <p class="pc-sync" id="in-sync"></p>
+  <p class="pc-hint">값은 가려 두었다가 [보기]를 눌렀을 때만 보여요. 암호화하지 않아 시트 백업 원본과 백업 파일에는 글자 그대로 저장돼요.</p>
+ </div>
+</div>
+
 <div id="guideView" hidden>
  <div class="pc-wrap">
   <div class="sectionhead"><h3>가이드</h3><button class="pc-btn small primary" data-gd="add">+ 카드 추가</button></div>
@@ -1849,6 +1868,17 @@ circle.mv-on{ r:7px; } .cr-months>div.mv-on i{ filter:brightness(1.25); }
   <label class="pc-f">홈에 보일 한 줄 (비워 두면 안 보여요 · 둘째 줄은 작은 글씨)<textarea id="gd-f-hl" placeholder="예: 오늘도 천천히, 꾸준히."></textarea></label>
   <div class="pc-row2" style="margin-top:14px"><button class="pc-btn" data-gd="d-cancel">취소</button><button class="pc-btn primary" data-gd="d-save">저장</button></div>
   <button id="gd-d-delete" class="pc-btn danger wide" data-gd="d-delete">이 카드 삭제</button>
+</dialog>
+
+<dialog id="in-dlg">
+  <h3 id="in-d-title">내 정보</h3>
+  <label class="pc-f">이름<input id="in-f-name" type="text" autocomplete="off" placeholder="예: 통관번호"></label>
+  <label class="pc-f">값<input id="in-f-value" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+  <label class="nv-fab"><input type="checkbox" id="in-f-show"> 값 보기</label>
+  <label class="pc-f">만료일(선택)<input id="in-f-exp" type="date"></label>
+  <label class="pc-f">메모(선택)<textarea id="in-f-memo" class="ml" rows="3"></textarea></label>
+  <div class="pc-row2" style="margin-top:14px"><button type="button" class="pc-btn" data-in="d-cancel">취소</button><button type="button" class="pc-btn primary" data-in="d-save">저장</button></div>
+  <button type="button" id="in-d-delete" class="pc-btn danger wide" data-in="d-delete">이 항목 삭제</button>
 </dialog>
 
 <dialog id="py-dlg">
@@ -2490,6 +2520,10 @@ circle.mv-on{ r:7px; } .cr-months>div.mv-on i{ filter:brightness(1.25); }
       <h4>빠른 가이드</h4>
       <label class="nv-fab"><input type="checkbox" id="nav-fab"> 빠른 가이드 버튼을 모든 화면 오른쪽 아래에 보이기 (홈에서는 “가이드” 줄에서 바로 열려요)</label>
     </div>
+    <div class="block">
+      <h4>내 정보</h4>
+      <label class="nv-fab"><input type="checkbox" id="nav-info"> 관리에 「내 정보」 탭 보이기 (끄면 홈의 만료 줄도 빠지고, 적어 둔 내용은 그대로예요)</label>
+    </div>
       </div>
       <div data-hold="rm">
     <div class="block">
@@ -2592,7 +2626,7 @@ circle.mv-on{ r:7px; } .cr-months>div.mv-on i{ filter:brightness(1.25); }
    화면마다 삭제 코드가 달라(60여 곳) 저장 직전·직후를 비교하는 방식으로 한 곳에서 잡는다. 저장 자체는 절대 막지 않는다. */
 (function(){
   var TRASH_KEY = 'trash_v1', KEEP_MS = 30 * 86400000, MAX = 300, BIG = 30000;
-  var WATCH = { shopping_history_app_v1:'소비', meeting_budget_app_v1:'회의비', price_check_app_v2:'가격체크', people_v1:'인맥', skin_care_v1:'피부관리', manual_care_v1:'도수치료', gift_ledger_v1:'경조사', leave_v1:'연차', medical_exp_v1:'의료비', subscriptions_v1:'구독·보험', car_mgmt_v1:'내 차', golf_history_v1:'골프', size_chart_v1:'치수표', guide_v1:'가이드', salary_hist_v1:'연봉', reminders_v1:'알림', coupons_app_v1:'쿠폰', card_perf_v1:'카드', confirm_items_v1:'Claude 확인함' };
+  var WATCH = { shopping_history_app_v1:'소비', meeting_budget_app_v1:'회의비', price_check_app_v2:'가격체크', people_v1:'인맥', skin_care_v1:'피부관리', manual_care_v1:'도수치료', gift_ledger_v1:'경조사', leave_v1:'연차', medical_exp_v1:'의료비', subscriptions_v1:'구독·보험', car_mgmt_v1:'내 차', golf_history_v1:'골프', size_chart_v1:'치수표', guide_v1:'가이드', salary_hist_v1:'연봉', reminders_v1:'알림', coupons_app_v1:'쿠폰', card_perf_v1:'카드', confirm_items_v1:'Claude 확인함', my_info_v1:'내 정보' };
   var prev = {}, paused = false, rawSet = Storage.prototype.setItem;
   function index(obj){
     var o = {}; if(!obj || typeof obj !== 'object') return o;
@@ -3358,9 +3392,10 @@ circle.mv-on{ r:7px; } .cr-months>div.mv-on i{ filter:brightness(1.25); }
   // [2026-12-03 B3] 가벼운 확인: 서버(code.gs v29+)가 저장할 때마다 바꾸는 "저장 번호"만 먼저 물어보고,
   // 지난번 받기·저장 이후 그대로면 사진 포함 전체(1MB 안팎) 받기를 건너뜀. 번호를 모르거나 옛 서버면 예전처럼 전체 받기.
   const SRV_VER_KEY = 'srv_ver_v1';
+  const SYNC_SET = 'myinfo';   // 백업 묶음이 늘면 이 값을 바꿈 → 옛 앱 때 기억한 저장 번호는 버리고 전체를 다시 받아 합침(안 받으면 새 묶음을 빈 채로 덮어씀)
   function srvMetaOk_(){ const i = srvInfoGet(), m = /^v(\d+)/.exec(String((i && i.v) || '')); return !!(m && Number(m[1]) >= 29); }
-  function lastVerGet(){ try{ const o = JSON.parse(localStorage.getItem(SRV_VER_KEY) || 'null'); return (o && o.ver && o.url === data.settings.sheetUrl) ? o : null; }catch(e){ return null; } }
-  function lastVerSet(ver, inbox, flen){ try{ if(!ver) localStorage.removeItem(SRV_VER_KEY); else localStorage.setItem(SRV_VER_KEY, JSON.stringify({ url: data.settings.sheetUrl, ver: String(ver), inbox: String(inbox || ''), flen: Number(flen) || 0, at: Date.now() })); }catch(e){} }   // flen = 사진까지 채운 전체 글자 수("크게 줄었는지" 점검용, N4)
+  function lastVerGet(){ try{ const o = JSON.parse(localStorage.getItem(SRV_VER_KEY) || 'null'); return (o && o.ver && o.url === data.settings.sheetUrl && o.set === SYNC_SET) ? o : null; }catch(e){ return null; } }
+  function lastVerSet(ver, inbox, flen){ try{ if(!ver) localStorage.removeItem(SRV_VER_KEY); else localStorage.setItem(SRV_VER_KEY, JSON.stringify({ url: data.settings.sheetUrl, set: SYNC_SET, ver: String(ver), inbox: String(inbox || ''), flen: Number(flen) || 0, at: Date.now() })); }catch(e){} }   // flen = 사진까지 채운 전체 글자 수("크게 줄었는지" 점검용, N4)
   async function fetchMeta(url){
     const res = await fetchT(url + (url.indexOf('?') >= 0 ? '&' : '?') + 'action=meta&dev=' + encodeURIComponent(devName_()) + '&dirty=' + encodeURIComponent(isDirty() ? dirtySince() : '') + '&t=' + Date.now(), { method:'GET', cache:'no-store' }, 15000);   // [B7] 기기 이름·못 올린 변경 시각을 알려 서버가 "백업 끊김"을 감시(GitHub 자동 점검이 매일 확인)
     let j = null; try{ j = JSON.parse(await res.text()); }catch(e){ return null; }
@@ -4516,9 +4551,9 @@ document.addEventListener('click', e => {   // 메모: 2줄로 줄여 보이다�
   const m = e.target.closest && e.target.closest('.mx'); if (!m) return;
   if (m.classList.contains('open') || m.scrollHeight > m.clientHeight + 1) { m.classList.toggle('open'); e.stopPropagation(); e.preventDefault(); }
 }, true);
-const APP_BUILD_VERSION = '2027-01-02-b (설정 정리, Code.gs v48 그대로)';
+const APP_BUILD_VERSION = '2027-01-02-c (내 정보 탭, Code.gs v48 그대로)';
 window.APP_BUILD_VERSION = APP_BUILD_VERSION;
-const APP_RECENT = ['설정이 5묶음으로 줄었어요(백업·복원 / 화면·알림·분류 / 연결 / 점검·문제 해결 / 보관한 기록). 자동 백업은 한 줄로 고르고, 월 예산·카드 구분·구독·쇼핑 알림·내 차·연봉 설정은 각 화면 아래 「⚙ 설정」으로 옮겼어요. 기록과 저장은 그대로예요.','날짜가 없는 멤버십 사용 내역도 잔액에서 빠져요. 한글로 적힌 옷 착용감도 보여요. 시트의 취소한 약속과 총연봉도 앱과 같아졌어요.','PC 크롬 탭에 회색 지구본 대신 마이라이프 아이콘이 나와요.','홈 아이콘을 길게 누르면 의료비 입력·회의비 입력·구매 기록이 나와요. 창과 펼치기가 부드럽게 열리고, 저장·백업이 끝나면 ✓가 떠요.','기록이 조용히 바뀌거나 사라지던 버그 11가지를 고쳤어요(구독 현재 금액, 의료비 묶음 예상액, 피부 시술 회차 등). 화면은 그대로예요.','화면을 열면 큰 숫자가 올라가고 그래프가 그려져요. 가격 추이·월별 세차비 그래프는 짚으면 값이 보여요.','쇼핑 › 패션 「내 기준 사이즈」의 기준옷을 언제든 바꾸거나 해제할 수 있고, 치수가 있는 보유 옷이 의류군마다 빠짐없이 나와요.','쇼핑 › 패션에 내 기준 사이즈 카드, 새 옷 실측 비교(단면·둘레 자동 환산), 착용감 1탭을 넣었어요. 기존 기록은 그대로예요.','고른 항목은 파란색, 화면 안 탭은 머니트레일·바디처럼 회색 이어붙인 줄로 맞췄어요. 기록과 기능은 그대로예요.','연봉을 돈 메뉴의 다섯 번째 탭으로 옮겼어요.','메뉴를 홈 · 돈 · 관리 · 일상으로 바꾸고, 앱을 새로 열면 늘 홈부터 보여요. 「지금 할 일」은 날짜가 이른 것부터 나와요.','구독에 「결제 확인」·「미결제 확인 필요」 표시가 생겼고, 병원·약국·닥터나우 카드 결제가 의료비에 없으면 홈에서 물어봐요.','피부관리는 오늘 · 일정 · 시술권으로 나눴어요. 인맥·연차·쿠폰은 설정 › 보관한 기록에 그대로 있어요.','건강 › 피부에 「예약 이력」이 생겼어요. 피부과 예약·변경·취소 알림을 최신순으로 보여 줘요(시술 횟수는 그대로).','연차를 숨긴 기기에서는 오늘 일정의 “오늘 연차” 줄도 안 나와요. 설정에서 연차를 켜면 다시 보여요.','메뉴를 오늘 · 돈 · 건강 · 쇼핑 4개로 줄였어요. 도수치료는 의료비 안의 버튼으로, 인맥·연차·가이드·쿠폰은 설정 › 보이는 기능 선택에서 켜요. Claude 확인함은 설정으로 옮겼어요.','앱 아이콘을 파란 고리와 체크 모양으로 바꿨어요.','화면을 새로 정리했어요. 메뉴는 오늘 · 돈 · 건강 · 쇼핑 · 생활 5개, 폰을 펼치면 두 칸으로 보여요. 기록과 계산은 그대로예요.','오늘 화면은 「지금 할 것」부터 보여요. 누르면 그 자리에서 처리하고, 잘못 눌러도 되돌릴 수 있어요.','백업 · 데이터 점검 · 연결 설정 · 다크 모드는 오른쪽 위 설정으로 모았어요. 예전 바이올렛 색은 설정 → 앱 스타일에서 고를 수 있어요.','🏥 통장 입금 캡처를 Claude 채팅에 올리면 의료비 신청이 「입금 확인」으로 바뀌어요. 금액이 안 맞거나 신청을 못 찾으면 넣지 않고 오늘 화면 확인함에 알려 드려요.','💳 해외 카드 문자에서 루피(LKR)와 "10.36(EUR)" 같은 표기도 읽어요.','🤖 Claude가 작업 뒤 "폰에서 확인해 주세요"라고 부탁하던 항목이 이제 오늘 화면 "Claude 확인함" 카드에 모여요. [정상]·[이상해요]를 누르면 다음 백업 때 Claude에게 결과가 전해져요.','📅 캘린더에서 앱이 만든 일정(인맥 예약·연차 알림·알림)을 옮기거나 지우면 앱 기록도 따라 바뀌어요. 오늘 화면에서 무엇이 바뀌었는지 보고 되돌릴 수 있어요.'];
+const APP_RECENT = ['관리에 「내 정보」 탭이 생겼어요. 값은 가려 두고 눌러서 보거나 복사해요. 만료 30일 전부터 홈에는 "내 정보 만료 D-n"만 보여요.', '설정이 5묶음으로 줄었어요(백업·복원 / 화면·알림·분류 / 연결 / 점검·문제 해결 / 보관한 기록). 자동 백업은 한 줄로 고르고, 월 예산·카드 구분·구독·쇼핑 알림·내 차·연봉 설정은 각 화면 아래 「⚙ 설정」으로 옮겼어요. 기록과 저장은 그대로예요.','날짜가 없는 멤버십 사용 내역도 잔액에서 빠져요. 한글로 적힌 옷 착용감도 보여요. 시트의 취소한 약속과 총연봉도 앱과 같아졌어요.','PC 크롬 탭에 회색 지구본 대신 마이라이프 아이콘이 나와요.','홈 아이콘을 길게 누르면 의료비 입력·회의비 입력·구매 기록이 나와요. 창과 펼치기가 부드럽게 열리고, 저장·백업이 끝나면 ✓가 떠요.','기록이 조용히 바뀌거나 사라지던 버그 11가지를 고쳤어요(구독 현재 금액, 의료비 묶음 예상액, 피부 시술 회차 등). 화면은 그대로예요.','화면을 열면 큰 숫자가 올라가고 그래프가 그려져요. 가격 추이·월별 세차비 그래프는 짚으면 값이 보여요.','쇼핑 › 패션 「내 기준 사이즈」의 기준옷을 언제든 바꾸거나 해제할 수 있고, 치수가 있는 보유 옷이 의류군마다 빠짐없이 나와요.','쇼핑 › 패션에 내 기준 사이즈 카드, 새 옷 실측 비교(단면·둘레 자동 환산), 착용감 1탭을 넣었어요. 기존 기록은 그대로예요.','고른 항목은 파란색, 화면 안 탭은 머니트레일·바디처럼 회색 이어붙인 줄로 맞췄어요. 기록과 기능은 그대로예요.','연봉을 돈 메뉴의 다섯 번째 탭으로 옮겼어요.','메뉴를 홈 · 돈 · 관리 · 일상으로 바꾸고, 앱을 새로 열면 늘 홈부터 보여요. 「지금 할 일」은 날짜가 이른 것부터 나와요.','구독에 「결제 확인」·「미결제 확인 필요」 표시가 생겼고, 병원·약국·닥터나우 카드 결제가 의료비에 없으면 홈에서 물어봐요.','피부관리는 오늘 · 일정 · 시술권으로 나눴어요. 인맥·연차·쿠폰은 설정 › 보관한 기록에 그대로 있어요.','건강 › 피부에 「예약 이력」이 생겼어요. 피부과 예약·변경·취소 알림을 최신순으로 보여 줘요(시술 횟수는 그대로).','연차를 숨긴 기기에서는 오늘 일정의 “오늘 연차” 줄도 안 나와요. 설정에서 연차를 켜면 다시 보여요.','메뉴를 오늘 · 돈 · 건강 · 쇼핑 4개로 줄였어요. 도수치료는 의료비 안의 버튼으로, 인맥·연차·가이드·쿠폰은 설정 › 보이는 기능 선택에서 켜요. Claude 확인함은 설정으로 옮겼어요.','앱 아이콘을 파란 고리와 체크 모양으로 바꿨어요.','화면을 새로 정리했어요. 메뉴는 오늘 · 돈 · 건강 · 쇼핑 · 생활 5개, 폰을 펼치면 두 칸으로 보여요. 기록과 계산은 그대로예요.','오늘 화면은 「지금 할 것」부터 보여요. 누르면 그 자리에서 처리하고, 잘못 눌러도 되돌릴 수 있어요.','백업 · 데이터 점검 · 연결 설정 · 다크 모드는 오른쪽 위 설정으로 모았어요. 예전 바이올렛 색은 설정 → 앱 스타일에서 고를 수 있어요.','🏥 통장 입금 캡처를 Claude 채팅에 올리면 의료비 신청이 「입금 확인」으로 바뀌어요. 금액이 안 맞거나 신청을 못 찾으면 넣지 않고 오늘 화면 확인함에 알려 드려요.','💳 해외 카드 문자에서 루피(LKR)와 "10.36(EUR)" 같은 표기도 읽어요.','🤖 Claude가 작업 뒤 "폰에서 확인해 주세요"라고 부탁하던 항목이 이제 오늘 화면 "Claude 확인함" 카드에 모여요. [정상]·[이상해요]를 누르면 다음 백업 때 Claude에게 결과가 전해져요.','📅 캘린더에서 앱이 만든 일정(인맥 예약·연차 알림·알림)을 옮기거나 지우면 앱 기록도 따라 바뀌어요. 오늘 화면에서 무엇이 바뀌었는지 보고 되돌릴 수 있어요.'];
 const APP_NAME = '마이라이프';
 const $ = id => document.getElementById(id);
 const PRICE_KEY = 'price_check_app_v2', SHOP_KEY = 'shopping_history_app_v1', NOTIFY_KEY = 'shopping_notify_v1';
@@ -4567,7 +4602,7 @@ function bkTicker(){
 function syncNote(){
   const A = window.AppSync, v = bkView();
   const t = !v ? '' : v.text + (v.k === 'none' ? '' : (A.auto() ? ' · 자동 백업 켜짐' : ' · 자동 백업 꺼짐'));
-  ['pc-sync', 'sh-sync', 'sb-sync', 'pp-sync', 'sk-sync', 'mp-sync', 'py-sync', 'gd-sync', 'md-sync', 'cp-sync'].forEach(id => { const el = $(id); if (el) el.textContent = t; });
+  ['pc-sync', 'sh-sync', 'sb-sync', 'pp-sync', 'sk-sync', 'mp-sync', 'py-sync', 'in-sync', 'gd-sync', 'md-sync', 'cp-sync'].forEach(id => { const el = $(id); if (el) el.textContent = t; });
 }
 function changed(){
   try {
@@ -7267,9 +7302,9 @@ const UxC = (function () {
 const FEATURES = [
   { k: 'today', label: '홈', ic: '🏠', id: 'modeToday' }, { k: 'med', label: '의료비', ic: '🏥', id: 'modeMed' }, { k: 'meeting', label: '회의비·카드', ic: '💰', id: 'modeMeeting' }, { k: 'sub', label: '구독', ic: '🔁', id: 'modeSub' }, { k: 'price', label: '최저가', ic: '📈', id: 'modePrice' },
   { k: 'skin', label: '피부관리', ic: '🧴', id: 'modeSkin' }, { k: 'car', label: '내차관리', ic: '🚗', id: 'modeCar' }, { k: 'shop', label: '쇼핑', ic: '🛍', id: 'modeShop' }, { k: 'gift', label: '경조사', ic: '💐', id: 'modeGift' },
-  { k: 'manual', label: '도수치료', ic: '🦵', id: 'modeManual' }, { k: 'guide', label: '가이드', ic: '📌', id: 'modeGuide' }, { k: 'people', label: '인맥', ic: '👥', id: 'modePeople' }, { k: 'leave', label: '연차', ic: '🏖', id: 'modeLeave' }, { k: 'coupon', label: '쿠폰', ic: '🎟', id: 'modeCoupon' }, { k: 'pay', label: '연봉', ic: '💼', id: 'modePay' }];   // 2026-12-13: 💳 카드 탭 삭제(정희님 요청) — 카드 결제 기록은 구독 자동 체크용으로 화면 없이 유지
+  { k: 'manual', label: '도수치료', ic: '🦵', id: 'modeManual' }, { k: 'guide', label: '가이드', ic: '📌', id: 'modeGuide' }, { k: 'people', label: '인맥', ic: '👥', id: 'modePeople' }, { k: 'leave', label: '연차', ic: '🏖', id: 'modeLeave' }, { k: 'coupon', label: '쿠폰', ic: '🎟', id: 'modeCoupon' }, { k: 'pay', label: '연봉', ic: '💼', id: 'modePay' }, { k: 'info', label: '내 정보', ic: '🪪', id: 'modeInfo' }];   // 2026-12-13: 💳 카드 탭 삭제(정희님 요청) — 카드 결제 기록은 구독 자동 체크용으로 화면 없이 유지
 const NAV_KEY = 'nav_cfg_v1';
-const GROUPS = [{ g: 'home', label: '홈', ks: ['today'] }, { g: 'money', label: '돈', ks: ['med', 'meeting', 'sub', 'price', 'pay'] }, { g: 'health', label: '관리', ks: ['skin', 'car'] }, { g: 'life', label: '일상', ks: ['shop', 'gift'] }];   // 2026-12-29: 하단 4탭(정희님 확정). 여기 없는 화면(인맥·연차·쿠폰)은 메뉴·홈·검색에서 빠지고 설정 › 보관한 기록에서만 열림(데이터·백업 키는 그대로)
+const GROUPS = [{ g: 'home', label: '홈', ks: ['today'] }, { g: 'money', label: '돈', ks: ['med', 'meeting', 'sub', 'price', 'pay'] }, { g: 'health', label: '관리', ks: ['skin', 'car', 'info'] }, { g: 'life', label: '일상', ks: ['shop', 'gift'] }];   // 2026-12-29: 하단 4탭(정희님 확정). 여기 없는 화면(인맥·연차·쿠폰)은 메뉴·홈·검색에서 빠지고 설정 › 보관한 기록에서만 열림(데이터·백업 키는 그대로)
 const UXF = (function () { try { const o = JSON.parse(localStorage.getItem('ux_fold_v1') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } })();   // 접어 둔 칸(이 기기에만 기억)
 const uxFold = (key, title, body, open) => '<details class="ux-fold" data-uxf="' + key + '"' + ((key in UXF ? UXF[key] : open) ? ' open' : '') + '><summary><span>' + title + '</span></summary>' + body + '</details>';
 const uxTxt = x => String(x || '').replace(/^[^\p{L}\p{N}]+/u, '');   // 이름 앞 그림문자 빼기(표시용)
@@ -7279,11 +7314,11 @@ const groupOf = k => GROUPS.find(x => x.ks.indexOf(menuKey(k)) >= 0), lastIn = {
 function navNorm(o){
   o = o && typeof o === 'object' ? o : {};
   const keys = FEATURES.map(f => f.k);
-  return { hidden: Array.isArray(o.hidden) ? o.hidden.filter(k => keys.indexOf(k) >= 0) : [], fab: o.fab2 === true, fab2: o.fab2 === true, m4: o.m4 === true };   // hidden·m4는 2026-12-29부터 안 씀(예전 값만 보관)
+  return { hidden: Array.isArray(o.hidden) ? o.hidden.filter(k => keys.indexOf(k) >= 0) : [], fab: o.fab2 === true, fab2: o.fab2 === true, m4: o.m4 === true, noInfo: o.noInfo === true };   // hidden·m4는 2026-12-29부터 안 씀(예전 값만 보관)
 }
 let NAV = (function () { try { return navNorm(JSON.parse(localStorage.getItem(NAV_KEY) || 'null')); } catch (e) { return navNorm(null); } })();
 function navSave(){ try { localStorage.setItem(NAV_KEY, JSON.stringify(NAV)); } catch (e) { /* 무시 */ } }
-const navVisible = k => GROUPS.some(g => g.ks.indexOf(k) >= 0);   // 메뉴에 있는 화면인지. 없는 화면도 버튼(도수치료·가이드·보관한 기록)으로는 setMode로 열림
+const navVisible = k => !(k === 'info' && NAV.noInfo) && GROUPS.some(g => g.ks.indexOf(k) >= 0);   // 메뉴에 있는 화면인지. 없는 화면도 버튼(도수치료·가이드·보관한 기록)으로는 setMode로 열림
 const grpVisible = g => g.ks.filter(navVisible);
 function markNav(){
   const cg = groupOf(mode);
@@ -7326,6 +7361,7 @@ function optDel(g, k){
 }
 function renderSetCfg(){
   const fb = $('nav-fab'); if (fb) fb.checked = !!NAV.fab;
+  const ni = $('nav-info'); if (ni) ni.checked = !NAV.noInfo;
   const nb = $('set-rm-notify'); if (nb) nb.textContent = rmNotifyOn && 'Notification' in window && Notification.permission === 'granted' ? '🔕 기기 알림 끄기' : '🔔 기기 알림 켜기';
   renderOptCfg(); renderCarCfg();
 }
@@ -8643,6 +8679,77 @@ function delPay(){
   PY.items = PY.items.filter(x => x.id !== pyEditing); PY.del[pyEditing] = nowIso(); pySave(); changed(); $('py-dlg').close(); renderAll();
 }
 
+/* ---------- 내 정보 (2027-01-02): 이름·값·만료일·메모. 값은 캘린더·알림·검색·서버 표에 넣지 않고, 홈에는 "내 정보 만료 D-n"만 ---------- */
+// <INFOCALC>
+const InfoCalc = {
+  SOON: 30,
+  norm(o){
+    o = o && typeof o === 'object' ? o : {};
+    const day = v => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : '');
+    const items = (Array.isArray(o.items) ? o.items : []).filter(i => i && i.id && String(i.name || '').trim())
+      .map(i => ({ id: String(i.id), name: String(i.name).trim(), value: String(i.value == null ? '' : i.value), exp: day(i.exp), memo: String(i.memo || ''), u: String(i.u || '') }));
+    return { items, del: o.del && typeof o.del === 'object' ? o.del : {} };
+  },
+  days(exp, today){ return Math.round((Date.parse(exp + 'T00:00:00Z') - Date.parse(today + 'T00:00:00Z')) / 86400000); },
+  label(n){ return n > 0 ? 'D-' + n : n === 0 ? 'D-day' : 'D+' + -n; },
+  /* 만료 30일 전부터(지난 것 포함) — 날짜와 남은 일수만 돌려줌(같은 날은 한 줄) */
+  due(items, today){
+    const L = [...new Set(items.filter(i => i.exp).map(i => i.exp))].sort();
+    return L.map(exp => ({ exp, n: InfoCalc.days(exp, today) })).filter(x => x.n <= InfoCalc.SOON);
+  }
+};
+// </INFOCALC>
+const INFO_KEY = 'my_info_v1';
+const infoNorm = o => { const r = InfoCalc.norm(o); return { items: r.items, del: cleanDel(r.del) }; };
+let MI = loadK(INFO_KEY, { items: [], del: {} }, infoNorm), inEditing = null;
+const inShown = new Set();   // [보기]를 누른 항목(저장 안 함 — 화면을 옮기거나 앱을 벗어나면 다시 가림)
+function infoSave(){ saveK(INFO_KEY, MI); }
+function renderInfo(){
+  const t = todayStr(), L = MI.items.slice().sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+  $('in-list').innerHTML = L.length ? L.map(i => { const on = inShown.has(i.id), id = esc(i.id);
+    return '<div class="in-row"><div class="in-top"><b>' + esc(i.name) + '</b>' + (i.exp ? '<span>만료 ' + esc(i.exp) + ' · ' + InfoCalc.label(InfoCalc.days(i.exp, t)) + '</span>' : '') + '</div>' +
+      '<p class="in-val">' + (on ? esc(i.value) : '••••') + '</p>' + (i.memo ? '<p class="in-memo">' + esc(i.memo) + '</p>' : '') +
+      '<div class="in-acts"><button type="button" class="pc-btn small" data-in="show" data-id="' + id + '">' + (on ? '가리기' : '보기') + '</button><button type="button" class="pc-btn small" data-in="copy" data-id="' + id + '">복사</button><button type="button" class="pc-btn small" data-in="edit" data-id="' + id + '">수정</button></div></div>'; }).join('')
+    : '<div class="empty">아직 적어 둔 것이 없어요. “+ 추가”로 등록해 보세요.</div>';
+}
+function openInfo(id){
+  const r = id ? MI.items.find(x => x.id === id) : null; inEditing = r ? r.id : null;
+  $('in-d-title').textContent = r ? '내 정보 수정' : '내 정보 추가';
+  $('in-f-name').value = r ? r.name : ''; $('in-f-value').value = r ? r.value : ''; $('in-f-exp').value = r ? r.exp : ''; $('in-f-memo').value = r ? r.memo : '';
+  $('in-f-show').checked = !r; $('in-f-value').classList.toggle('in-masked', !!r);   // 고칠 때는 값이 가려진 채로 열림
+  $('in-d-delete').hidden = !r; $('in-dlg').showModal();
+}
+function saveInfo(){
+  const name = $('in-f-name').value.trim();
+  if (!name) { toast('이름을 입력해 주세요.'); return; }
+  const d = { name, value: $('in-f-value').value, exp: $('in-f-exp').value, memo: $('in-f-memo').value.trim(), u: nowIso() };
+  const r = inEditing && MI.items.find(x => x.id === inEditing);
+  if (r) Object.assign(r, d); else MI.items.push(Object.assign({ id: uid('in') }, d));   // 고치는 사이 다른 기기에서 지워졌으면 새 항목으로
+  MI = infoNorm(MI); infoSave(); changed(); $('in-dlg').close(); toast('저장했어요.'); renderAll();
+}
+function delInfo(){
+  if (!inEditing || !confirm('이 항목을 삭제할까요?')) return;
+  MI.items = MI.items.filter(x => x.id !== inEditing); MI.del[inEditing] = nowIso(); infoSave(); changed(); $('in-dlg').close(); renderAll();
+}
+function infoCopy(id){
+  const r = MI.items.find(x => x.id === id); if (!r) return;
+  const fail = () => toast('복사하지 못했어요. [보기]로 보고 직접 옮겨 주세요.');
+  try { navigator.clipboard.writeText(r.value).then(() => toast('복사했어요.'), fail); } catch (e) { fail(); }
+}
+$('infoView').addEventListener('click', e => {
+  const el = e.target.closest('[data-in]'); if (!el) return;
+  const a = el.dataset.in, id = el.dataset.id;
+  if (a === 'add') openInfo(null); else if (a === 'edit') openInfo(id); else if (a === 'copy') infoCopy(id);
+  else if (a === 'show') { if (inShown.has(id)) inShown.delete(id); else inShown.add(id); renderInfo(); }
+});
+$('in-dlg').addEventListener('click', e => {
+  const el = e.target.closest('[data-in]'); if (!el) return;
+  const a = el.dataset.in;
+  if (a === 'd-cancel') $('in-dlg').close(); else if (a === 'd-save') saveInfo(); else if (a === 'd-delete') delInfo();
+});
+$('in-f-show').addEventListener('change', e => $('in-f-value').classList.toggle('in-masked', !e.target.checked));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && inShown.size) { inShown.clear(); if (mode === 'info') renderInfo(); } });
+
 seedClubs(true);
 window.AppSettings = { refresh: function () {
   $('sh-notify').textContent = notifyOn ? '🔔 혜택 알림 켜짐 (눌러서 끄기)' : '🔔 혜택 알림 꺼짐 (눌러서 켜기)';
@@ -8685,10 +8792,10 @@ function clgUndo(e){
 }
 
 window.AppExtras = {
-  keys: ['priceCheck', 'shopping', 'golf', 'subs', 'people', 'skin', 'sizes', 'manual', 'medical', 'guide', 'pay', 'reminders', 'opts', 'car', 'gift', 'leave', 'coupons', 'cards', 'calLog', 'confirm'],
+  keys: ['priceCheck', 'shopping', 'golf', 'subs', 'people', 'skin', 'sizes', 'manual', 'medical', 'guide', 'pay', 'reminders', 'opts', 'car', 'gift', 'leave', 'coupons', 'cards', 'calLog', 'confirm', 'myinfo'],
   exportSync(){
     return { priceCheck: { items: S.items, records: S.records, del: S.del }, shopping: { items: SH.items, del: SH.del },
-      golf: { courses: G.courses, rounds: G.rounds, del: G.del }, subs: { items: SB.items, pays: SB.pays, cfg: SB.cfg, del: SB.del }, car: { ins: CAR.ins, wash: CAR.wash, maint: CAR.maint, cfg: CAR.cfg, del: CAR.del }, gift: { items: FE.items, del: FE.del }, leave: { items: LV.items, cfg: LV.cfg, del: LV.del }, people: { people: Q.people, meets: Q.meets, clubs: Q.clubs, cfg: Q.cfg, del: Q.del }, skin: { items: SK.items, sessions: SK.sessions, mems: SK.mems, uses: SK.uses, del: SK.del }, sizes: { items: SZ.items, del: SZ.del }, manual: { items: MP.items, del: MP.del }, medical: { items: MD.items, claims: MD.claims, cfg: MD.cfg, del: MD.del }, guide: { items: GD.items, del: GD.del }, reminders: { items: RM.items, del: RM.del }, opts: OPT, coupons: { items: CP.items, del: CP.del }, cards: { cards: CD.cards, txs: CD.txs, refs: CD.refs, del: CD.del }, calLog: { items: CG.items }, confirm: { items: CF.items, del: CF.del }, ...(pyNoSync() ? {} : { pay: { items: PY.items, del: PY.del } }) };
+      golf: { courses: G.courses, rounds: G.rounds, del: G.del }, subs: { items: SB.items, pays: SB.pays, cfg: SB.cfg, del: SB.del }, car: { ins: CAR.ins, wash: CAR.wash, maint: CAR.maint, cfg: CAR.cfg, del: CAR.del }, gift: { items: FE.items, del: FE.del }, leave: { items: LV.items, cfg: LV.cfg, del: LV.del }, people: { people: Q.people, meets: Q.meets, clubs: Q.clubs, cfg: Q.cfg, del: Q.del }, skin: { items: SK.items, sessions: SK.sessions, mems: SK.mems, uses: SK.uses, del: SK.del }, sizes: { items: SZ.items, del: SZ.del }, manual: { items: MP.items, del: MP.del }, medical: { items: MD.items, claims: MD.claims, cfg: MD.cfg, del: MD.del }, guide: { items: GD.items, del: GD.del }, reminders: { items: RM.items, del: RM.del }, opts: OPT, coupons: { items: CP.items, del: CP.del }, cards: { cards: CD.cards, txs: CD.txs, refs: CD.refs, del: CD.del }, calLog: { items: CG.items }, confirm: { items: CF.items, del: CF.del }, myinfo: { items: MI.items, del: MI.del }, ...(pyNoSync() ? {} : { pay: { items: PY.items, del: PY.del } }) };
   },
   strip(obj){ this.keys.forEach(k => { delete obj[k]; }); delete obj.inbox; },
   importSync(json){
@@ -8968,6 +9075,7 @@ window.AppExtras = {
           try { toast('💳 카드 거래내역: ' + cdResText(r) + ' (등록대기)'); } catch (e) { /* 무시 */ } }
       }
     }
+    if (ok('myinfo')) { const r = json.myinfo, m = Shop.mergeById(MI.items, r.items, MI.del, cleanDel(r.del)); MI = infoNorm({ items: m.items, del: m.del }); infoSave(); ch = true; }
     if (ok('pay') && !pyNoSync()) {
       const r = json.pay, m = Shop.mergeById(PY.items, r.items, PY.del, cleanDel(r.del));
       PY = pyNorm({ items: m.items, del: m.del }); pySave(); ch = true;
@@ -9918,7 +10026,7 @@ window.AppLife = {
 
 if (window.AppMeeting) window.AppMeeting.refresh();   // 회의비 목록에 인맥 연결 이름 반영
 /* ---- 저장공간 · 백업 ---- */
-const STORE_NAMES = { shopping_history_app_v1: '소비(사진 포함)', meeting_budget_app_v1: '회의비', price_check_app_v2: '가격체크', people_v1: '인맥', skin_care_v1: '피부관리', manual_care_v1: '도수치료', gift_ledger_v1: '경조사', leave_v1: '연차', medical_exp_v1: '의료비', subscriptions_v1: '구독·보험', car_mgmt_v1: '내 차', golf_history_v1: '골프', size_chart_v1: '치수표', guide_v1: '가이드', salary_hist_v1: '연봉', reminders_v1: '알림', coupons_app_v1: '쿠폰', card_perf_v1: '카드 실적', cal_log_v1: '캘린더에서 바뀐 것', meeting_snap_v1: '회의비 동기화용 사본', confirm_items_v1: 'Claude 확인함' };
+const STORE_NAMES = { shopping_history_app_v1: '소비(사진 포함)', meeting_budget_app_v1: '회의비', price_check_app_v2: '가격체크', people_v1: '인맥', skin_care_v1: '피부관리', manual_care_v1: '도수치료', gift_ledger_v1: '경조사', leave_v1: '연차', medical_exp_v1: '의료비', subscriptions_v1: '구독·보험', car_mgmt_v1: '내 차', golf_history_v1: '골프', size_chart_v1: '치수표', guide_v1: '가이드', salary_hist_v1: '연봉', reminders_v1: '알림', coupons_app_v1: '쿠폰', card_perf_v1: '카드 실적', cal_log_v1: '캘린더에서 바뀐 것', meeting_snap_v1: '회의비 동기화용 사본', confirm_items_v1: 'Claude 확인함', my_info_v1: '내 정보' };
 const OTHER_APPS = { brc_backuphistory_v1: '바디리컴포지션 백업이력(다른 앱)', travel_budget_app_v1: '여행경비(다른 앱)' };
 const otherApp = k => !STORE_NAMES[k] && (OTHER_APPS[k] || /^(brc_|travel_|moneytrail|mt_|codebox)/.test(k));
 function storageInfo(){
@@ -10543,7 +10651,7 @@ function renderToday(quiet){
   const pr = tdPrefs(), on = k => pr[k] !== false, now = uxNow(), soon = uxSoon(), t = todayStr();
   const sel = now.find(x => x.k === uxSel) || now[0], show = uxMore ? now : now.slice(0, 3);
   let a = '<div class="ux-card"><div class="ux-hd"><span>지금 할 일</span><span class="ux-lab">' + (now.length ? now.length + '개' : '모두 끝') + '</span></div>' +
-    show.map(x => '<div class="ux-todo"><button type="button" class="td-row" data-ux="sel" data-k="' + esc(x.k) + '" data-dt="' + esc(x.dt || t) + '"><span class="tx"><b>' + esc(x.t) + '</b><i><em>' + nfMd(x.dt || t) + '</em> ' + esc(x.s) + '</i></span></button><button type="button" class="pc-btn small" data-ux="' + (x.q ? 'quick' : 'sel') + '" data-k="' + esc(x.k) + '">' + (x.q || '확인') + '</button></div>').join('') +
+    show.map(x => '<div class="ux-todo"><button type="button" class="td-row" data-ux="sel" data-k="' + esc(x.k) + '" data-dt="' + esc(x.dt || t) + '"><span class="tx"><b>' + esc(x.t) + '</b>' + (x.bare ? '' : '<i><em>' + nfMd(x.dt || t) + '</em> ' + esc(x.s) + '</i>') + '</span></button><button type="button" class="pc-btn small" data-ux="' + (x.q ? 'quick' : 'sel') + '" data-k="' + esc(x.k) + '">' + (x.q || '확인') + '</button></div>').join('') +
     (now.length > 3 ? '<button type="button" class="ux-more" data-ux="more">' + (uxMore ? '접기' : (now.length - 3) + '개 더 보기') + '</button>' : '') + (now.length ? '' : '<p class="td-note">확인할 것이 없어요. 편안한 하루 보내세요.</p>') + '</div>';
   const tl = on('timeline') ? tlCardHtml() : null;
   { const row = x => x.act === 'cal' ? agRow(x) : '<div class="ux-todo"><button type="button" class="td-row' + (x.pri ? ' soon' : '') + '" data-td="go" data-act="' + x.act + '" data-id="' + esc(x.pid ? '' : x.id || '') + '"><span class="tx"><b>' + esc(x.title) + '</b>' + (x.sub ? '<i>' + esc(x.sub) + '</i>' : '') + '</span><span class="dd">' + esc(x.when) + '</span></button>' + (x.pid ? '<button type="button" class="pc-btn small" data-td="snz" data-id="' + esc(x.pid) + '">미루기</button>' : '') + '</div>';
@@ -10695,10 +10803,10 @@ const autoIn = $('autoBackupToggle'); if (autoIn) autoIn.addEventListener('chang
 
 /* ---------- 모드 / 화면 ---------- */
 let mode = 'meeting';
-const MODE_VIEWS = { today: 'todayView', meeting: 'mtgView', price: 'priceView', shop: 'shopView', sub: 'subView', car: 'carView', leave: 'leaveView', people: 'peopleView', gift: 'peopleView', skin: 'skinView', manual: 'skinView', med: 'medView', pay: 'payView', guide: 'guideView', coupon: 'couponView' };
+const MODE_VIEWS = { today: 'todayView', meeting: 'mtgView', price: 'priceView', shop: 'shopView', sub: 'subView', car: 'carView', leave: 'leaveView', people: 'peopleView', gift: 'peopleView', skin: 'skinView', manual: 'skinView', med: 'medView', pay: 'payView', info: 'infoView', guide: 'guideView', coupon: 'couponView' };
 function setMode(m){
   if (!MODE_VIEWS[m]) m = 'today';
-  mode = m; { const g = groupOf(m); if (g) lastIn[g.g] = menuKey(m); }
+  mode = m; inShown.clear(); { const g = groupOf(m); if (g) lastIn[g.g] = menuKey(m); }
   { const vid = MODE_VIEWS[m]; Object.keys(MODE_VIEWS).forEach(k => { $(MODE_VIEWS[k]).hidden = MODE_VIEWS[k] !== vid; }); }
   if (m === 'skin' || m === 'manual') skTab = m;
   if (m === 'gift') ppTab = 'gift'; else if (m === 'people' && ppTab === 'gift') ppTab = 'today';
@@ -10724,6 +10832,7 @@ function renderAll(){
   else if (mode === 'skin' || mode === 'manual') renderSkin();
   else if (mode === 'med') renderMed();
   else if (mode === 'pay') renderPay();
+  else if (mode === 'info') renderInfo();
   else if (mode === 'guide') renderGuide();
   else if (mode === 'coupon') renderCoupon();
   else if (mode === 'today') renderToday();
@@ -10801,6 +10910,7 @@ function uxNow(){   // dt = 기준 날짜(YYYY-MM-DD). 마지막에 UxC.byDate�
       const go = /^(shop|sub|mpb):/.test(r.link || '') ? [['관련 기록 열기', () => { const id = r.link.slice(r.link.indexOf(':') + 1); if (r.link.indexOf('shop:') === 0) gotoShop(id); else if (r.link.indexOf('sub:') === 0) sbGoto([id], {}); else setMode('manual'); }]] : [];
       L.push({ k: 'rm:' + r.id, dt: r.date, t: r.title, s: rmWhen(r), d: r.memo || '', q: '완료', acts: [['완료했어요', () => uxRmDone(r.id)], ['고치기', () => { rmOpen(); rmForm(r.id); }]].concat(go) }); });
   });
+  if (navVisible('info')) part(() => InfoCalc.due(MI.items, t).forEach(x => L.push({ k: 'info:' + x.exp, dt: x.exp, bare: true, t: '내 정보 만료 ' + InfoCalc.label(x.n), s: '', d: '', acts: [['내 정보 열기', () => setMode('info')]] })));   // 이름·값·날짜는 홈에 적지 않음
   if (navVisible('coupon')) part(() => CP.items.filter(c => !c.used && Life.dd(t, c.exp) !== null && Life.dd(t, c.exp) >= 0 && Life.dd(t, c.exp) <= 3).sort((a, b) => a.exp < b.exp ? -1 : 1).forEach(c => { const d = Life.dd(t, c.exp);
     L.push({ k: 'cp:' + c.id, dt: c.exp, t: c.name, s: '쿠폰 · ' + (d === 0 ? '오늘까지' : d === 1 ? '내일까지' : d + '일 남음'), big: Number(c.amt) > 0 ? won(c.amt) : '', d: [c.brand, c.cond, md(c.exp) + '까지 쓸 수 있어요.'].filter(Boolean).join(' · '), q: '썼어요',
       acts: [['썼어요', () => { const snap = { used: c.used, usedAt: c.usedAt, calPending: true }; cpToggleUsed(c.id); uxUndo('쓴 쿠폰으로 옮겼어요', () => CP.items.find(x => x.id === c.id), snap, cpSave); }], ['쿠폰 자세히', () => openCoupon(c.id)]] }); }));
@@ -11424,6 +11534,7 @@ $('quickSheet').addEventListener('click', e => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('quickSheet').hidden = true; });
 $('quickFab').addEventListener('click', () => openQuick());
 $('nav-fab').addEventListener('change', e => { NAV.fab2 = e.target.checked; NAV = navNorm(NAV); navSave(); renderNav(); });
+$('nav-info').addEventListener('change', e => { NAV.noInfo = !e.target.checked; navSave(); renderNav(); if (NAV.noInfo && mode === 'info') setMode('today'); else renderAll(); });
 document.querySelectorAll('[data-arch]').forEach(b => b.addEventListener('click', () => { $('drawerClose').click(); setMode(b.dataset.arch); }));
 $('set-rm-open').addEventListener('click', () => { $('drawerClose').click(); rmOpen(); });
 $('set-rm-notify').addEventListener('click', () => { rmToggleNotify(); setTimeout(renderSetCfg, 600); });
@@ -11625,7 +11736,7 @@ try { rcInit(); } catch (e) { /* 공유 받기 오류가 앱을 막지 않게 */
   const MV_W = '.td-bar i, .bk-fill, .mfill, .cr-track i, .nf-bar i, .pp-prog i, .pp-bar i, .mp-bar i, .md-rpbar .b i, .fz-bar .b i';
   const MV_H = '.cr-months i';
   const MV_SVG = 'svg.ch, .pc-chartcard svg[data-scrub], svg.pc-spark';
-  const VIEWS = ['todayView', 'mtgView', 'priceView', 'shopView', 'subView', 'carView', 'leaveView', 'peopleView', 'skinView', 'medView', 'payView', 'guideView', 'couponView', 'annualModal'];
+  const VIEWS = ['todayView', 'mtgView', 'priceView', 'shopView', 'subView', 'carView', 'leaveView', 'peopleView', 'skinView', 'medView', 'payView', 'infoView', 'guideView', 'couponView', 'annualModal'];
   /* 금액·개수처럼 단위가 붙은 수만 셈(날짜 12/31, D-30, 연도는 그대로) */
   const RE = /(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?(?=\s*(?:억|만원|만|원|건|회|명|벌|일(?!\s*(?:뒤|전|지남)))))/g;
   const seen = {}, running = new Set();
