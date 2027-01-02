@@ -1111,6 +1111,30 @@ circle.mv-on{ r:7px; } .cr-months>div.mv-on i{ filter:brightness(1.25); }
 }
 @media (prefers-reduced-motion:reduce){ .drawer, .modal, .toast, #pc-toast{ transition:none; } }
 /* 2027-01-02 설정 정리: 화면별 ⚙ 접는 칸과 설정 안쪽 칸 스타일(설정 서랍 전용이던 규칙을 같이 적용) */
+/* 2027-01-02 빠진 움직임: 닫기 · 누름 · 선택 · 알림 막대 · 불러오는 중. 모두 '동작 줄이기'가 아닐 때만 */
+.mv-ghost{ pointer-events:none; margin:0 !important; box-sizing:border-box; z-index:60; list-style:none; }
+.mv-done::after{ content:"✓"; position:absolute; left:50%; top:50%; translate:-50% -50%; width:30px; height:30px; border-radius:50%; background:var(--good); color:var(--on-good); font-size:16px; font-weight:800; line-height:30px; text-align:center; }
+.mv-bit{ position:fixed; z-index:700; width:7px; height:7px; border-radius:2px; pointer-events:none; }
+@media (prefers-reduced-motion:no-preference){
+  :where(button, [role="button"]){ transition:scale .12s ease-out; }
+  :where(button, [role="button"]):active:not(:disabled){ scale:.95; }
+  button.td-row:active, .sh-row[data-sh]:active, .erow:active, .ux-todo>button:active{ scale:.985; }
+  .pc-tabs button, .cr-seg button, .ux-seg button, .ux-fitchips button, .grpbtn{ transition:background-color .2s, color .2s, scale .12s ease-out; }
+  /* 창·서랍 뒤 배경·빠른 가이드 닫힐 때(지원하지 않는 브라우저는 예전처럼 바로 닫힘) */
+  dialog{ transition:opacity .18s ease-in, translate .18s ease-in, overlay .18s allow-discrete, display .18s allow-discrete; }
+  dialog:not([open]){ opacity:0; translate:0 28px; pointer-events:none; }
+  dialog::backdrop{ transition:opacity .18s, overlay .18s allow-discrete, display .18s allow-discrete; }
+  dialog:not([open])::backdrop{ opacity:0; }
+  .modal{ transition:opacity .18s ease, transform .18s ease, display .18s allow-discrete; } .modal:not(.show){ pointer-events:none; }
+  .overlay{ transition:opacity .2s, display .2s allow-discrete; } .overlay:not(.show){ opacity:0; pointer-events:none; }
+  .mb-sheet{ transition:opacity .2s, display .2s allow-discrete; } .mb-sheet[hidden]{ opacity:0; pointer-events:none; }
+  .mb-sheet-in{ transition:translate .2s ease-in; } .mb-sheet[hidden] .mb-sheet-in{ translate:0 100%; }
+  #pc-toast{ transition:opacity .2s, translate .2s ease-out; } #pc-toast:not(.show){ translate:0 14px; }
+  #undo-bar:not([hidden]), .md-bar:not([hidden]){ animation:uxBarIn .24s ease-out; }
+  #sh-photo-prev:not([hidden]), #cp-photo-prev:not([hidden]), #ph-big{ animation:uxFade .3s ease-out; }
+  .mv-load::before{ content:""; display:inline-block; width:.85em; height:.85em; margin-right:.5em; vertical-align:-.08em; border:2px solid currentColor; border-top-color:transparent; border-radius:50%; animation:uxSpin .8s linear infinite; }
+}
+@keyframes uxBarIn{ from{ translate:0 18px; opacity:0; } }
 .ux-scfg{ margin-top:14px; } .ux-scfg>summary{ cursor:pointer; } .ux-scfg>:not(summary){ margin-top:10px; }
 .ux-scfg .block{ margin:0 0 14px; } .ux-scfg .block h4{ font-size:12px; letter-spacing:.05em; color:var(--ink2); margin:0 0 10px; }
 .ux-scfg .addchip{ display:flex; gap:8px; } .ux-scfg .addchip input{ flex:1; border:1px solid var(--line2); border-radius:8px; padding:7px 10px; font-size:12.5px; background:var(--bg); color:var(--ink); }
@@ -3758,7 +3782,7 @@ circle.mv-on{ r:7px; } .cr-months>div.mv-on i{ filter:brightness(1.25); }
     const url = data.settings.sheetUrl;
     if(!url){ showToast('먼저 ⚙ 설정에서 시트 연결 주소를 입력해주세요'); return; }
     const dlg = el('hist-dlg'), box = el('hist-list');
-    box.innerHTML = '<p class="td-note">이전 버전 목록을 불러오는 중…</p>'; if(!dlg.open) dlg.showModal();
+    box.innerHTML = '<p class="td-note"><span class="mv-load">이전 버전 목록을 불러오는 중…</span></p>'; if(!dlg.open) dlg.showModal();
     try{
       const r = await fetch(url + (url.indexOf('?') >= 0 ? '&' : '?') + 'action=hist&t=' + Date.now(), { method:'GET', cache:'no-store' });
       const lst = JSON.parse(await r.text());
@@ -3796,7 +3820,7 @@ circle.mv-on{ r:7px; } .cr-months>div.mv-on i{ filter:brightness(1.25); }
   el('hist-list').addEventListener('click', async ev => {   // 합치기 전에 그 시점의 기기·빌드·건수를 미리 봐요 (읽기 전용)
     const b = ev.target.closest('[data-histv]'); if(!b) return;
     const url = data.settings.sheetUrl, box = el('hpv' + b.dataset.histv); if(!url || !box) return;
-    box.textContent = '불러오는 중…';
+    box.innerHTML = '<span class="mv-load">불러오는 중…</span>';
     try{
       const r = await fetchT(url + (url.indexOf('?') >= 0 ? '&' : '?') + 'action=hist&i=' + encodeURIComponent(b.dataset.histv) + '&t=' + Date.now(), { method:'GET', cache:'no-store' }, 30000);
       const j = JSON.parse(await r.text()); if(j && j.error) throw new Error(j.error);
@@ -4551,9 +4575,9 @@ document.addEventListener('click', e => {   // 메모: 2줄로 줄여 보이다�
   const m = e.target.closest && e.target.closest('.mx'); if (!m) return;
   if (m.classList.contains('open') || m.scrollHeight > m.clientHeight + 1) { m.classList.toggle('open'); e.stopPropagation(); e.preventDefault(); }
 }, true);
-const APP_BUILD_VERSION = '2027-01-02-c (내 정보 탭, Code.gs v48 그대로)';
+const APP_BUILD_VERSION = '2027-01-02-d (빠진 움직임 채우기, Code.gs v48 그대로)';
 window.APP_BUILD_VERSION = APP_BUILD_VERSION;
-const APP_RECENT = ['관리에 「내 정보」 탭이 생겼어요. 값은 가려 두고 눌러서 보거나 복사해요. 만료 30일 전부터 홈에는 "내 정보 만료 D-n"만 보여요.', '설정이 5묶음으로 줄었어요(백업·복원 / 화면·알림·분류 / 연결 / 점검·문제 해결 / 보관한 기록). 자동 백업은 한 줄로 고르고, 월 예산·카드 구분·구독·쇼핑 알림·내 차·연봉 설정은 각 화면 아래 「⚙ 설정」으로 옮겼어요. 기록과 저장은 그대로예요.','날짜가 없는 멤버십 사용 내역도 잔액에서 빠져요. 한글로 적힌 옷 착용감도 보여요. 시트의 취소한 약속과 총연봉도 앱과 같아졌어요.','PC 크롬 탭에 회색 지구본 대신 마이라이프 아이콘이 나와요.','홈 아이콘을 길게 누르면 의료비 입력·회의비 입력·구매 기록이 나와요. 창과 펼치기가 부드럽게 열리고, 저장·백업이 끝나면 ✓가 떠요.','기록이 조용히 바뀌거나 사라지던 버그 11가지를 고쳤어요(구독 현재 금액, 의료비 묶음 예상액, 피부 시술 회차 등). 화면은 그대로예요.','화면을 열면 큰 숫자가 올라가고 그래프가 그려져요. 가격 추이·월별 세차비 그래프는 짚으면 값이 보여요.','쇼핑 › 패션 「내 기준 사이즈」의 기준옷을 언제든 바꾸거나 해제할 수 있고, 치수가 있는 보유 옷이 의류군마다 빠짐없이 나와요.','쇼핑 › 패션에 내 기준 사이즈 카드, 새 옷 실측 비교(단면·둘레 자동 환산), 착용감 1탭을 넣었어요. 기존 기록은 그대로예요.','고른 항목은 파란색, 화면 안 탭은 머니트레일·바디처럼 회색 이어붙인 줄로 맞췄어요. 기록과 기능은 그대로예요.','연봉을 돈 메뉴의 다섯 번째 탭으로 옮겼어요.','메뉴를 홈 · 돈 · 관리 · 일상으로 바꾸고, 앱을 새로 열면 늘 홈부터 보여요. 「지금 할 일」은 날짜가 이른 것부터 나와요.','구독에 「결제 확인」·「미결제 확인 필요」 표시가 생겼고, 병원·약국·닥터나우 카드 결제가 의료비에 없으면 홈에서 물어봐요.','피부관리는 오늘 · 일정 · 시술권으로 나눴어요. 인맥·연차·쿠폰은 설정 › 보관한 기록에 그대로 있어요.','건강 › 피부에 「예약 이력」이 생겼어요. 피부과 예약·변경·취소 알림을 최신순으로 보여 줘요(시술 횟수는 그대로).','연차를 숨긴 기기에서는 오늘 일정의 “오늘 연차” 줄도 안 나와요. 설정에서 연차를 켜면 다시 보여요.','메뉴를 오늘 · 돈 · 건강 · 쇼핑 4개로 줄였어요. 도수치료는 의료비 안의 버튼으로, 인맥·연차·가이드·쿠폰은 설정 › 보이는 기능 선택에서 켜요. Claude 확인함은 설정으로 옮겼어요.','앱 아이콘을 파란 고리와 체크 모양으로 바꿨어요.','화면을 새로 정리했어요. 메뉴는 오늘 · 돈 · 건강 · 쇼핑 · 생활 5개, 폰을 펼치면 두 칸으로 보여요. 기록과 계산은 그대로예요.','오늘 화면은 「지금 할 것」부터 보여요. 누르면 그 자리에서 처리하고, 잘못 눌러도 되돌릴 수 있어요.','백업 · 데이터 점검 · 연결 설정 · 다크 모드는 오른쪽 위 설정으로 모았어요. 예전 바이올렛 색은 설정 → 앱 스타일에서 고를 수 있어요.','🏥 통장 입금 캡처를 Claude 채팅에 올리면 의료비 신청이 「입금 확인」으로 바뀌어요. 금액이 안 맞거나 신청을 못 찾으면 넣지 않고 오늘 화면 확인함에 알려 드려요.','💳 해외 카드 문자에서 루피(LKR)와 "10.36(EUR)" 같은 표기도 읽어요.','🤖 Claude가 작업 뒤 "폰에서 확인해 주세요"라고 부탁하던 항목이 이제 오늘 화면 "Claude 확인함" 카드에 모여요. [정상]·[이상해요]를 누르면 다음 백업 때 Claude에게 결과가 전해져요.','📅 캘린더에서 앱이 만든 일정(인맥 예약·연차 알림·알림)을 옮기거나 지우면 앱 기록도 따라 바뀌어요. 오늘 화면에서 무엇이 바뀌었는지 보고 되돌릴 수 있어요.'];
+const APP_RECENT = ['움직임을 더 넣었어요. 화면이 겹쳐 바뀌고, 처리한 줄은 빠지며 남은 줄이 자리를 잡고, 창은 닫힐 때도 부드러워요.', '관리에 「내 정보」 탭이 생겼어요. 값은 가려 두고 눌러서 보거나 복사해요. 만료 30일 전부터 홈에는 "내 정보 만료 D-n"만 보여요.', '설정이 5묶음으로 줄었어요(백업·복원 / 화면·알림·분류 / 연결 / 점검·문제 해결 / 보관한 기록). 자동 백업은 한 줄로 고르고, 월 예산·카드 구분·구독·쇼핑 알림·내 차·연봉 설정은 각 화면 아래 「⚙ 설정」으로 옮겼어요. 기록과 저장은 그대로예요.','날짜가 없는 멤버십 사용 내역도 잔액에서 빠져요. 한글로 적힌 옷 착용감도 보여요. 시트의 취소한 약속과 총연봉도 앱과 같아졌어요.','PC 크롬 탭에 회색 지구본 대신 마이라이프 아이콘이 나와요.','홈 아이콘을 길게 누르면 의료비 입력·회의비 입력·구매 기록이 나와요. 창과 펼치기가 부드럽게 열리고, 저장·백업이 끝나면 ✓가 떠요.','기록이 조용히 바뀌거나 사라지던 버그 11가지를 고쳤어요(구독 현재 금액, 의료비 묶음 예상액, 피부 시술 회차 등). 화면은 그대로예요.','화면을 열면 큰 숫자가 올라가고 그래프가 그려져요. 가격 추이·월별 세차비 그래프는 짚으면 값이 보여요.','쇼핑 › 패션 「내 기준 사이즈」의 기준옷을 언제든 바꾸거나 해제할 수 있고, 치수가 있는 보유 옷이 의류군마다 빠짐없이 나와요.','쇼핑 › 패션에 내 기준 사이즈 카드, 새 옷 실측 비교(단면·둘레 자동 환산), 착용감 1탭을 넣었어요. 기존 기록은 그대로예요.','고른 항목은 파란색, 화면 안 탭은 머니트레일·바디처럼 회색 이어붙인 줄로 맞췄어요. 기록과 기능은 그대로예요.','연봉을 돈 메뉴의 다섯 번째 탭으로 옮겼어요.','메뉴를 홈 · 돈 · 관리 · 일상으로 바꾸고, 앱을 새로 열면 늘 홈부터 보여요. 「지금 할 일」은 날짜가 이른 것부터 나와요.','구독에 「결제 확인」·「미결제 확인 필요」 표시가 생겼고, 병원·약국·닥터나우 카드 결제가 의료비에 없으면 홈에서 물어봐요.','피부관리는 오늘 · 일정 · 시술권으로 나눴어요. 인맥·연차·쿠폰은 설정 › 보관한 기록에 그대로 있어요.','건강 › 피부에 「예약 이력」이 생겼어요. 피부과 예약·변경·취소 알림을 최신순으로 보여 줘요(시술 횟수는 그대로).','연차를 숨긴 기기에서는 오늘 일정의 “오늘 연차” 줄도 안 나와요. 설정에서 연차를 켜면 다시 보여요.','메뉴를 오늘 · 돈 · 건강 · 쇼핑 4개로 줄였어요. 도수치료는 의료비 안의 버튼으로, 인맥·연차·가이드·쿠폰은 설정 › 보이는 기능 선택에서 켜요. Claude 확인함은 설정으로 옮겼어요.','앱 아이콘을 파란 고리와 체크 모양으로 바꿨어요.','화면을 새로 정리했어요. 메뉴는 오늘 · 돈 · 건강 · 쇼핑 · 생활 5개, 폰을 펼치면 두 칸으로 보여요. 기록과 계산은 그대로예요.','오늘 화면은 「지금 할 것」부터 보여요. 누르면 그 자리에서 처리하고, 잘못 눌러도 되돌릴 수 있어요.','백업 · 데이터 점검 · 연결 설정 · 다크 모드는 오른쪽 위 설정으로 모았어요. 예전 바이올렛 색은 설정 → 앱 스타일에서 고를 수 있어요.','🏥 통장 입금 캡처를 Claude 채팅에 올리면 의료비 신청이 「입금 확인」으로 바뀌어요. 금액이 안 맞거나 신청을 못 찾으면 넣지 않고 오늘 화면 확인함에 알려 드려요.','💳 해외 카드 문자에서 루피(LKR)와 "10.36(EUR)" 같은 표기도 읽어요.','🤖 Claude가 작업 뒤 "폰에서 확인해 주세요"라고 부탁하던 항목이 이제 오늘 화면 "Claude 확인함" 카드에 모여요. [정상]·[이상해요]를 누르면 다음 백업 때 Claude에게 결과가 전해져요.','📅 캘린더에서 앱이 만든 일정(인맥 예약·연차 알림·알림)을 옮기거나 지우면 앱 기록도 따라 바뀌어요. 오늘 화면에서 무엇이 바뀌었는지 보고 되돌릴 수 있어요.'];
 const APP_NAME = '마이라이프';
 const $ = id => document.getElementById(id);
 const PRICE_KEY = 'price_check_app_v2', SHOP_KEY = 'shopping_history_app_v1', NOTIFY_KEY = 'shopping_notify_v1';
@@ -6847,7 +6871,7 @@ function skResvRender(){
   $('sk-resv-at').textContent = n ? '확인 필요 ' + n + '건' : '';
   if (!d && !(c.moneyUrl && c.moneyKey)) { box.innerHTML = '<div class="empty">머니트레일 연결(설정 › 캘린더 · 요약 연결 설정)이 있는 기기에서 보여요.</div>'; return; }
   const note = skrErr ? '<div class="sk-meta">새로 받지 못했어요: ' + esc(skrErr) + '</div>' : '';
-  if (!items.length) { box.innerHTML = '<div class="empty">' + (d ? '아직 쌓인 예약 알림이 없어요.' : '불러오는 중…') + '</div>' + note; return; }
+  if (!items.length) { box.innerHTML = '<div class="empty">' + (d ? '아직 쌓인 예약 알림이 없어요.' : '<span class="mv-load">불러오는 중…</span>') + '</div>' + note; return; }
   box.innerHTML = '<div class="ux-card">' + items.slice(0, 5).map(skResvRow).join('') + '</div>' +
     (items.length > 5 ? uxFold('skresv', '지난 이력 <small>' + (items.length - 5) + '건</small>', items.slice(5).map(skResvRow).join('')) : '') + note;
 }
@@ -10549,9 +10573,9 @@ onTd('click', async e => {
   const x = e.target.closest('[data-ag]'); if (!x || x.tagName === 'INPUT') return; const k = x.dataset.ag;
   if (k === 'done') { agDoneAdd(x.dataset.id, x.dataset.date || todayStr()); toast('이 앱에서만 숨겼어요. 구글 캘린더 일정은 그대로예요.'); renderToday(true); }
   else if (k === 'undo') { try { localStorage.removeItem(AG_DONE); } catch (er) { /* 무시 */ } toast('숨긴 일정을 다시 보여요.'); renderToday(true); }
-  else if (k === 'refresh') { x.textContent = '불러오는 중…'; agRefresh(x.dataset.id, true); }
+  else if (k === 'refresh') { x.innerHTML = '<span class="mv-load">불러오는 중…</span>'; agRefresh(x.dataset.id, true); }
   else if (k === 'loadcals') {
-    const u = window.AppSync && window.AppSync.url(); if (!u) return; x.textContent = '불러오는 중…';
+    const u = window.AppSync && window.AppSync.url(); if (!u) return; x.innerHTML = '<span class="mv-load">불러오는 중…</span>';
     try { const j = await agGet(u + '?action=cals'); if (!j.ok) throw new Error(j.error || '실패'); agCacheSet('cals', { list: j.cals || [], at: new Date().toISOString() }); }
     catch (er) { toast('캘린더 목록을 못 가져왔어요: ' + (er && er.message ? er.message : '') + ' (서버를 새 버전(v24)으로 배포했는지 확인)'); }
     renderToday(true);
@@ -11784,22 +11808,116 @@ try { rcInit(); } catch (e) { /* 공유 받기 오류가 앱을 막지 않게 */
     });
   }
 
-  let sig = '';
+  /* 2027-01-02 빠진 움직임(화면만): 화면·화면 안 탭이 바뀌면 겹쳐 나타나고, 누른 뒤 목록이 바뀌면
+     사라진 줄은 접히듯 빠지고(처리 단추면 ✓) 남은 줄은 미끄러져 자리를 잡고 새 줄·바뀐 줄은 잠깐 빛남. */
+  const ROWS = '.ux-todo, .erow, .sh-row, .sb-row, .md-row, .pp-row, .sk-card, .rm-row, .gf-row, .py-row, .nf-row, .cr-row, .in-row, .dir-row, .skm-row, .gd-card, .ux-more';
+  const TABS = '.pc-sec.on, .pc-tabs button.on, .cr-seg button.on';
+  const SOFT = 'color-mix(in srgb, var(--accent) 20%, transparent)';
+  const curView = () => VIEWS.slice(0, -1).map(id => document.getElementById(id)).find(v => v && !v.hidden);
+  const tabSig = v => v.id + (v.classList.contains('ux-gift') ? '+gift' : '') + Array.from(v.querySelectorAll(TABS)).map(b => b.dataset.t || b.dataset.k || b.id || b.textContent).join();
+  const zoom = () => parseFloat(document.documentElement.style.zoom) || 1;
+  const play = (el, frames, o) => { if (el && el.animate) el.animate(frames, o); };
+  function rowMap(view){
+    const m = new Map(), n = {};
+    view.querySelectorAll(ROWS).forEach(el => {
+      if (el.closest('.mv-ghost') || !shown(el)) return;
+      const d = el.matches('[data-id],[data-k]') ? el : el.querySelector('[data-id],[data-k]');
+      let k = el.classList[0] + '|' + (d ? (d.dataset.id || '') + '|' + (d.dataset.k || '') + '|' + (d.dataset.act || '') : '');
+      if (!d || !(d.dataset.id || d.dataset.k)) k += ((el.querySelector('b') || el).textContent || '').trim().slice(0, 40);
+      n[k] = (n[k] || 0) + 1;
+      m.set(k + '#' + n[k], { el, r: el.getBoundingClientRect(), text: el.textContent });
+    });
+    return m;
+  }
+  const bars = v => Array.from(v.querySelectorAll(MV_W + ', ' + MV_H)).filter(e => !e.closest('.mv-ghost')).map(e => ({ w: e.style.width, h: e.style.height }));
+  const nums = v => Array.from(v.querySelectorAll(MV_NUM)).filter(e => !e.closest('.mv-ghost')).map(e => e.textContent);
+  let snap = null, snapTm = 0;
+  function takeSnap(e){
+    const t = e.target;
+    if (still() || !t.closest || t.closest('summary, .grpbtn, .pc-tabs, .cr-seg, .ux-seg')) return;
+    const v = curView(); if (!v) return;
+    const b = t.closest('button, [role="button"], input, .td-row');
+    const word = b ? (b.textContent || '') + ' ' + (b.dataset.act || '') + ' ' + (b.value || '') : '';
+    snap = { v, sig: tabSig(v), top: v.getBoundingClientRect().top, rows: rowMap(v), bars: bars(v), nums: nums(v),
+      done: (/완료|했어요|받았|납부|확인함|✓/.test(word) || (b && b.type === 'checkbox' && b.checked)) && !/취소|해제|삭제|미루/.test(word),
+      todo: v.querySelectorAll('.ux-todo').length };
+    clearTimeout(snapTm); snapTm = setTimeout(() => { snap = null; }, 1200);   // 확인창이 떠 있는 동안에는 시간이 흐르지 않음
+  }
+  document.addEventListener('click', takeSnap, true);
+  document.addEventListener('change', e => { if (!snap) takeSnap(e); }, true);
+  function ghost(view, o, done){
+    const g = o.el.cloneNode(true), z = zoom();
+    [g, ...g.querySelectorAll('*')].forEach(x => { Array.from(x.attributes).forEach(a => { if (a.name === 'id' || a.name === 'name' || a.name.startsWith('data-')) x.removeAttribute(a.name); }); x.classList.remove('on', 'sel'); });
+    g.classList.add('mv-ghost'); if (done) g.classList.add('mv-done'); g.setAttribute('aria-hidden', 'true'); g.inert = true;
+    Object.assign(g.style, { position: 'fixed', left: o.r.left / z + 'px', top: o.r.top / z + 'px', width: o.r.width / z + 'px', height: o.r.height / z + 'px', overflow: 'hidden' });
+    view.appendChild(g);
+    const a = g.animate([{ opacity: 1 }, { opacity: 1, offset: done ? 0.45 : 0 }, { opacity: 0, translate: '24px 0', scale: '1 .6' }], { duration: done ? 620 : 300, easing: 'ease-in', fill: 'forwards' });
+    a.onfinish = a.oncancel = () => g.remove(); setTimeout(() => g.remove(), 900);
+  }
+  function burst(el){
+    const r = el.getBoundingClientRect(), z = zoom(), colors = ['var(--accent)', 'var(--good)', 'var(--sun)'];
+    for (let i = 0; i < 16; i++) {
+      const p = document.createElement('i'), a = Math.PI * 2 * i / 16, d = 40 + (i % 3) * 22; p.className = 'mv-bit';
+      Object.assign(p.style, { left: (r.left + r.width / 2) / z + 'px', top: (r.top + r.height / 2) / z + 'px', background: colors[i % 3] });
+      document.body.appendChild(p);
+      play(p, [{ translate: '0 0', opacity: 1, rotate: '0deg' }, { translate: Math.cos(a) * d + 'px ' + Math.sin(a) * d + 'px', opacity: 0, rotate: '220deg' }], { duration: 750, easing: 'cubic-bezier(.2,.8,.4,1)', fill: 'forwards' });
+      setTimeout(() => p.remove(), 800);
+    }
+  }
+  function diff(view){
+    const s = snap;
+    if (!s || s.v !== view || s.sig !== tabSig(view)) return;
+    const now = rowMap(view), added = [], removed = [], moved = [], changed = [], dy = view.getBoundingClientRect().top - s.top;
+    now.forEach((o, k) => { const p = s.rows.get(k); if (!p) added.push(o); else { const x = p.r.left - o.r.left, y = p.r.top + dy - o.r.top; if (Math.abs(x) > 2 || Math.abs(y) > 2) moved.push({ o, x, y }); if (p.text !== o.text) changed.push(o); } });
+    s.rows.forEach((p, k) => { if (!now.has(k)) removed.push(p); });
+    const b = bars(view), n = nums(view);
+    const barMoved = b.length === s.bars.length && b.some((x, i) => x.w !== s.bars[i].w || x.h !== s.bars[i].h);
+    const numMoved = n.length === s.nums.length && n.some((x, i) => x !== s.nums[i]);
+    if (!(added.length || removed.length || moved.length || changed.length || barMoved || numMoved)) return;
+    snap = null;
+    const few = removed.length <= 4 && added.length <= 4, z = zoom();
+    if (few) {
+      removed.forEach(p => ghost(view, p, s.done && p.el.classList.contains('ux-todo')));
+      moved.slice(0, 40).forEach(m => { if (Math.abs(m.y) < 700) play(m.o.el, [{ translate: m.x / z + 'px ' + m.y / z + 'px' }, { translate: '0 0' }], { duration: 300, delay: removed.length && s.done ? 220 : 0, easing: 'cubic-bezier(.22,.8,.3,1)', fill: 'backwards' }); });
+    }
+    added.slice(0, 20).forEach((o, i) => play(o.el, [{ opacity: 0, translate: '0 10px' }, { opacity: 1, translate: '0 0' }], { duration: 260, delay: Math.min(i, 8) * 30, fill: 'backwards' }));
+    (added.length <= 2 ? added : []).concat(changed.length <= 3 ? changed : []).forEach(o => play(o.el, [{ backgroundColor: SOFT }, { backgroundColor: SOFT, offset: 0.35 }, {}], { duration: 900 }));
+    if (barMoved) Array.from(view.querySelectorAll(MV_W + ', ' + MV_H)).filter(e => !e.closest('.mv-ghost')).forEach((e, i) => ['width', 'height'].forEach(q => { const from = s.bars[i][q[0]]; if (from && e.style[q] && from !== e.style[q]) play(e, [{ [q]: from }, { [q]: e.style[q] }], opt); }));
+    if (numMoved) Array.from(view.querySelectorAll(MV_NUM)).filter(e => !e.closest('.mv-ghost')).forEach((e, i) => { if (e.textContent !== s.nums[i]) play(e, [{ opacity: 0.15, translate: '0 6px' }, { opacity: 1, translate: '0 0' }], { duration: 420, easing: 'ease-out' }); });
+    const card = view.id === 'todayView' && s.todo && view.querySelector('.ux-col > .ux-card'), lab = card && !card.querySelector('.ux-todo:not(.mv-ghost)') && card.querySelector('.ux-lab');
+    if (lab && lab.textContent === '모두 끝') burst(lab);   // 「지금 할 일」을 다 처리한 순간에만
+  }
+  /* 아래 탭 그림 톡 · 체크 상자 톡 · 폴드를 접고 펼 때 겹쳐 바뀜 */
+  const pop = el => play(el, [{ scale: 0.65 }, { scale: 1.2, offset: 0.6 }, { scale: 1 }], { duration: 320, easing: 'ease-out' });
+  document.addEventListener('click', e => { if (!still() && e.target.closest && e.target.closest('.grpbtn')) setTimeout(() => pop(document.querySelector('.grpbtn.on .ux-i')), 0); });
+  document.addEventListener('change', e => { if (!still() && e.target.matches && e.target.matches('input[type="checkbox"], input[type="radio"]')) pop(e.target); });
+  ['(min-width:640px)', '(min-width:700px)'].forEach(q => { const m = window.matchMedia && matchMedia(q); if (m && m.addEventListener) m.addEventListener('change', () => { if (!still()) play(curView(), [{ opacity: 0.2 }, { opacity: 1 }], { duration: 320 }); }); });
+
+  let sig = '', tsig = '';
   function scan(){
     const view = VIEWS.slice(0, -1).map(id => document.getElementById(id)).find(v => v && !v.hidden);
     if (!view) return;
     /* 화면이나 화면 안 탭을 바꾸면 다시 움직임 */
     const s = view.id + (view.classList.contains('ux-gift') ? '+gift' : '') + Array.from(view.querySelectorAll('[data-t].on, [data-k].on, .pc-sec.on')).map(b => b.dataset.t || b.dataset.k || b.id).join();
     if (s !== sig) { sig = s; Object.keys(seen).forEach(k => { if (k[0] !== 'a') delete seen[k]; }); }
+    const ts = tabSig(view);
+    if (ts !== tsig) {
+      const sameView = tsig.startsWith(view.id); tsig = ts; snap = null;
+      if (!still()) {
+        if (sameView) play(view.querySelector('.pc-sec.on') || view, [{ opacity: 0.25 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
+        else play(view, [{ opacity: 0, translate: '0 10px' }, { opacity: 1, translate: '0 0' }], { duration: 260, easing: 'ease-out' });
+      }
+    } else if (!still()) diff(view);
     const am = document.getElementById('annualModal'), amOn = !!am && am.classList.contains('show');
     if (!amOn) Object.keys(seen).forEach(k => { if (k[0] === 'a') delete seen[k]; });
     const roots = amOn ? [[view, 'v'], [am, 'a']] : [[view, 'v']], off = still(), masked = document.body.classList.contains('ml-mask');
     roots.forEach(([root, r]) => {
-      const each = (sel, kind, fn) => root.querySelectorAll(sel).forEach((el, i) => { const k = r + kind + i; if (seen[k] || !shown(el)) return; seen[k] = 1; if (!off) fn(el); });
+      const each = (sel, kind, fn) => Array.from(root.querySelectorAll(sel)).filter(el => !el.closest('.mv-ghost')).forEach((el, i) => { const k = r + kind + i; if (seen[k] || !shown(el)) return; seen[k] = 1; if (!off) fn(el); });
       each(MV_NUM, 'n', el => { if (masked || el.closest('.editable')) return; /* 눌러서 고치는 칸(예산)은 늘 실제 값 */ const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), a = []; while (w.nextNode()) a.push(w.currentNode); a.forEach(countUp); });
       each(MV_W, 'w', el => grow(el, 'width'));
       each(MV_H, 'h', el => grow(el, 'height'));
       each(MV_SVG, 's', drawSvg);
+      each('.empty, .gd-empty', 'e', el => play(el, [{ opacity: 0, translate: '0 12px' }, { opacity: 1, translate: '0 0' }], { duration: 420, easing: 'ease-out' }));
     });
   }
   const safe = () => { try { scan(); } catch (e) { console.error(e); } };
