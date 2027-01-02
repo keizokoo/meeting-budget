@@ -1135,6 +1135,14 @@ circle.mv-on{ r:7px; } .cr-months>div.mv-on i{ filter:brightness(1.25); }
   .mv-load::before{ content:""; display:inline-block; width:.85em; height:.85em; margin-right:.5em; vertical-align:-.08em; border:2px solid currentColor; border-top-color:transparent; border-radius:50%; animation:uxSpin .8s linear infinite; }
 }
 @keyframes uxBarIn{ from{ translate:0 18px; opacity:0; } }
+/* 2027-01-02 가로 막대 그래프 */
+.vz{ margin:8px 0 2px; min-width:0; } .vz-r{ margin:7px 0; } .vz-h{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:13px; margin-bottom:4px; }
+.vz-h span{ min-width:0; } .vz-h small{ margin-left:6px; font-size:11.5px; color:var(--ink2); } .vz-h b{ white-space:nowrap; font-variant-numeric:tabular-nums; }
+.vz-t{ display:flex; gap:1px; height:9px; border-radius:99px; overflow:hidden; background:var(--line); } .vz-t i{ flex:none; height:100%; background:var(--accent); }
+.vz-t i.c2, .vz-leg i.c2{ background:var(--good); } .vz-t i.c3, .vz-leg i.c3{ background:var(--sun); } .vz-t i.bad{ background:var(--warn); } .vz-t i.mute, .vz-leg i.mute{ background:var(--ink3); }
+.vz-leg{ display:flex; flex-wrap:wrap; gap:4px 12px; font-size:11.5px; color:var(--ink2); } .vz-leg i{ display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:4px; background:var(--accent); }
+.vz-cap{ font-size:12px; font-weight:800; color:var(--ink2); margin-top:12px; } .strip > .vz, .strip > .vz-wide{ grid-column:1/-1; flex:1 0 100%; }
+.td-rv-r .vz{ grid-column:1/-1; margin:2px 0 0; } .td-rv-r .vz-r{ margin:3px 0 0; } .td-rv-r .vz-t{ height:5px; }
 .ux-scfg{ margin-top:14px; } .ux-scfg>summary{ cursor:pointer; } .ux-scfg>:not(summary){ margin-top:10px; }
 .ux-scfg .block{ margin:0 0 14px; } .ux-scfg .block h4{ font-size:12px; letter-spacing:.05em; color:var(--ink2); margin:0 0 10px; }
 .ux-scfg .addchip{ display:flex; gap:8px; } .ux-scfg .addchip input{ flex:1; border:1px solid var(--line2); border-radius:8px; padding:7px 10px; font-size:12.5px; background:var(--bg); color:var(--ink); }
@@ -1434,6 +1442,7 @@ circle.mv-on{ r:7px; } .cr-months>div.mv-on i{ filter:brightness(1.25); }
   <div class="sb-monthbar"><button class="toolbtn" data-sb="prev" aria-label="이전 달">‹</button><b id="sb-month-label"></b><button class="toolbtn" data-sb="next" aria-label="다음 달">›</button><button class="toolbtn" data-sb="today">이번 달</button></div>
   <div class="ux-cols"><div class="ux-col">
   <div class="strip" id="sb-summary"></div>
+  <div id="sb-chart"></div>
   <details class="ux-fold" data-uxf="cut"><summary><span>끊어보면 얼마 아낄까</span></summary><div id="ux-cut"></div></details>
   <div id="sb-dday"></div>
   </div><div class="ux-col">
@@ -1596,6 +1605,7 @@ circle.mv-on{ r:7px; } .cr-months>div.mv-on i{ filter:brightness(1.25); }
  <div class="pc-wrap">
   <div class="ux-cols"><div class="ux-col">
   <div class="ux-card" id="md-net"></div>
+  <div id="md-chart"></div>
   <div class="md-acts"><button class="pc-btn primary" data-md="sms">의료비 입력</button><button class="pc-btn" data-md="bk">입금 일괄 확인</button><button type="button" class="pc-btn" id="md-manual" style="grid-column:1/-1">도수치료</button></div>
   <div class="ux-card ux-wide ux-stick" id="ux-md-dt" hidden></div>
   <details class="ux-fold" data-uxf="mdsum"><summary><span>입금 대기 · 올해 받은 돈</span></summary><div class="strip" id="md-summary"></div></details>
@@ -1630,6 +1640,7 @@ circle.mv-on{ r:7px; } .cr-months>div.mv-on i{ filter:brightness(1.25); }
   <div class="strip" id="py-summary"></div>
   </div><div class="ux-col">
   <div class="sectionhead"><h3>연봉 이력</h3><span class="sh-hbtns"><button class="pc-btn small" data-py="hide" id="py-hide">👁 금액 보기</button><button class="pc-btn small primary" data-py="add">+ 연도 추가</button></span></div>
+  <div id="py-chart"></div>
   <div class="py-scroll" id="py-table"></div>
   <details class="py-more"><summary>인상률 구성·메모까지 자세히 보기</summary><div id="py-list"></div></details>
   </div></div>
@@ -4575,9 +4586,9 @@ document.addEventListener('click', e => {   // 메모: 2줄로 줄여 보이다�
   const m = e.target.closest && e.target.closest('.mx'); if (!m) return;
   if (m.classList.contains('open') || m.scrollHeight > m.clientHeight + 1) { m.classList.toggle('open'); e.stopPropagation(); e.preventDefault(); }
 }, true);
-const APP_BUILD_VERSION = '2027-01-02-d (빠진 움직임 채우기, Code.gs v48 그대로)';
+const APP_BUILD_VERSION = '2027-01-02-e (그래프 채우기, Code.gs v48 그대로)';
 window.APP_BUILD_VERSION = APP_BUILD_VERSION;
-const APP_RECENT = ['움직임을 더 넣었어요. 화면이 겹쳐 바뀌고, 처리한 줄은 빠지며 남은 줄이 자리를 잡고, 창은 닫힐 때도 부드러워요.', '관리에 「내 정보」 탭이 생겼어요. 값은 가려 두고 눌러서 보거나 복사해요. 만료 30일 전부터 홈에는 "내 정보 만료 D-n"만 보여요.', '설정이 5묶음으로 줄었어요(백업·복원 / 화면·알림·분류 / 연결 / 점검·문제 해결 / 보관한 기록). 자동 백업은 한 줄로 고르고, 월 예산·카드 구분·구독·쇼핑 알림·내 차·연봉 설정은 각 화면 아래 「⚙ 설정」으로 옮겼어요. 기록과 저장은 그대로예요.','날짜가 없는 멤버십 사용 내역도 잔액에서 빠져요. 한글로 적힌 옷 착용감도 보여요. 시트의 취소한 약속과 총연봉도 앱과 같아졌어요.','PC 크롬 탭에 회색 지구본 대신 마이라이프 아이콘이 나와요.','홈 아이콘을 길게 누르면 의료비 입력·회의비 입력·구매 기록이 나와요. 창과 펼치기가 부드럽게 열리고, 저장·백업이 끝나면 ✓가 떠요.','기록이 조용히 바뀌거나 사라지던 버그 11가지를 고쳤어요(구독 현재 금액, 의료비 묶음 예상액, 피부 시술 회차 등). 화면은 그대로예요.','화면을 열면 큰 숫자가 올라가고 그래프가 그려져요. 가격 추이·월별 세차비 그래프는 짚으면 값이 보여요.','쇼핑 › 패션 「내 기준 사이즈」의 기준옷을 언제든 바꾸거나 해제할 수 있고, 치수가 있는 보유 옷이 의류군마다 빠짐없이 나와요.','쇼핑 › 패션에 내 기준 사이즈 카드, 새 옷 실측 비교(단면·둘레 자동 환산), 착용감 1탭을 넣었어요. 기존 기록은 그대로예요.','고른 항목은 파란색, 화면 안 탭은 머니트레일·바디처럼 회색 이어붙인 줄로 맞췄어요. 기록과 기능은 그대로예요.','연봉을 돈 메뉴의 다섯 번째 탭으로 옮겼어요.','메뉴를 홈 · 돈 · 관리 · 일상으로 바꾸고, 앱을 새로 열면 늘 홈부터 보여요. 「지금 할 일」은 날짜가 이른 것부터 나와요.','구독에 「결제 확인」·「미결제 확인 필요」 표시가 생겼고, 병원·약국·닥터나우 카드 결제가 의료비에 없으면 홈에서 물어봐요.','피부관리는 오늘 · 일정 · 시술권으로 나눴어요. 인맥·연차·쿠폰은 설정 › 보관한 기록에 그대로 있어요.','건강 › 피부에 「예약 이력」이 생겼어요. 피부과 예약·변경·취소 알림을 최신순으로 보여 줘요(시술 횟수는 그대로).','연차를 숨긴 기기에서는 오늘 일정의 “오늘 연차” 줄도 안 나와요. 설정에서 연차를 켜면 다시 보여요.','메뉴를 오늘 · 돈 · 건강 · 쇼핑 4개로 줄였어요. 도수치료는 의료비 안의 버튼으로, 인맥·연차·가이드·쿠폰은 설정 › 보이는 기능 선택에서 켜요. Claude 확인함은 설정으로 옮겼어요.','앱 아이콘을 파란 고리와 체크 모양으로 바꿨어요.','화면을 새로 정리했어요. 메뉴는 오늘 · 돈 · 건강 · 쇼핑 · 생활 5개, 폰을 펼치면 두 칸으로 보여요. 기록과 계산은 그대로예요.','오늘 화면은 「지금 할 것」부터 보여요. 누르면 그 자리에서 처리하고, 잘못 눌러도 되돌릴 수 있어요.','백업 · 데이터 점검 · 연결 설정 · 다크 모드는 오른쪽 위 설정으로 모았어요. 예전 바이올렛 색은 설정 → 앱 스타일에서 고를 수 있어요.','🏥 통장 입금 캡처를 Claude 채팅에 올리면 의료비 신청이 「입금 확인」으로 바뀌어요. 금액이 안 맞거나 신청을 못 찾으면 넣지 않고 오늘 화면 확인함에 알려 드려요.','💳 해외 카드 문자에서 루피(LKR)와 "10.36(EUR)" 같은 표기도 읽어요.','🤖 Claude가 작업 뒤 "폰에서 확인해 주세요"라고 부탁하던 항목이 이제 오늘 화면 "Claude 확인함" 카드에 모여요. [정상]·[이상해요]를 누르면 다음 백업 때 Claude에게 결과가 전해져요.','📅 캘린더에서 앱이 만든 일정(인맥 예약·연차 알림·알림)을 옮기거나 지우면 앱 기록도 따라 바뀌어요. 오늘 화면에서 무엇이 바뀌었는지 보고 되돌릴 수 있어요.'];
+const APP_RECENT = ['막대 그래프를 더했어요. 돌아보기·카드별 결제·월별 병원비·구독 비중·차량 비용·정비 주기·경조사·시술권·구매액·연봉에서 한눈에 비교해요. 금액 글자는 그대로예요.', '움직임을 더 넣었어요. 화면이 겹쳐 바뀌고, 처리한 줄은 빠지며 남은 줄이 자리를 잡고, 창은 닫힐 때도 부드러워요.', '관리에 「내 정보」 탭이 생겼어요. 값은 가려 두고 눌러서 보거나 복사해요. 만료 30일 전부터 홈에는 "내 정보 만료 D-n"만 보여요.', '설정이 5묶음으로 줄었어요(백업·복원 / 화면·알림·분류 / 연결 / 점검·문제 해결 / 보관한 기록). 자동 백업은 한 줄로 고르고, 월 예산·카드 구분·구독·쇼핑 알림·내 차·연봉 설정은 각 화면 아래 「⚙ 설정」으로 옮겼어요. 기록과 저장은 그대로예요.','날짜가 없는 멤버십 사용 내역도 잔액에서 빠져요. 한글로 적힌 옷 착용감도 보여요. 시트의 취소한 약속과 총연봉도 앱과 같아졌어요.','PC 크롬 탭에 회색 지구본 대신 마이라이프 아이콘이 나와요.','홈 아이콘을 길게 누르면 의료비 입력·회의비 입력·구매 기록이 나와요. 창과 펼치기가 부드럽게 열리고, 저장·백업이 끝나면 ✓가 떠요.','기록이 조용히 바뀌거나 사라지던 버그 11가지를 고쳤어요(구독 현재 금액, 의료비 묶음 예상액, 피부 시술 회차 등). 화면은 그대로예요.','화면을 열면 큰 숫자가 올라가고 그래프가 그려져요. 가격 추이·월별 세차비 그래프는 짚으면 값이 보여요.','쇼핑 › 패션 「내 기준 사이즈」의 기준옷을 언제든 바꾸거나 해제할 수 있고, 치수가 있는 보유 옷이 의류군마다 빠짐없이 나와요.','쇼핑 › 패션에 내 기준 사이즈 카드, 새 옷 실측 비교(단면·둘레 자동 환산), 착용감 1탭을 넣었어요. 기존 기록은 그대로예요.','고른 항목은 파란색, 화면 안 탭은 머니트레일·바디처럼 회색 이어붙인 줄로 맞췄어요. 기록과 기능은 그대로예요.','연봉을 돈 메뉴의 다섯 번째 탭으로 옮겼어요.','메뉴를 홈 · 돈 · 관리 · 일상으로 바꾸고, 앱을 새로 열면 늘 홈부터 보여요. 「지금 할 일」은 날짜가 이른 것부터 나와요.','구독에 「결제 확인」·「미결제 확인 필요」 표시가 생겼고, 병원·약국·닥터나우 카드 결제가 의료비에 없으면 홈에서 물어봐요.','피부관리는 오늘 · 일정 · 시술권으로 나눴어요. 인맥·연차·쿠폰은 설정 › 보관한 기록에 그대로 있어요.','건강 › 피부에 「예약 이력」이 생겼어요. 피부과 예약·변경·취소 알림을 최신순으로 보여 줘요(시술 횟수는 그대로).','연차를 숨긴 기기에서는 오늘 일정의 “오늘 연차” 줄도 안 나와요. 설정에서 연차를 켜면 다시 보여요.','메뉴를 오늘 · 돈 · 건강 · 쇼핑 4개로 줄였어요. 도수치료는 의료비 안의 버튼으로, 인맥·연차·가이드·쿠폰은 설정 › 보이는 기능 선택에서 켜요. Claude 확인함은 설정으로 옮겼어요.','앱 아이콘을 파란 고리와 체크 모양으로 바꿨어요.','화면을 새로 정리했어요. 메뉴는 오늘 · 돈 · 건강 · 쇼핑 · 생활 5개, 폰을 펼치면 두 칸으로 보여요. 기록과 계산은 그대로예요.','오늘 화면은 「지금 할 것」부터 보여요. 누르면 그 자리에서 처리하고, 잘못 눌러도 되돌릴 수 있어요.','백업 · 데이터 점검 · 연결 설정 · 다크 모드는 오른쪽 위 설정으로 모았어요. 예전 바이올렛 색은 설정 → 앱 스타일에서 고를 수 있어요.','🏥 통장 입금 캡처를 Claude 채팅에 올리면 의료비 신청이 「입금 확인」으로 바뀌어요. 금액이 안 맞거나 신청을 못 찾으면 넣지 않고 오늘 화면 확인함에 알려 드려요.','💳 해외 카드 문자에서 루피(LKR)와 "10.36(EUR)" 같은 표기도 읽어요.','🤖 Claude가 작업 뒤 "폰에서 확인해 주세요"라고 부탁하던 항목이 이제 오늘 화면 "Claude 확인함" 카드에 모여요. [정상]·[이상해요]를 누르면 다음 백업 때 Claude에게 결과가 전해져요.','📅 캘린더에서 앱이 만든 일정(인맥 예약·연차 알림·알림)을 옮기거나 지우면 앱 기록도 따라 바뀌어요. 오늘 화면에서 무엇이 바뀌었는지 보고 되돌릴 수 있어요.'];
 const APP_NAME = '마이라이프';
 const $ = id => document.getElementById(id);
 const PRICE_KEY = 'price_check_app_v2', SHOP_KEY = 'shopping_history_app_v1', NOTIFY_KEY = 'shopping_notify_v1';
@@ -5006,6 +5017,9 @@ function renderShop(){
     (s.listN ? '<div class="scard"><div class="l">정가 대비 총 절감 (' + s.listN + '건)</div><div class="v tabular" style="color:var(--good)">' + (s.listSaved >= 0 ? '' : '+') + won(Math.abs(s.listSaved)) + (s.listSaved >= 0 ? ' 절감' : ' 더 씀') + '</div><div class="sub">정가 합계 ' + won(s.listSum) + ' · ' + (Math.round(s.listSaved / s.listSum * 1000) / 10) + '%</div></div>' : '') +
     '<div class="scard"><div class="l">판매완료 · 총 판매금액</div><div class="v tabular">' + s.soldCount + '건 · ' + won(s.totalSale) + '</div></div>' +
     '<div class="scard"><div class="l">재판매 손익 (위약금·실구매 반영)</div><div class="v tabular" style="color:' + (s.profit >= 0 ? 'var(--good)' : 'var(--warn)') + '">' + (s.profit >= 0 ? '+' : '') + won(s.profit) + '</div></div>';
+  { const Y = {}; shItems(shCat).forEach(i => { const y = String(i.purchaseDate || '').slice(0, 4); if (!y) return; const o = Y[y] || (Y[y] = { v: 0, n: 0 }); o.v += Shop.netPurchase(i); o.n++; });
+    const ys = Object.keys(Y).sort().reverse();
+    if (ys.length) $('sh-summary').insertAdjacentHTML('beforeend', '<div class="vz-wide"><div class="vz-cap">연도별 실구매금액</div>' + vzBars(ys.map(y => ({ l: y + '년', t: won(Y[y].v), sub: Y[y].n + '건', v: Y[y].v }))) + '</div>'); }
   const items = shItems(shCat).filter(shPass).sort((a, b) => (b.purchaseDate || '').localeCompare(a.purchaseDate || '')), today = todayStr();
   const shCard = i => {
     const profit = Shop.itemProfit(i), ls = Shop.listSaving(i), ben = [];
@@ -5541,6 +5555,15 @@ function carMaintStatus(){   // 차량·항목별로 가장 최근 기록 기준
   return out;
 }
 const carKm = n => Number(n).toLocaleString('ko-KR') + 'km';
+/* 교체 주기를 얼마나 썼는지(기간·거리 중 더 많이 쓴 쪽) */
+function carUseBar(x){
+  const u = [];
+  if (x.due) { const a = Date.parse(x.last.date), z = Date.parse(x.due); if (z > a) u.push((Date.parse(todayStr()) - a) / (z - a)); }
+  if (x.dueKm && x.kmLeft !== null) { const span = x.dueKm - Number(x.last.km); if (span > 0) u.push(1 - x.kmLeft / span); }
+  if (!u.length) return '';
+  const p = Math.max(0, Math.round(Math.max.apply(null, u) * 100));
+  return vzBars([{ l: '주기 사용', t: p + '%', v: Math.min(100, p), c: x.st === 'over' ? 'bad' : x.st === 'soon' ? 'c3' : 'c2' }], { max: 100 });
+}
 function carMaintHtml(){
   const cars = carSel === 'all' ? CAR_IDS : [carSel], st = carMaintStatus().filter(x => cars.indexOf(x.car) >= 0), ord = { over: 0, soon: 1, ok: 2 };
   let h = '<div class="strip cr-strip">' + cars.map(id => { const o = CAR.cfg.odo[id], km = carOdo(id); return '<div class="scard"><div class="l">' + esc(carName(id)) + ' 주행거리</div><div class="v tabular">' + (km ? carKm(km) : '-') + '</div><div class="sub"><button type="button" class="pc-btn small" data-car="odo" data-id="' + id + '">수정</button>' + (o && o.date ? ' ' + esc(o.date.slice(5).replace('-', '/')) + ' 입력' : '') + '</div></div>'; }).join('') + '</div>';
@@ -5549,7 +5572,7 @@ function carMaintHtml(){
   else h += '<div class="cr-card">' + st.sort((a, b) => ord[a.st] - ord[b.st] || (a.days === null ? 99999 : a.days) - (b.days === null ? 99999 : b.days)).map(x => {
     const tag = x.st === 'over' ? '교체 시기 지남' : x.st === 'soon' ? '곧 교체' : '여유';
     const nx = [x.due ? x.due + (x.days >= 0 ? ' (D-' + x.days + ')' : ' (' + (-x.days) + '일 지남)') : '', x.dueKm ? carKm(x.dueKm) + (x.kmLeft !== null ? ' (' + carKm(Math.abs(x.kmLeft)) + (x.kmLeft >= 0 ? ' 남음)' : ' 초과)') : '') : ''].filter(Boolean).join(' · ');
-    return '<div class="cr-row" data-car="maint-edit" data-id="' + esc(x.last.id) + '" tabindex="0"><div class="cr-top"><div><b>' + esc(x.kind) + '</b>' + (carSel === 'all' ? '<span class="cr-car">' + esc(carName(x.car)) + '</span>' : '') + ' <span class="pp-st ' + (x.st === 'ok' ? '' : x.st) + '">' + tag + '</span></div></div><small>마지막 ' + esc(x.last.date.slice(5).replace('-', '/')) + (x.last.km !== '' ? ' · ' + carKm(x.last.km) : '') + ' → 다음 ' + esc(nx || '주기 미설정') + '</small></div>';
+    return '<div class="cr-row" data-car="maint-edit" data-id="' + esc(x.last.id) + '" tabindex="0"><div class="cr-top"><div><b>' + esc(x.kind) + '</b>' + (carSel === 'all' ? '<span class="cr-car">' + esc(carName(x.car)) + '</span>' : '') + ' <span class="pp-st ' + (x.st === 'ok' ? '' : x.st) + '">' + tag + '</span></div></div><small>마지막 ' + esc(x.last.date.slice(5).replace('-', '/')) + (x.last.km !== '' ? ' · ' + carKm(x.last.km) : '') + ' → 다음 ' + esc(nx || '주기 미설정') + '</small>' + carUseBar(x) + '</div>';
   }).join('') + '</div>';
   const none = CAR.cfg.mk.filter(k => cars.every(id => !CAR.maint.some(r => r.car === id && r.kind === k.n)));
   if (none.length) h += '<p class="pc-hint" style="margin:8px 0 4px">아직 기록이 없는 항목 — 눌러서 바로 추가</p><div class="pk-tags">' + none.map(k => '<button type="button" class="mt-chip" data-car="maint-add" data-kind="' + esc(k.n) + '">' + esc(k.n) + '</button>').join('') + '</div>';
@@ -5603,21 +5626,23 @@ function carYearTable(){
     return { y, ins: a, wash: b, mt: c, tot: a + b + c };
   });
 }
+const CAR_LEG = [['', '보험'], ['c2', '세차'], ['c3', '정비']], carParts = (a, b, c) => [{ v: a }, { v: b, c: 'c2' }, { v: c, c: 'c3' }];
 function carSumHtml(){
   const t = todayStr(), yr = t.slice(0, 4), tbl = carYearTable(), cur = tbl.find(x => x.y === yr) || { y: yr, ins: 0, wash: 0, mt: 0, tot: 0 };
   let h = '<div class="scard cr-hero"><div class="l">' + yr + '년 차량 관련 비용 · ' + (carSel === 'all' ? '전체' : esc(carName(carSel))) + '</div><div class="v tabular">' + won(cur.tot) + '</div><div class="sub">월 평균 ' + won(Math.round(cur.tot / Number(t.slice(5, 7)))) + ' (' + Number(t.slice(5, 7)) + '개월 기준)</div></div>';
   const bar = (n, v) => '<div class="cr-bar"><div class="cr-top"><b>' + n + '</b><span>' + won(v) + ' · ' + (cur.tot ? Math.round(v / cur.tot * 100) : 0) + '%</span></div><div class="cr-track"><i style="width:' + (cur.tot ? v / cur.tot * 100 : 0) + '%"></i></div></div>';
   h += '<div class="cr-card">' + bar('🛡 보험료(가입)', cur.ins) + bar('🧽 세차비', cur.wash) + bar('🔧 정비비', cur.mt || 0) + '</div>';
   if (carSel === 'all') {
-    h += '<div class="cr-year"><b>차량별 ' + yr + '년</b><span></span></div><div class="cr-card">' + CAR_IDS.map(id => {
+    const mxC = Math.max.apply(null, CAR_IDS.map(id => (carJoinedByCar(CAR.ins, yr)[id] || 0) + CAR.wash.concat(CAR.maint).filter(r => r.car === id && carYr(r.date) === yr).reduce((s, r) => s + carNum(r.cost), 0)).concat([1]));
+    h += '<div class="cr-year"><b>차량별 ' + yr + '년</b><span></span></div><div class="cr-card">' + vzBars([], { leg: CAR_LEG }) + CAR_IDS.map(id => {
       const a = carJoinedByCar(CAR.ins, yr)[id] || 0, b = CAR.wash.filter(r => r.car === id && carYr(r.date) === yr).reduce((s, r) => s + carNum(r.cost), 0), c = CAR.maint.filter(r => r.car === id && carYr(r.date) === yr).reduce((s, r) => s + carNum(r.cost), 0);
-      return '<div class="cr-top" style="padding:6px 0"><b>' + esc(carName(id)) + '</b><span>보험 ' + won(a) + ' · 세차 ' + won(b) + ' · 정비 ' + won(c) + ' = <b>' + won(a + b + c) + '</b></span></div>';
+      return '<div class="cr-top" style="padding:6px 0"><b>' + esc(carName(id)) + '</b><span>보험 ' + won(a) + ' · 세차 ' + won(b) + ' · 정비 ' + won(c) + ' = <b>' + won(a + b + c) + '</b></span></div>' + vzBars([{ parts: carParts(a, b, c) }], { max: mxC });
     }).join('') + '</div>';
   }
   const mo = []; for (let m = 1; m <= 12; m++) mo.push(carPick(CAR.wash).filter(r => r.date.slice(0, 7) === yr + '-' + String(m).padStart(2, '0')).reduce((s, r) => s + carNum(r.cost), 0));
   const mx = Math.max.apply(null, mo.concat([1]));
   h += '<div class="cr-year"><b>' + yr + '년 월별 세차비</b><span></span></div><div class="cr-card"><div class="cr-months" data-scrub>' + mo.map((v, i) => '<div data-tip="' + (i + 1) + '월 ' + won(v) + '" title="' + (i + 1) + '월 ' + won(v) + '"><i style="height:' + Math.round(v / mx * 100) + '%"></i><small>' + (i + 1) + '</small></div>').join('') + '</div></div>';
-  h += '<div class="cr-year"><b>연도별 이력</b><span></span></div><div class="cr-card">' + (tbl.length ? '<div class="cr-tbl cr-tbl-h"><span>연도</span><span>보험</span><span>세차</span><span>정비</span><span>합계</span></div>' + tbl.map(x => '<div class="cr-tbl"><b>' + x.y + '</b><span>' + won(x.ins) + '</span><span>' + won(x.wash) + '</span><span>' + won(x.mt || 0) + '</span><b>' + won(x.tot) + '</b></div>').join('') : '<div class="empty" style="padding:14px">기록이 쌓이면 연도별로 정리돼요.</div>') + '</div>';
+  h += '<div class="cr-year"><b>연도별 이력</b><span></span></div><div class="cr-card">' + (tbl.length ? vzBars(tbl.map(x => ({ l: x.y, t: won(x.tot), parts: carParts(x.ins, x.wash, x.mt || 0) })), { leg: CAR_LEG }) + '<div class="cr-tbl cr-tbl-h"><span>연도</span><span>보험</span><span>세차</span><span>정비</span><span>합계</span></div>' + tbl.map(x => '<div class="cr-tbl"><b>' + x.y + '</b><span>' + won(x.ins) + '</span><span>' + won(x.wash) + '</span><span>' + won(x.mt || 0) + '</span><b>' + won(x.tot) + '</b></div>').join('') : '<div class="empty" style="padding:14px">기록이 쌓이면 연도별로 정리돼요.</div>') + '</div>';
   /* 갱신 예정 */
   const rn = carRenewals(); if (rn.length) h += '<div class="cr-year"><b>보험 갱신 예정</b><span></span></div><div class="cr-card">' + rn.map(x => '<div class="cr-top" style="padding:6px 0"><b>' + esc(carName(x.car)) + '</b><span>' + x.date + ' (' + (x.d >= 0 ? x.d + '일 후' : -x.d + '일 지남') + ') · ' + esc(x.ins || '') + '</span></div>').join('') + '</div><p class="pc-hint">갱신 14일 전부터 알림이 앱 맨 위에 표시돼요.</p>';
   return h;
@@ -5812,11 +5837,12 @@ function feRender(){
     '<div class="nf-sum"><div><small>올해 낸 돈</small><b>' + won(gYr) + '</b></div><div><small>전체 낸 돈</small><b>' + won(give) + '</b></div><div><small>전체 받은 돈</small><b>' + won(recv) + '</b></div></div>' +
     '<p class="pc-hint" style="margin:8px 0 0">“갚을 차례”는 받은 돈이 낸 돈보다 많은 사람이에요(참고용 표시).</p></div>';
   if (!list.length) h += '<div class="pc-card"><p class="pc-hint" style="margin:0">아직 기록이 없어요. “+ 기록”으로 낸 돈·받은 돈을 입력해 보세요.</p></div>';
+  const mxG = Math.max.apply(null, list.map(g => Math.max(g.give, g.recv)).concat([1]));
   list.forEach(g => {
     const diff = g.recv - g.give, open = !!feOpenK[g.k];
     const tag = diff > 0 ? '<span class="nf-tag warn">갚을 차례 ' + won(diff) + '</span>' : diff < 0 ? '<span class="nf-tag ok">받을 차례 ' + won(-diff) + '</span>' : '<span class="nf-tag">균형</span>';
     h += '<div class="pc-card"><button type="button" class="nf-head" data-fe="tg" data-k="' + esc(g.k) + '"><b>' + esc(g.who) + '</b>' + tag + '<span class="nf-arw">' + (open ? '▴' : '▾') + '</span></button>' +
-      '<div class="nf-two"><div><small>낸 돈</small><b>' + won(g.give) + '</b></div><div><small>받은 돈</small><b>' + won(g.recv) + '</b></div></div>';
+      vzBars([{ l: '낸 돈', t: won(g.give), v: g.give }, { l: '받은 돈', t: won(g.recv), v: g.recv, c: 'c2' }], { max: mxG });
     if (open) {
       h += g.rows.slice().sort((a, b) => b.date.localeCompare(a.date)).map(r => '<button type="button" class="nf-row" data-fe="edit" data-id="' + esc(r.id) + '"><span>' + esc(r.date) + ' · ' + esc(r.kind) + (r.memo ? ' · ' + esc(r.memo) : '') + '</span><b class="' + (r.dir === 'give' ? 'give' : 'recv') + '">' + (r.dir === 'give' ? '낸 ' : '받은 ') + won(r.amount) + '</b></button>').join('') +
         '<button type="button" class="pc-btn small" style="margin-top:8px" data-fe="add" data-k="' + esc(g.k) + '">+ ' + esc(g.who) + ' 기록 추가</button>';
@@ -6218,6 +6244,10 @@ function renderSub(){
   const act = SB.items.filter(i => i.active !== false), CATS = SB_CATS;
   if (sbFilter !== 'all' && CATS.indexOf(sbFilter) < 0) sbFilter = 'all';
   const catT = {}; CATS.forEach(c => { catT[c] = Life.monthTotals(act.filter(i => i.cat === c), pm, M, net); });
+  { const pct = v => t.gross > 0 ? Math.round(v / t.gross * 100) + '%' : '';
+    const cs = CATS.filter(c => catT[c].gross > 0).sort((a, b) => catT[b].gross - catT[a].gross), ds = Object.keys(t.byCard).filter(c => t.byCard[c].gross > 0).sort((a, b) => t.byCard[b].gross - t.byCard[a].gross);
+    const rows = (list, val, name) => vzBars(list.map(c => ({ l: name(c), t: won(val(c)), sub: pct(val(c)), v: val(c) })));
+    $('sb-chart').innerHTML = cs.length ? uxFold('sbchart', '어디에 많이 나가나', '<div class="vz-cap">분류별</div>' + rows(cs, c => catT[c].gross, c => c) + (ds.length > 1 ? '<div class="vz-cap">카드별</div>' + rows(ds, c => t.byCard[c].gross, c => c) : ''), true) : ''; }
   $('sb-filter').innerHTML = '<option value="all"' + (sbFilter === 'all' ? ' selected' : '') + '>전체 (' + act.length + ')</option>' + CATS.map(c => '<option value="' + c + '"' + (sbFilter === c ? ' selected' : '') + '>' + c + ' (' + act.filter(i => i.cat === c).length + ')</option>').join('');
   const shown = act.filter(i => sbFilter === 'all' || i.cat === sbFilter).sort((a, b) => a.day - b.day || a.name.localeCompare(b.name, 'ko'));
   const st = sbFilter === 'all' ? t : catT[sbFilter];
@@ -6828,7 +6858,8 @@ function renderSkin(){
     '<div class="scard"><div class="l">진행중 · 남은 횟수</div><div class="v tabular" style="color:var(--accent-ink)">' + sm.active + '개 · ' + sm.remain + '회</div></div>' +
     '<div class="scard"><div class="l">사용한 금액(횟수 환산)</div><div class="v tabular">' + won(sm.usedCost) + '</div></div>' +
     '<div class="scard"><div class="l">남은 횟수 가치</div><div class="v tabular">' + won(sm.remainValue) + '</div><div class="sub">소진 완료 ' + sm.done + '개</div></div>' +
-    (SK.mems.length ? '<div class="scard"><div class="l">멤버십 적립금 잔액</div><div class="v tabular">' + won(ms0.balance) + '</div><div class="sub">멤버십 ' + ms0.count + '개</div></div>' : '');
+    (SK.mems.length ? '<div class="scard"><div class="l">멤버십 적립금 잔액</div><div class="v tabular">' + won(ms0.balance) + '</div><div class="sub">멤버십 ' + ms0.count + '개</div></div>' : '') +
+    (sm.usedCost + sm.remainValue > 0 ? vzBars([{ parts: [{ v: sm.usedCost, c: 'mute' }, { v: sm.remainValue }] }], { leg: [['mute', '사용 ' + won(sm.usedCost)], ['', '남음 ' + won(sm.remainValue)]] }) : '');
   const funcs = []; items.forEach(i => { if (i.func && funcs.indexOf(i.func) < 0) funcs.push(i.func); }); funcs.sort((a, b) => a.localeCompare(b, 'ko'));
   if (skFilter.func !== 'all' && funcs.indexOf(skFilter.func) < 0) skFilter.func = 'all';
   $('sk-f-func').innerHTML = '<option value="all">전체 (' + items.length + ')</option>' + funcs.map(f => '<option value="' + esc(f) + '"' + (skFilter.func === f ? ' selected' : '') + '>' + esc(f) + ' (' + items.filter(i => i.func === f).length + ')</option>').join('');
@@ -8007,6 +8038,9 @@ function renderMed(){
       '<div class="ux-leg"><span><i class="b2"></i>받음 ' + won(got) + '</span><span><i></i>받을 돈 ' + won(wait) + '</span><span><i class="b3"></i>내 부담 ' + won(z.oop) + '</span></div>' +
       '<details class="td-more"><summary>계산 자세히</summary><div class="md-net-eq"><span>총 결제<b>' + won(z.total) + '</b></span><i>−</i><span>회사<b>' + won(z.co) + '</b></span><i>−</i><span>실비<b>' + won(z.ins) + '</b></span><i>=</i><span class="big">실부담<b>' + won(z.oop) + '</b></span></div>' +
       '<div class="md-net-sub">확정 ' + won(z.sureO) + (z.nEst ? ' · 예상 ' + won(z.estO) + ' (' + z.nEst + '건은 입금 전·금액 미상이라 예상 지원금으로 계산)' : ' · 모두 입금 확인된 금액이에요') + '<br>실부담이 마이너스(−)면 회사·실비로 받은 돈이 낸 돈보다 많다는 뜻이에요.</div></details>'; }
+  { const M = {}; inYear.forEach(r => { const x = net[r.it.id]; if (!x) return; const k = r.it.date.slice(0, 7), m = M[k] || (M[k] = { total: 0, got: 0, oop: 0 }); m.total += x.total; m.got += x.co + x.ins; m.oop += x.oop; });
+    const ks = Object.keys(M).sort().reverse().slice(0, 12);
+    $('md-chart').innerHTML = ks.length > 1 ? uxFold('mdmo', '월별 병원비 <small>' + (ks.length === 12 ? '최근 12개월' : ks.length + '개월') + '</small>', vzBars(ks.map(k => ({ l: k.slice(2, 4) + '년 ' + Number(k.slice(5)) + '월', t: won(M[k].total), sub: '실부담 ' + won(M[k].oop), parts: [{ v: Math.min(M[k].total, M[k].got), c: 'c2' }, { v: Math.max(0, M[k].oop), c: 'c3' }] })), { leg: [['c2', '회사·실비(예상 포함)'], ['c3', '내 부담']] }), true) : ''; }
   $('md-flt').innerHTML = MD_FLT.map(f => { const n = inYear.filter(r => mdMatch(r, f[0])).length; if (!n && mdFlt.st !== f[0] && (f[0] === 'chk' || f[0] === 'noCd' || f[0] === 'noAmt')) return ''; return '<button type="button" class="md-f' + (mdFlt.st === f[0] ? ' on' : '') + '" data-md="flt" data-k="' + f[0] + '">' + f[1] + ' <i>' + n + '</i></button>'; }).join('') + (MD_FLT_NOTE[mdFlt.st] ? '<p class="pc-hint" style="flex-basis:100%;margin:2px 0 0">' + MD_FLT_NOTE[mdFlt.st] + '</p>' : '');
   const list = inYear.filter(r => mdMatch(r, mdFlt.st)).sort((a, b) => b.it.date.localeCompare(a.it.date) || b.it.id.localeCompare(a.it.id));
   const uxLate = {}; al.coToday.concat(al.coLate, al.insLate).forEach(x => x.claim.ids.forEach(id => { uxLate[id] = 1; }));
@@ -8288,7 +8322,7 @@ function mdRpRender(){
     '<p class="td-note">수령률 <b>' + rate + '%</b> (회사+실비 ÷ 총 결제)' + (pz.n ? ' · 전년(' + (Number(y) - 1) + ') 총 결제 ' + won(pz.total) + ' → ' + (z.total >= pz.total ? '+' : '-') + won(Math.abs(z.total - pz.total)) + ', 실부담 ' + won(pz.oop) + ' → ' + won(z.oop) : '') + '</p>' +
     '<div class="md-rph">병원·약국별 (총 결제 기준 상위 ' + top.length + '곳)</div>' + top.map(p => bar(p.name, p.total, pmax, won(p.total) + ' <small>(' + p.n + '건 · 실부담 ' + won(p.oop) + ')</small>')).join('') + (rest.length ? '<p class="td-note">외 ' + rest.length + '곳 · ' + won(rest.reduce((a, p) => a + p.total, 0)) + '</p>' : '') +
     '<div class="md-rph">월별 실부담 <small style="font-weight:600">(초록 = 받은 돈이 낸 돈보다 많음)</small></div>' + mkeys.map(k => bar(Number(k) + '월', z.byM[k].oop, mmax, won(z.byM[k].oop) + ' <small>(' + z.byM[k].n + '건)</small>')).join('') +
-    '<div class="md-rph">대상별</div>' + Object.keys(z.byW).map(w => '<p class="td-note" style="margin:3px 0"><b>' + esc(w) + '</b> · ' + z.byW[w].n + '건 · 총 결제 ' + won(z.byW[w].total) + ' · 실부담 ' + won(z.byW[w].oop) + '</p>').join('') +
+    '<div class="md-rph">대상별 (총 결제)</div>' + vzBars(Object.keys(z.byW).map(w => ({ l: w, t: won(z.byW[w].total), sub: z.byW[w].n + '건 · 실부담 ' + won(z.byW[w].oop), v: z.byW[w].total }))) +
     '<p class="td-note">실부담 = 총 결제 − 회사 − 실비. 입금 전·금액 미상 건은 예상 지원금으로 계산하며, 의료비 화면의 “실제 낸 돈”과 같은 방식이에요.</p>';
   $('md-rp-body').innerHTML = h;
 }
@@ -8671,6 +8705,8 @@ function renderPay(){
   $('py-summary').innerHTML = sm ? card('최근 연봉 (' + sm.last.year + ')', eok(Math.round(sm.last.salary * 10000)), (lastRow && lastRow.shownRate != null ? '인상률 ' + lastRow.shownRate + '%' : '')) +
     card(sm.first.year + '년 대비', sm.mult + '배', sm.cagr != null ? '연평균 ' + sm.cagr + '% · ' + sm.years + '년' : '') +
     card('누적 연봉 (총연봉 기준)', eok(sm.totalSum), '연봉+업무성과급+OPI+목표인센·샐러리캡·추가상여 · ' + sm.first.year + '~' + sm.last.year + ' ' + sm.totalYears + '개 연도') + card('누적 업무성과급', eok(sm.bonusSum), '입력된 연도 합계') + card('누적 OPI', eok(sm.opiSum), '입력된 연도 합계') + ((sm.taiSum > 0 || sm.scapSum > 0) ? card('누적 목표인센·샐러리캡', eok(sm.taiSum + sm.scapSum), '목표인센 ' + (pyHide ? mask : man(sm.taiSum)) + ' · 샐러리캡 ' + (pyHide ? mask : man(sm.scapSum))) : '') + (sm.xbSum > 0 ? card('누적 추가상여', eok(sm.xbSum), '입력된 연도 합계') : '') : '';
+  { const R = rows.filter(r => r.total > 0).reverse();   // 금액을 가린 동안에는 막대 길이로도 짐작되지 않게 그래프를 만들지 않음
+    $('py-chart').innerHTML = !pyHide && R.length > 1 ? uxFold('pychart', '연도별 총연봉 그래프', vzBars(R.map(r => { const base = Math.round(Number(r.salary) * 10000); return { l: r.year + '년', t: fw(r.total), parts: [{ v: base }, { v: r.total - base, c: 'c3' }] }; }), { leg: [['', '연봉'], ['c3', '성과급·OPI·인센·상여']] }), true) : ''; }
   { const m1 = n => (pyHide ? mask : Math.round(n).toLocaleString('ko-KR')), mnT = v => (pyHide ? mask : Math.round(v * 10000).toLocaleString('ko-KR')), pc = v => (pyHide ? mask : v + '%');
     $('py-table').innerHTML = rows.length ? '<table class="py-tbl"><thead><tr><th>연도</th><th>연봉<br><small>(원)</small></th><th>연봉<br>상승률</th><th>업무<br>성과급</th><th>성과급<br>률</th><th>OPI</th><th>OPI률</th><th>목표<br>인센</th><th>샐러리캡<br>인센</th><th>추가<br>상여</th><th>총연봉<br><small>(연봉+성과급+OPI+인센+추가상여, 원)</small></th></tr></thead><tbody>' +
       rows.slice().reverse().map(r => '<tr data-py="edit" data-id="' + esc(r.id) + '" tabindex="0"><td><b>' + r.year + '</b></td><td>' + (r.salary > 0 ? mnT(r.salary) : '-') + '</td><td>' + (r.shownRate != null ? pc(r.shownRate) + (r.given ? '' : '*') : '-') + '</td><td>' + (r.bonus > 0 ? m1(r.bonus) : '-') + '</td><td>' + (r.bonusRate != null ? pc(r.bonusRate) : '-') + '</td><td>' + (r.opi > 0 ? m1(r.opi) : '-') + '</td><td>' + (r.opiShown != null ? pc(r.opiShown) + (r.opiGiven ? '' : '*') : '-') + '</td><td>' + (r.tai > 0 ? m1(r.tai) : '-') + '</td><td>' + (r.scapT > 0 ? m1(r.scapT) : '-') + '</td><td>' + (r.xb > 0 ? m1(r.xb) : '-') + '</td><td class="tot">' + (r.total ? m1(r.total) : '-') + '</td></tr>').join('') + '</tbody></table><p class="pc-hint" style="margin:6px 0 0">* 직접 입력하지 않아 앞뒤 값으로 계산한 비율이에요. 표는 좌우로 밀어서 볼 수 있어요.</p>' : ''; }
@@ -10221,6 +10257,16 @@ function unifyAllCards(){
 }
 
 /* A6 공통 SVG 막대 차트 (다크모드 자동). o: { hi: 강조 막대 번호, marks: 막대별 기준선(예산 등), title } */
+/* 2027-01-02 가로 막대 그래프(화면만). 값은 부르는 쪽이 이미 계산한 것을 그대로 받고, 정확한 글자(t)는 막대 위에 늘 보임.
+   rows: { l 이름, t 값 글자, sub 덧붙임, v 값 | parts:[{v, c 색(''|c2|c3|bad|mute)}] } — 길이는 가장 큰 줄 기준(o.max로 정할 수 있음) */
+function vzBars(rows, o){
+  o = o || {};
+  const parts = r => (r.parts || [{ v: r.v, c: r.c }]).map(p => ({ v: Math.abs(Number(p.v) || 0), c: p.c || '' }));
+  const mx = o.max || Math.max.apply(null, rows.map(r => parts(r).reduce((a, p) => a + p.v, 0)).concat([1]));
+  const leg = o.leg ? '<div class="vz-leg">' + o.leg.map(x => '<span><i class="' + x[0] + '"></i>' + esc(x[1]) + '</span>').join('') + '</div>' : '';
+  return '<div class="vz">' + leg + rows.map(r => '<div class="vz-r">' + (r.l == null && r.t == null ? '' : '<div class="vz-h"><span>' + esc(r.l || '') + (r.sub ? '<small>' + esc(r.sub) + '</small>' : '') + '</span><b>' + esc(r.t || '') + '</b></div>') +
+    '<div class="vz-t">' + parts(r).map(p => p.v > 0 ? '<i class="' + p.c + '" style="width:' + Math.max(1, Math.round(p.v / mx * 1000) / 10) + '%"></i>' : '').join('') + '</div></div>').join('') + '</div>';
+}
 function svgBars(vals, labels, o){
   o = o || {}; const W = 300, H = 120, top = 16, bot = 18, n = Math.max(1, vals.length), gap = W / n;
   const mx = Math.max.apply(null, vals.concat(o.marks || [], [1])), bh = H - top - bot;
@@ -10622,21 +10668,21 @@ function uxReview(){
     const mAdd = (m, k) => { const a = m.split('-').map(Number), d = new Date(Date.UTC(a[0], a[1] - 1 + k, 1)); return d.toISOString().slice(0, 7); }, mk = mAdd(t.slice(0, 7), window.__tdRvOff || 0), pm = mAdd(mk, -1), rows = [], isNow = mk === t.slice(0, 7);
     const mser = window.AppMeeting && window.AppMeeting.series ? window.AppMeeting.series(36) : [];
     const mS = m => mser.find(x => x.mk === m) || { spent: 0, budget: 0 }, sA = mS(pm), sB = mS(mk);
-    if (sA.spent || sB.spent) rows.push(['회의비 사용', won(sB.spent), won(sA.spent), sB.budget > 0 ? '예산의 ' + Math.round(sB.spent / sB.budget * 100) + '%' : '']);
+    if (sA.spent || sB.spent) rows.push(['회의비 사용', won(sB.spent), won(sA.spent), sB.budget > 0 ? '예산의 ' + Math.round(sB.spent / sB.budget * 100) + '%' : '', sB.spent, sA.spent]);
     { const nt = i => { const a = i.actualPrice; return (a === '' || a == null || isNaN(a)) ? (Number(i.purchasePrice) || 0) : Number(a); }, bu = m => { let v = 0, n = 0; SH.items.forEach(i => { if (String(i.purchaseDate || '').slice(0, 7) === m) { v += nt(i); n++; } }); return { v, n }; }, b1 = bu(mk), b0 = bu(pm);
-      if (b1.n || b0.n) rows.push(['소비 구매액', won(b1.v), won(b0.v), b1.n + '건 구매 · 실구매금액 기준']); }
+      if (b1.n || b0.n) rows.push(['소비 구매액', won(b1.v), won(b0.v), b1.n + '건 구매 · 실구매금액 기준', b1.v, b0.v]); }
     const net = Med.oop(MD.items, MD.claims, MD.cfg), mo = m => { let v = 0, n = 0, est = false; MD.items.forEach(i => { if (i.date.slice(0, 7) === m && net[i.id]) { v += net[i.id].oop; n++; if (!net[i.id].sure) est = true; } }); return { v, n, est }; }, m1 = mo(mk), m0 = mo(pm);
-    if (m1.n || m0.n) rows.push(['의료비 실부담', won(m1.v) + (m1.est ? ' (예상 포함)' : ''), won(m0.v) + (m0.est ? ' (예상 포함)' : ''), '진료 ' + m1.n + '건']);
+    if (m1.n || m0.n) rows.push(['의료비 실부담', won(m1.v) + (m1.est ? ' (예상 포함)' : ''), won(m0.v) + (m0.est ? ' (예상 포함)' : ''), '진료 ' + m1.n + '건', m1.v, m0.v]);
     const c1 = Life.monthCount(Q.meets, mk), c0 = Life.monthCount(Q.meets, pm), e1 = Life.energyShares(Q.meets, mk + '-01', mk + '-31');
-    if (navVisible('people') && (c1 || c0)) rows.push(['만남', c1 + '번' + (Q.cfg.target > 0 ? ' / 목표 ' + Q.cfg.target : ''), c0 + '번', e1.charge + e1.normal + e1.drain ? '충전 ' + e1.charge + ' · 방전 ' + e1.drain : '']);
+    if (navVisible('people') && (c1 || c0)) rows.push(['만남', c1 + '번' + (Q.cfg.target > 0 ? ' / 목표 ' + Q.cfg.target : ''), c0 + '번', e1.charge + e1.normal + e1.drain ? '충전 ' + e1.charge + ' · 방전 ' + e1.drain : '', c1, c0]);
     const sk1 = SK.sessions.filter(x => x.date.slice(0, 7) === mk).length, sk0 = SK.sessions.filter(x => x.date.slice(0, 7) === pm).length;
-    if (sk1 || sk0) rows.push(['피부 시술', sk1 + '회', sk0 + '회', '']);
+    if (sk1 || sk0) rows.push(['피부 시술', sk1 + '회', sk0 + '회', '', sk1, sk0]);
     const pr = m => { let v = 0, n = 0; SH.items.forEach(i => { if (i.status === 'sold' && String(i.saleDate || '').slice(0, 7) === m) { const p = Shop.itemProfit(i); if (p !== null) { v += p; n++; } } }); return { v, n }; }, p1 = pr(mk), p0 = pr(pm);
-    if (p1.n || p0.n) rows.push(['재판매 손익', (p1.v >= 0 ? '+' : '') + won(p1.v), (p0.v >= 0 ? '+' : '') + won(p0.v), p1.n + '건 판매']);
+    if (p1.n || p0.n) rows.push(['재판매 손익', (p1.v >= 0 ? '+' : '') + won(p1.v), (p0.v >= 0 ? '+' : '') + won(p0.v), p1.n + '건 판매', p1.v, p0.v, true]);
     const sb1 = Life.monthTotals(SB.items, Life.payMap(SB.pays), mk, SB.cfg.costIsNet), sb0 = Life.monthTotals(SB.items, Life.payMap(SB.pays), pm, SB.cfg.costIsNet);
-    if (sb1.gross || sb0.gross) rows.push(['구독·보험 청구', won(sb1.net), won(sb0.net), '']);
+    if (sb1.gross || sb0.gross) rows.push(['구독·보험 청구', won(sb1.net), won(sb0.net), '', sb1.net, sb0.net]);
     if (rows.length) h += '<!--c:review--><div class="td-card"><h3>' + Number(mk.slice(5)) + '월 ' + (isNow ? '돌아보기' : '결산') + '</h3><div class="td-rvnav"><button type="button" class="pc-btn small" data-td="rv" data-d="-1">◀ ' + Number(pm.slice(5)) + '월</button>' + (isNow ? '' : '<button type="button" class="pc-btn small" data-td="rv" data-d="0">이번 달로</button>') + '<button type="button" class="pc-btn small" data-td="rv" data-d="1"' + (isNow ? ' disabled' : '') + '>' + (isNow ? '다음 달' : Number(mAdd(mk, 1).slice(5)) + '월 ▶') + '</button></div><div class="td-rv"><div class="td-rv-h"><span></span><b>' + (isNow ? '이번 달' : Number(mk.slice(5)) + '월') + '</b><b>' + (isNow ? '지난 달' : Number(pm.slice(5)) + '월') + '</b></div>' +
-      rows.map(r => '<div class="td-rv-r"><span>' + r[0] + (r[3] ? '<small>' + esc(r[3]) + '</small>' : '') + '</span><b>' + esc(r[1]) + '</b><b class="mute">' + esc(r[2]) + '</b></div>').join('') + '</div><p class="td-note">각 탭에 입력된 값을 그대로 모았어요. 의료비는 입금 전 건이 예상 지원금으로 계산돼요.</p></div>';
+      rows.map(r => '<div class="td-rv-r"><span>' + r[0] + (r[3] ? '<small>' + esc(r[3]) + '</small>' : '') + '</span><b>' + esc(r[1]) + '</b><b class="mute">' + esc(r[2]) + '</b>' + vzBars([{ v: r[4], c: r[4] < 0 ? (r[6] ? 'bad' : 'c2') : '' }, { v: r[5], c: r[5] < 0 ? (r[6] ? 'bad' : 'c2') : 'mute' }]) + '</div>').join('') + '</div><p class="td-note">항목마다 위 막대는 ' + (isNow ? '이번 달' : Number(mk.slice(5)) + '월') + ', 아래 옅은 막대는 그 전 달이에요(초록·빨강은 마이너스). 각 탭에 입력된 값을 그대로 모았어요. 의료비는 입금 전 건이 예상 지원금으로 계산돼요.</p></div>';
   } catch (er) { /* 돌아보기 오류가 홈을 막지 않게 */ }
   return h;
 }
@@ -11023,7 +11069,7 @@ function uxMtgExtra(){
     if (names.length) {
       const tot = names.reduce((a, c) => a + cards[c].m + cards[c].s, 0);
       h += '<!--c:cards--><div class="td-card"><h3>카드별 이번 달 결제</h3><div class="td-big">' + won(tot) + ' <span class="td-note">회의비 ' + won(names.reduce((a, c) => a + cards[c].m, 0)) + ' + 구독·보험 ' + won(sbT.gross) + '</span></div>' +
-        names.map(c => { const x = cards[c], sum = x.m + x.s; return '<div class="td-row" style="cursor:default"><span class="ic">💳</span><span class="tx"><b>' + esc(c) + '</b><i>' + (x.m ? '회의비 ' + won(x.m) : '') + (x.m && x.s ? ' · ' : '') + (x.s ? '구독·보험 ' + won(x.s) + (!SB.cfg.costIsNet && x.n !== x.s ? ' (실부담 ' + won(x.n) + ')' : '') : '') + '</i></span><span class="when"><b>' + won(sum) + '</b></span></div>'; }).join('') +
+        vzBars(names.map(c => { const x = cards[c], sum = x.m + x.s; return { l: c, t: won(sum), sub: (x.m ? '회의비 ' + won(x.m) : '') + (x.m && x.s ? ' · ' : '') + (x.s ? '구독·보험 ' + won(x.s) + (!SB.cfg.costIsNet && x.n !== x.s ? ' (실부담 ' + won(x.n) + ')' : '') : ''), parts: [{ v: x.m }, { v: x.s, c: 'c3' }] }; }), { leg: [['', '회의비'], ['c3', '구독·보험']] }) +
         '<p class="td-note">회의비는 지금까지 쓴 금액, 구독·보험은 이번 달 청구 전체 기준이에요.' + (sbT.variable ? ' <span class="td-warn">금액 미입력 ' + sbT.variable + '건 제외</span>' : '') + '</p></div>';
     }
   } catch (er) { /* 합계 오류가 홈을 막지 않게 */ }
@@ -11757,7 +11803,7 @@ try { rcInit(); } catch (e) { /* 공유 받기 오류가 앱을 막지 않게 */
 (function(){
   const DUR = 900;
   const MV_NUM = '.ux-tiles b, .ux-big, .scard .v, .pp-big, .nf-big, .skm-bal, .pc-stat b, .kpi .v';
-  const MV_W = '.td-bar i, .bk-fill, .mfill, .cr-track i, .nf-bar i, .pp-prog i, .pp-bar i, .mp-bar i, .md-rpbar .b i, .fz-bar .b i';
+  const MV_W = '.vz-t i, .td-bar i, .bk-fill, .mfill, .cr-track i, .nf-bar i, .pp-prog i, .pp-bar i, .mp-bar i, .md-rpbar .b i, .fz-bar .b i';
   const MV_H = '.cr-months i';
   const MV_SVG = 'svg.ch, .pc-chartcard svg[data-scrub], svg.pc-spark';
   const VIEWS = ['todayView', 'mtgView', 'priceView', 'shopView', 'subView', 'carView', 'leaveView', 'peopleView', 'skinView', 'medView', 'payView', 'infoView', 'guideView', 'couponView', 'annualModal'];
