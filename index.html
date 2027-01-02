@@ -1110,6 +1110,16 @@ circle.mv-on{ r:7px; } .cr-months>div.mv-on i{ filter:brightness(1.25); }
   }
 }
 @media (prefers-reduced-motion:reduce){ .drawer, .modal, .toast, #pc-toast{ transition:none; } }
+/* 2027-01-02 설정 정리: 화면별 ⚙ 접는 칸과 설정 안쪽 칸 스타일(설정 서랍 전용이던 규칙을 같이 적용) */
+.ux-scfg{ margin-top:14px; } .ux-scfg>summary{ cursor:pointer; } .ux-scfg>:not(summary){ margin-top:10px; }
+.ux-scfg .block{ margin:0 0 14px; } .ux-scfg .block h4{ font-size:12px; letter-spacing:.05em; color:var(--ink2); margin:0 0 10px; }
+.ux-scfg .addchip{ display:flex; gap:8px; } .ux-scfg .addchip input{ flex:1; border:1px solid var(--line2); border-radius:8px; padding:7px 10px; font-size:12.5px; background:var(--bg); color:var(--ink); }
+.ux-scfg .addchip button{ background:var(--ink); color:var(--bg); border:none; border-radius:8px; padding:7px 12px; font-size:12.5px; font-weight:700; }
+.ux-scfg .fieldrow{ margin-bottom:10px; } .ux-scfg label{ display:block; font-size:12px; color:var(--ink2); margin-bottom:5px; }
+.ux-scfg .nv-fab, .ux-scfg .mp-chk{ display:flex; } .ux-scfg input[type=text], .ux-scfg input[type=url], .ux-scfg input[type=number]{ width:100%; border:1px solid var(--line2); border-radius:8px; padding:8px 10px; font-size:12.5px; background:var(--bg); color:var(--ink); }
+.ux-scfg select{ border:1px solid var(--line2); border-radius:8px; padding:8px 10px; font-size:12.5px; background:var(--bg); color:var(--ink); } .ux-scfg .toolbtn{ display:flex; }
+.ux-scfg .note{ font-size:12px; color:var(--ink3); line-height:1.6; }
+.drawer #ux-set [data-hold] .block{ margin-bottom:14px; } .drawer #ux-set [data-hold] .fieldrow label{ display:block; margin-bottom:5px; } .drawer #ux-set .dsec{ margin-top:22px; }
 </style>
 </head>
 <body>
@@ -1231,6 +1241,27 @@ circle.mv-on{ r:7px; } .cr-months>div.mv-on i{ filter:brightness(1.25); }
     </details>
    </div>
   </div>
+
+  <details class="ux-fold ux-scfg" data-uxf="scfg_mtg"><summary><span>⚙ 회의비 설정 (월 예산 · 카드 구분)</span></summary>
+    <div class="block">
+      <h4>월 예산</h4>
+      <div class="fieldrow">
+        <label id="budgetMonthLabel">현재 보고 있는 달의 예산</label>
+        <input type="number" id="drawerBudgetInput" min="0" step="1000">
+      </div>
+      <button class="toolbtn" id="saveBudgetBtn" style="width:100%; justify-content:center;">예산 저장</button>
+    </div>
+
+    <div class="block">
+      <h4>카드 구분 관리</h4>
+      <div class="chiprow" id="cardTypeChips"></div>
+      <div class="addchip">
+        <input type="text" id="newCardTypeInput" placeholder="새 카드 구분 이름 (예: 신한)">
+        <button id="addCardTypeBtn">추가</button>
+      </div>
+    </div>
+
+  </details>
 </div>
 
 </div><!-- /mtgView -->
@@ -1343,6 +1374,13 @@ circle.mv-on{ r:7px; } .cr-months>div.mv-on i{ filter:brightness(1.25); }
   <input id="sh-csv" type="file" accept=".csv,text/csv" hidden>
   <p class="pc-hint" id="sh-note"></p>
   <p class="pc-sync" id="sh-sync"></p>
+  <details class="ux-fold ux-scfg" data-uxf="scfg_shop"><summary><span>⚙ 쇼핑 설정 (혜택 알림)</span></summary>
+    <div class="block">
+      <h4>혜택 알림</h4>
+      <button class="toolbtn" id="sh-notify" type="button" style="width:100%; justify-content:center;">🔔 혜택 알림 꺼짐</button>
+      <p class="note" style="margin-top:8px;">켜면 혜택 지급일이 되었을 때 브라우저 알림도 보내요. 홈의 「지금 할 일」에는 항상 보여요. “받음 완료”로 체크한 혜택은 알림에서 빠져요.</p>
+    </div>
+  </details>
  </div>
 </div>
 
@@ -1372,6 +1410,17 @@ circle.mv-on{ r:7px; } .cr-months>div.mv-on i{ filter:brightness(1.25); }
   <div id="sb-list"></div>
     </div></div>
   <p class="pc-sync" id="sb-sync"></p>
+  <details class="ux-fold ux-scfg" data-uxf="scfg_sub"><summary><span>⚙ 구독 설정 (비용 표시 기준 · 결제 확인 알림)</span></summary>
+    <div class="block">
+      <h4>비용 표시 기준</h4>
+      <select id="sb-costmode" style="width:100%"><option value="gross">비용 = 청구금액(할인 전) · 할인은 따로 표시하고 실부담을 계산</option><option value="net">비용 = 이미 할인이 반영된 실결제액</option></select>
+    </div>
+    <div class="block">
+      <h4>결제 확인 알림 (홈)</h4>
+      <div class="fieldrow"><label for="sb-late">결제 예정일 + 며칠이 지나도 체크가 안 되면 알림(일)</label><input id="sb-late" type="number" min="0" max="30" step="1" inputmode="numeric"></div>
+      <p class="note" style="margin-top:8px;">카드 내역으로 자동 체크되거나 직접 [결제 확인]을 누르면 알림이 사라져요. 기본 3일 · 구글 캘린더에는 등록하지 않아요.</p>
+    </div>
+  </details>
  </div>
 </div>
 
@@ -1381,7 +1430,11 @@ circle.mv-on{ r:7px; } .cr-months>div.mv-on i{ filter:brightness(1.25); }
   <div class="cr-chips" id="car-chips"></div>
   <div class="cr-seg" id="car-tabs"><button type="button" data-car="tab" data-t="ins">보험</button><button type="button" data-car="tab" data-t="wash">세차</button><button type="button" data-car="tab" data-t="maint">정비</button><button type="button" data-car="tab" data-t="sum">요약</button></div>
   <div id="car-body"></div>
-    <p class="pc-hint">차량 이름과 세차 종류는 ⚙ 설정 > 내 차에서 바꿀 수 있어요.</p>
+    <p class="pc-hint">차량 이름과 세차 종류는 아래 「⚙ 내 차 설정」에서 바꿀 수 있어요.</p>
+  <details class="ux-fold ux-scfg" data-uxf="scfg_car"><summary><span>⚙ 내 차 설정 (차량 이름 · 보험 담보 · 세차 종류)</span></summary>
+    <div class="block"><div id="car-cfg"></div></div>
+  </details>
+
  </div>
 </div>
 
@@ -1426,6 +1479,16 @@ circle.mv-on{ r:7px; } .cr-months>div.mv-on i{ filter:brightness(1.25); }
     </div>
   </section>
     <p class="pc-sync" id="pp-sync"></p>
+  <details class="ux-fold ux-scfg" data-uxf="scfg_ppl"><summary><span>⚙ 인맥 설정 (만남 목표 · 구글캘린더)</span></summary>
+    <div class="block">
+      <h4>이번 달 만남 목표</h4>
+      <div class="fieldrow"><label for="pp-cfg-target">이번 달 만남 목표(회)</label><input id="pp-cfg-target" type="number" min="0" max="60" step="1" inputmode="numeric"></div>
+      <p class="note">그룹 이름은 인맥 → 사람 탭의 “⚙ 그룹 관리”에서 바꿔요.</p>
+      <h4 style="margin-top:12px">구글캘린더 동기화</h4>
+      <label class="mp-chk"><input type="checkbox" id="pp-cfg-cal"> 예약을 구글캘린더(“마이라이프 예약”)에 보내기</label>
+      <p class="note">켜면 ☁ 백업할 때 앞으로의 예약이 캘린더에 만들어지고, 날짜를 바꾸거나 삭제하면 같이 바뀌어요. 먼저 Apps Script를 최신 코드로 교체·재배포해야 해요.</p>
+    </div>
+  </details>
  </div>
 </div>
 
@@ -1538,7 +1601,16 @@ circle.mv-on{ r:7px; } .cr-months>div.mv-on i{ filter:brightness(1.25); }
   <details class="py-more"><summary>인상률 구성·메모까지 자세히 보기</summary><div id="py-list"></div></details>
   </div></div>
     <p class="pc-sync" id="py-sync"></p>
-  <p class="pc-hint">금액은 처음에 가려져 있어요. 시트 백업에 포함할지는 ⚙ 설정 → 연봉에서 고를 수 있어요.</p>
+  <p class="pc-hint">금액은 처음에 가려져 있어요. 시트 백업에 포함할지는 아래 「⚙ 연봉 설정」에서 고를 수 있어요.</p>
+  <details class="ux-fold ux-scfg" data-uxf="scfg_pay"><summary><span>⚙ 연봉 설정 (시트 백업 포함)</span></summary>
+    <div class="block">
+      <h4>시트 백업</h4>
+      <label class="nv-fab"><input type="checkbox" id="py-sync-chk" checked> 연봉 이력을 구글시트 백업에 포함</label>
+      <p class="note" style="margin-top:8px;">끄면 연봉은 이 기기에만 저장돼요(앱을 지우면 사라져요). 켜 두면 재설치·다른 기기에서도 복원돼요.</p>
+    </div>
+
+  </details>
+
  </div>
 </div>
 
@@ -2346,16 +2418,9 @@ circle.mv-on{ r:7px; } .cr-months>div.mv-on i{ filter:brightness(1.25); }
     <h2>설정</h2>
 
     <div class="block" id="ux-set"></div>
-    <div class="dsec">공통 · 데이터</div>
-    <div class="block">
-      <h4>데이터 백업 / 복원 (파일)</h4>
-      <p class="note">브라우저 저장공간이 초기화되어도 데이터를 잃지 않도록, 주기적으로 내보내기 파일을 보관해두는 것을 권장합니다.</p>
-      <div class="syncbtns">
-        <button id="drawerExportBtn">⬇ 내보내기</button>
-        <button id="drawerImportBtn">⬆ 가져오기</button>
-      </div>
-    </div>
-
+    <!-- 2026-01-02 설정 정리: 아래 칸들은 uxSetRender가 설정 안의 자리(data-slot)로 옮겨 그린다(id·기능 그대로) -->
+    <div id="ux-hold" hidden>
+      <div data-hold="bk">
     <div class="block">
       <h4>Google Sheets 자동 백업</h4>
       <div class="fieldrow">
@@ -2364,7 +2429,7 @@ circle.mv-on{ r:7px; } .cr-months>div.mv-on i{ filter:brightness(1.25); }
         <div class="urlsaved" id="urlSavedNote"></div>
       </div>
       <div class="syncbtns">
-        <button class="primary" id="drawerSyncUp">☁ 지금 백업</button>
+        <button class="primary" id="drawerSyncUp" hidden>☁ 지금 백업</button>
         <button id="drawerSyncDown">↓ 시트에서 불러오기</button>
         <button id="drawerHist" type="button">🕘 이전 버전에서 복원</button>
         <button id="drawerSrvChk" type="button">🩺 서버 연결 점검</button>
@@ -2374,6 +2439,9 @@ circle.mv-on{ r:7px; } .cr-months>div.mv-on i{ filter:brightness(1.25); }
         <input type="text" id="devNameInput" maxlength="20" placeholder="예: 폰, 태블릿, 회사PC" autocomplete="off">
         <div class="urlsaved" id="devLastNote"></div>
       </div>
+      <div class="fieldrow" style="margin-top:12px"><label for="autoMode">자동 백업</label>
+        <select id="autoMode" style="width:100%"><option value="off">끔 (직접 눌러 백업)</option><option value="change">내용을 바꿀 때마다</option><option value="periodic">일정 시간마다 (앱을 열어 둔 동안)</option><option value="both">바꿀 때마다 + 일정 시간마다</option></select></div>
+      <div hidden>
       <label style="display:flex; align-items:center; gap:7px; margin-top:12px; font-size:12.5px; color:var(--ink);">
         <input type="checkbox" id="autoBackupToggle" style="width:auto;">
         변경할 때마다 자동으로 백업
@@ -2382,6 +2450,7 @@ circle.mv-on{ r:7px; } .cr-months>div.mv-on i{ filter:brightness(1.25); }
         <input type="checkbox" id="periodicBackupToggle" style="width:auto;">
         주기적으로 자동 백업 (앱을 열어둔 동안)
       </label>
+      </div>
       <select id="periodicIntervalSelect" style="margin-top:8px; width:100%; display:none;">
         <option value="15">15분마다</option>
         <option value="30">30분마다</option>
@@ -2395,26 +2464,17 @@ circle.mv-on{ r:7px; } .cr-months>div.mv-on i{ filter:brightness(1.25); }
       <p class="note" style="margin-top:10px;">URL은 Apps Script를 웹 앱으로 배포하면 발급됩니다. 별도 안내 가이드를 참고해 주세요. 주기적 백업은 이 앱 화면이 브라우저에 열려있는 동안에만 동작합니다 — 탭을 닫아도 안전하려면 "변경할 때마다 자동으로 백업"을 함께 켜두는 것을 권장합니다.</p>
     </div>
 
-    <div class="dsec">회의비</div>
     <div class="block">
-      <h4>카드 구분 관리</h4>
-      <div class="chiprow" id="cardTypeChips"></div>
-      <div class="addchip">
-        <input type="text" id="newCardTypeInput" placeholder="새 카드 구분 이름 (예: 신한)">
-        <button id="addCardTypeBtn">추가</button>
+      <h4>데이터 백업 / 복원 (파일)</h4>
+      <p class="note">브라우저 저장공간이 초기화되어도 데이터를 잃지 않도록, 주기적으로 내보내기 파일을 보관해두는 것을 권장합니다.</p>
+      <div class="syncbtns">
+        <button id="drawerExportBtn">⬇ 내보내기</button>
+        <button id="drawerImportBtn">⬆ 가져오기</button>
       </div>
     </div>
 
-    <div class="block">
-      <h4>월 예산</h4>
-      <div class="fieldrow">
-        <label id="budgetMonthLabel">현재 보고 있는 달의 예산</label>
-        <input type="number" id="drawerBudgetInput" min="0" step="1000">
       </div>
-      <button class="toolbtn" id="saveBudgetBtn" style="width:100%; justify-content:center;">예산 저장</button>
-    </div>
-
-    <div class="dsec">화면</div>
+      <div data-hold="scr">
     <div class="block">
       <h4>앱 스타일 (색상)</h4>
       <p class="note">이 기기에만 저장돼요. 라이트/다크는 아래 버튼으로 따로 바꿔요.</p>
@@ -2430,56 +2490,21 @@ circle.mv-on{ r:7px; } .cr-months>div.mv-on i{ filter:brightness(1.25); }
       <h4>빠른 가이드</h4>
       <label class="nv-fab"><input type="checkbox" id="nav-fab"> 빠른 가이드 버튼을 모든 화면 오른쪽 아래에 보이기 (홈에서는 “가이드” 줄에서 바로 열려요)</label>
     </div>
-    <div class="block">
-      <details class="td-more"><summary>보관한 기록 (메뉴에서 뺀 화면)</summary>
-      <p class="note">메뉴에서만 뺐고 기록과 백업은 그대로예요. 확인하거나 고칠 때만 여기서 여세요.</p>
-      <div class="syncbtns"><button type="button" data-arch="people">인맥</button><button type="button" data-arch="leave">연차</button><button type="button" data-arch="coupon">쿠폰</button></div></details>
-    </div>
-    <div class="dsec">알림</div>
+      </div>
+      <div data-hold="rm">
     <div class="block">
       <h4>알림 (리마인더)</h4>
       <div class="syncbtns"><button class="primary" id="set-rm-open" type="button">알림 목록 · 추가</button><button id="set-rm-notify" type="button">기기 알림 켜기</button></div>
       <p class="note" style="margin-top:8px;">날짜를 정해 두면 N일 전부터 앱 맨 위에 표시돼요. 기기 알림은 앱을 열었을 때 울려요.</p>
     </div>
-    <div class="dsec">내 차</div>
-    <div class="block"><div id="car-cfg"></div></div>
-    <div class="dsec">분류 관리</div>
+      </div>
+      <div data-hold="opt">
     <div class="block">
-      <p class="note" style="margin:0 0 8px">앱 안의 선택지를 직접 추가해요. 기본 분류는 고정이고, 직접 추가한 분류만 ✕로 지울 수 있어요(쓰고 있는 분류는 지울 수 없어요). 회의비 카드 구분은 위 “회의비”에서, 인맥 그룹은 인맥 → 사람 탭의 “그룹 관리”에서 바꿔요.</p>
+      <p class="note" style="margin:0 0 8px">앱 안의 선택지를 직접 추가해요. 기본 분류는 고정이고, 직접 추가한 분류만 ✕로 지울 수 있어요(쓰고 있는 분류는 지울 수 없어요). 회의비 카드 구분은 돈 › 회의비 화면 아래 「⚙ 회의비 설정」에서, 인맥 그룹은 인맥 → 사람 탭의 “그룹 관리”에서 바꿔요.</p>
       <div id="opt-cfg"></div>
     </div>
-    <div class="dsec">소비</div>
-    <div class="block">
-      <h4>혜택 알림</h4>
-      <button class="toolbtn" id="sh-notify" type="button" style="width:100%; justify-content:center;">🔔 혜택 알림 꺼짐</button>
-      <p class="note" style="margin-top:8px;">켜면 혜택 지급일이 되었을 때 브라우저 알림도 보내요. 홈의 「지금 할 일」에는 항상 보여요. “받음 완료”로 체크한 혜택은 알림에서 빠져요.</p>
-    </div>
-    <div class="dsec">구독 · 보험</div>
-    <div class="block">
-      <h4>비용 표시 기준</h4>
-      <select id="sb-costmode" style="width:100%"><option value="gross">비용 = 청구금액(할인 전) · 할인은 따로 표시하고 실부담을 계산</option><option value="net">비용 = 이미 할인이 반영된 실결제액</option></select>
-    </div>
-    <div class="block">
-      <h4>결제 확인 알림 (홈)</h4>
-      <div class="fieldrow"><label for="sb-late">결제 예정일 + 며칠이 지나도 체크가 안 되면 알림(일)</label><input id="sb-late" type="number" min="0" max="30" step="1" inputmode="numeric"></div>
-      <p class="note" style="margin-top:8px;">카드 내역으로 자동 체크되거나 직접 [결제 확인]을 누르면 알림이 사라져요. 기본 3일 · 구글 캘린더에는 등록하지 않아요.</p>
-    </div>
-    <div class="block" hidden><!-- 2026-12-29 인맥 화면을 메뉴에서 뺌: 설정값은 그대로 보관 -->
-      <h4>이번 달 만남 목표</h4>
-      <div class="fieldrow"><label for="pp-cfg-target">이번 달 만남 목표(회)</label><input id="pp-cfg-target" type="number" min="0" max="60" step="1" inputmode="numeric"></div>
-      <p class="note">그룹 이름은 인맥 → 사람 탭의 “⚙ 그룹 관리”에서 바꿔요.</p>
-      <h4 style="margin-top:12px">구글캘린더 동기화</h4>
-      <label class="mp-chk"><input type="checkbox" id="pp-cfg-cal"> 예약을 구글캘린더(“마이라이프 예약”)에 보내기</label>
-      <p class="note">켜면 ☁ 백업할 때 앞으로의 예약이 캘린더에 만들어지고, 날짜를 바꾸거나 삭제하면 같이 바뀌어요. 먼저 Apps Script를 최신 코드로 교체·재배포해야 해요.</p>
-    </div>
-    <div class="dsec">연봉</div>
-    <div class="block">
-      <h4>시트 백업</h4>
-      <label class="nv-fab"><input type="checkbox" id="py-sync-chk" checked> 연봉 이력을 구글시트 백업에 포함</label>
-      <p class="note" style="margin-top:8px;">끄면 연봉은 이 기기에만 저장돼요(앱을 지우면 사라져요). 켜 두면 재설치·다른 기기에서도 복원돼요.</p>
-    </div>
-
-    <div class="dsec">문제 해결</div>
+      </div>
+      <div data-hold="tr">
     <div class="block">
       <h4>삭제 보관함</h4>
       <p class="note">어느 화면에서든 지운 항목을 이 기기에 30일 보관해요. "복구"를 누르면 원래 자리로 돌아오고 다른 기기에도 다시 나타나요. (큰 사진은 보관하지 않아요)</p>
@@ -2501,6 +2526,15 @@ circle.mv-on{ r:7px; } .cr-months>div.mv-on i{ filter:brightness(1.25); }
       <p class="note">화면이 멈추거나 버튼이 안 먹을 때 원인이 여기에 남아요. 문의할 때 복사해서 붙여 주세요.</p>
       <div id="mxErrLog" class="note" style="max-height:160px; overflow:auto;"></div>
       <div class="syncbtns"><button type="button" id="mxErrCopy">📋 복사</button><button type="button" id="mxErrClear">지우기</button></div>
+    </div>
+      </div>
+      <div data-hold="arch">
+    <div class="block">
+      <details class="td-more ux-arch"><summary>보관한 기록 (메뉴에서 뺀 화면)</summary>
+      <p class="note">메뉴에서만 뺐고 기록과 백업은 그대로예요. 확인하거나 고칠 때만 여기서 여세요.</p>
+      <div class="syncbtns"><button type="button" data-arch="people">인맥</button><button type="button" data-arch="leave">연차</button><button type="button" data-arch="coupon">쿠폰</button></div></details>
+    </div>
+      </div>
     </div>
   </div>
 </div>
@@ -4482,9 +4516,9 @@ document.addEventListener('click', e => {   // 메모: 2줄로 줄여 보이다�
   const m = e.target.closest && e.target.closest('.mx'); if (!m) return;
   if (m.classList.contains('open') || m.scrollHeight > m.clientHeight + 1) { m.classList.toggle('open'); e.stopPropagation(); e.preventDefault(); }
 }, true);
-const APP_BUILD_VERSION = '2027-01-02-a (앱·시트 숫자 맞추기, Code.gs v48과 짝 · 머니트레일 서버 2026-12-27a와 짝)';
+const APP_BUILD_VERSION = '2027-01-02-b (설정 정리, Code.gs v48 그대로)';
 window.APP_BUILD_VERSION = APP_BUILD_VERSION;
-const APP_RECENT = ['날짜가 없는 멤버십 사용 내역도 잔액에서 빠져요. 한글로 적힌 옷 착용감도 보여요. 시트의 취소한 약속과 총연봉도 앱과 같아졌어요.','PC 크롬 탭에 회색 지구본 대신 마이라이프 아이콘이 나와요.','홈 아이콘을 길게 누르면 의료비 입력·회의비 입력·구매 기록이 나와요. 창과 펼치기가 부드럽게 열리고, 저장·백업이 끝나면 ✓가 떠요.','기록이 조용히 바뀌거나 사라지던 버그 11가지를 고쳤어요(구독 현재 금액, 의료비 묶음 예상액, 피부 시술 회차 등). 화면은 그대로예요.','화면을 열면 큰 숫자가 올라가고 그래프가 그려져요. 가격 추이·월별 세차비 그래프는 짚으면 값이 보여요.','쇼핑 › 패션 「내 기준 사이즈」의 기준옷을 언제든 바꾸거나 해제할 수 있고, 치수가 있는 보유 옷이 의류군마다 빠짐없이 나와요.','쇼핑 › 패션에 내 기준 사이즈 카드, 새 옷 실측 비교(단면·둘레 자동 환산), 착용감 1탭을 넣었어요. 기존 기록은 그대로예요.','고른 항목은 파란색, 화면 안 탭은 머니트레일·바디처럼 회색 이어붙인 줄로 맞췄어요. 기록과 기능은 그대로예요.','연봉을 돈 메뉴의 다섯 번째 탭으로 옮겼어요.','메뉴를 홈 · 돈 · 관리 · 일상으로 바꾸고, 앱을 새로 열면 늘 홈부터 보여요. 「지금 할 일」은 날짜가 이른 것부터 나와요.','구독에 「결제 확인」·「미결제 확인 필요」 표시가 생겼고, 병원·약국·닥터나우 카드 결제가 의료비에 없으면 홈에서 물어봐요.','피부관리는 오늘 · 일정 · 시술권으로 나눴어요. 인맥·연차·쿠폰은 설정 › 보관한 기록에 그대로 있어요.','건강 › 피부에 「예약 이력」이 생겼어요. 피부과 예약·변경·취소 알림을 최신순으로 보여 줘요(시술 횟수는 그대로).','연차를 숨긴 기기에서는 오늘 일정의 “오늘 연차” 줄도 안 나와요. 설정에서 연차를 켜면 다시 보여요.','메뉴를 오늘 · 돈 · 건강 · 쇼핑 4개로 줄였어요. 도수치료는 의료비 안의 버튼으로, 인맥·연차·가이드·쿠폰은 설정 › 보이는 기능 선택에서 켜요. Claude 확인함은 설정으로 옮겼어요.','앱 아이콘을 파란 고리와 체크 모양으로 바꿨어요.','화면을 새로 정리했어요. 메뉴는 오늘 · 돈 · 건강 · 쇼핑 · 생활 5개, 폰을 펼치면 두 칸으로 보여요. 기록과 계산은 그대로예요.','오늘 화면은 「지금 할 것」부터 보여요. 누르면 그 자리에서 처리하고, 잘못 눌러도 되돌릴 수 있어요.','백업 · 데이터 점검 · 연결 설정 · 다크 모드는 오른쪽 위 설정으로 모았어요. 예전 바이올렛 색은 설정 → 앱 스타일에서 고를 수 있어요.','🏥 통장 입금 캡처를 Claude 채팅에 올리면 의료비 신청이 「입금 확인」으로 바뀌어요. 금액이 안 맞거나 신청을 못 찾으면 넣지 않고 오늘 화면 확인함에 알려 드려요.','💳 해외 카드 문자에서 루피(LKR)와 "10.36(EUR)" 같은 표기도 읽어요.','🤖 Claude가 작업 뒤 "폰에서 확인해 주세요"라고 부탁하던 항목이 이제 오늘 화면 "Claude 확인함" 카드에 모여요. [정상]·[이상해요]를 누르면 다음 백업 때 Claude에게 결과가 전해져요.','📅 캘린더에서 앱이 만든 일정(인맥 예약·연차 알림·알림)을 옮기거나 지우면 앱 기록도 따라 바뀌어요. 오늘 화면에서 무엇이 바뀌었는지 보고 되돌릴 수 있어요.'];
+const APP_RECENT = ['설정이 5묶음으로 줄었어요(백업·복원 / 화면·알림·분류 / 연결 / 점검·문제 해결 / 보관한 기록). 자동 백업은 한 줄로 고르고, 월 예산·카드 구분·구독·쇼핑 알림·내 차·연봉 설정은 각 화면 아래 「⚙ 설정」으로 옮겼어요. 기록과 저장은 그대로예요.','날짜가 없는 멤버십 사용 내역도 잔액에서 빠져요. 한글로 적힌 옷 착용감도 보여요. 시트의 취소한 약속과 총연봉도 앱과 같아졌어요.','PC 크롬 탭에 회색 지구본 대신 마이라이프 아이콘이 나와요.','홈 아이콘을 길게 누르면 의료비 입력·회의비 입력·구매 기록이 나와요. 창과 펼치기가 부드럽게 열리고, 저장·백업이 끝나면 ✓가 떠요.','기록이 조용히 바뀌거나 사라지던 버그 11가지를 고쳤어요(구독 현재 금액, 의료비 묶음 예상액, 피부 시술 회차 등). 화면은 그대로예요.','화면을 열면 큰 숫자가 올라가고 그래프가 그려져요. 가격 추이·월별 세차비 그래프는 짚으면 값이 보여요.','쇼핑 › 패션 「내 기준 사이즈」의 기준옷을 언제든 바꾸거나 해제할 수 있고, 치수가 있는 보유 옷이 의류군마다 빠짐없이 나와요.','쇼핑 › 패션에 내 기준 사이즈 카드, 새 옷 실측 비교(단면·둘레 자동 환산), 착용감 1탭을 넣었어요. 기존 기록은 그대로예요.','고른 항목은 파란색, 화면 안 탭은 머니트레일·바디처럼 회색 이어붙인 줄로 맞췄어요. 기록과 기능은 그대로예요.','연봉을 돈 메뉴의 다섯 번째 탭으로 옮겼어요.','메뉴를 홈 · 돈 · 관리 · 일상으로 바꾸고, 앱을 새로 열면 늘 홈부터 보여요. 「지금 할 일」은 날짜가 이른 것부터 나와요.','구독에 「결제 확인」·「미결제 확인 필요」 표시가 생겼고, 병원·약국·닥터나우 카드 결제가 의료비에 없으면 홈에서 물어봐요.','피부관리는 오늘 · 일정 · 시술권으로 나눴어요. 인맥·연차·쿠폰은 설정 › 보관한 기록에 그대로 있어요.','건강 › 피부에 「예약 이력」이 생겼어요. 피부과 예약·변경·취소 알림을 최신순으로 보여 줘요(시술 횟수는 그대로).','연차를 숨긴 기기에서는 오늘 일정의 “오늘 연차” 줄도 안 나와요. 설정에서 연차를 켜면 다시 보여요.','메뉴를 오늘 · 돈 · 건강 · 쇼핑 4개로 줄였어요. 도수치료는 의료비 안의 버튼으로, 인맥·연차·가이드·쿠폰은 설정 › 보이는 기능 선택에서 켜요. Claude 확인함은 설정으로 옮겼어요.','앱 아이콘을 파란 고리와 체크 모양으로 바꿨어요.','화면을 새로 정리했어요. 메뉴는 오늘 · 돈 · 건강 · 쇼핑 · 생활 5개, 폰을 펼치면 두 칸으로 보여요. 기록과 계산은 그대로예요.','오늘 화면은 「지금 할 것」부터 보여요. 누르면 그 자리에서 처리하고, 잘못 눌러도 되돌릴 수 있어요.','백업 · 데이터 점검 · 연결 설정 · 다크 모드는 오른쪽 위 설정으로 모았어요. 예전 바이올렛 색은 설정 → 앱 스타일에서 고를 수 있어요.','🏥 통장 입금 캡처를 Claude 채팅에 올리면 의료비 신청이 「입금 확인」으로 바뀌어요. 금액이 안 맞거나 신청을 못 찾으면 넣지 않고 오늘 화면 확인함에 알려 드려요.','💳 해외 카드 문자에서 루피(LKR)와 "10.36(EUR)" 같은 표기도 읽어요.','🤖 Claude가 작업 뒤 "폰에서 확인해 주세요"라고 부탁하던 항목이 이제 오늘 화면 "Claude 확인함" 카드에 모여요. [정상]·[이상해요]를 누르면 다음 백업 때 Claude에게 결과가 전해져요.','📅 캘린더에서 앱이 만든 일정(인맥 예약·연차 알림·알림)을 옮기거나 지우면 앱 기록도 따라 바뀌어요. 오늘 화면에서 무엇이 바뀌었는지 보고 되돌릴 수 있어요.'];
 const APP_NAME = '마이라이프';
 const $ = id => document.getElementById(id);
 const PRICE_KEY = 'price_check_app_v2', SHOP_KEY = 'shopping_history_app_v1', NOTIFY_KEY = 'shopping_notify_v1';
@@ -6300,7 +6334,7 @@ function renderPeople(){
     const from = new Date(Date.parse(t + 'T00:00:00Z') - 90 * 86400000).toISOString().slice(0, 10), ts = Life.typeShares(Q.meets, from, t), en = Life.energyShares(Q.meets, from, t);
     let h = '<div class="pc-card"><div class="pc-headrow"><h3>다가오는 예약</h3><button class="pc-btn small primary" data-pp="add-plan">+ 예약 추가</button></div>' +
       (up.length ? up.map(m => planRow(m, t, false)).join('') : '<p class="pc-hint" style="margin:0">예정된 만남이 없어요. “+ 예약 추가”로 앞으로 만날 사람이나 모임을 입력해 보세요.</p>') +
-      '<p class="pc-hint">' + (cfg.cal ? '📅 구글캘린더 동기화 켜짐 — ☁ 백업할 때 캘린더에 반영돼요.' : '📅 구글캘린더 동기화는 ⚙ 설정 → 인맥에서 켤 수 있어요.') + '</p></div>';
+      '<p class="pc-hint">' + (cfg.cal ? '📅 구글캘린더 동기화 켜짐 — ☁ 백업할 때 캘린더에 반영돼요.' : '📅 구글캘린더 동기화는 아래 「⚙ 인맥 설정」에서 켤 수 있어요.') + '</p></div>';
     if (od.length) h += '<div class="pc-card"><h3>지난 예약 — 만났는지 확인해 주세요</h3>' + od.map(m => planRow(m, t, true)).join('') + '<p class="pc-hint">“만났어요”를 누르면 만남 이력으로 옮겨져요. 못 만났다면 눌러서 날짜를 바꾸거나 삭제하세요.</p></div>';
     { const late = Life.dueList(Q.people, Q.meets, cfg, t).filter(x => x.state === 'over').sort((x, y) => (y.since - y.cycle) - (x.since - x.cycle)), lr = x => '<div class="ux-todo"><div class="td-row" data-pp="edit-person" data-id="' + esc(x.p.id) + '"><span class="tx"><b>' + esc(x.p.name) + '</b><i>' + x.since + '일 전에 만남 · ' + (x.since - x.cycle) + '일 지남</i></span></div><button type="button" class="pc-btn small" data-pp="quick" data-id="' + esc(x.p.id) + '">만났어요</button></div>';
       if (late.length) h += '<div class="ux-card"><div class="ux-hd"><span>만날 때 지난 사람</span><span class="ux-lab">' + late.length + '명</span></div>' + late.slice(0, 4).map(lr).join('') + (late.length > 4 ? '<details class="td-more"><summary>' + (late.length - 4) + '명 더 보기</summary>' + late.slice(4).map(lr).join('') + '</details>' : '') + '</div>'; }
@@ -10868,10 +10902,14 @@ function uxMtgExtra(){
 }
 window.uxMtgExtra = uxMtgExtra;
 /* 설정 › 백업 · 점검 · 오늘 화면(오늘 화면에서 옮김) */
+/* 자동 백업 선택(끔/바꿀 때/주기/둘 다) — 아래 체크 2개(autoBackupToggle·periodicBackupToggle)를 대신 눌러 주는 한 줄 */
+function uxAutoModeSync(){ const a = $('autoBackupToggle'), p = $('periodicBackupToggle'), m = $('autoMode'); if (a && p && m) m.value = a.checked && p.checked ? 'both' : a.checked ? 'change' : p.checked ? 'periodic' : 'off'; }
+$('autoMode').addEventListener('change', e => { const v = e.target.value, want = { autoBackupToggle: v === 'change' || v === 'both', periodicBackupToggle: v === 'periodic' || v === 'both' };
+  Object.keys(want).forEach(id => { const c = $(id); if (c && c.checked !== want[id]) { c.checked = want[id]; c.dispatchEvent(new Event('change', { bubbles: true })); } }); });
 function uxSetRender(quiet){
   const box = $('ux-set'), act = document.activeElement;
-  if (quiet === true && act && act.closest && act.closest('#ux-set .td-ag, #ux-set .td-cfg') && /INPUT|TEXTAREA/.test(act.tagName)) return;   // 입력 중이면 자동 갱신으로 다시 그리지 않음
-  const keep = [...box.querySelectorAll('details[open]')].map(d => d.className); let h = '';
+  if (quiet === true && act && act.closest && act.closest('#ux-set .td-ag, #ux-set .td-cfg, #ux-set [data-hold]') && /INPUT|TEXTAREA/.test(act.tagName)) return;   // 입력 중이면 자동 갱신으로 다시 그리지 않음
+  const keep = [...box.querySelectorAll('details[open]')].map(d => d.className); let h = ''; let hBk = '', hCk = '', hCfg = '';
   // Claude 확인함(2026-12-27 오늘 화면에서 옮김 — 오늘 배지에는 세지 않음)
   const cfs = CF.items.filter(x => x.status === 'pending');
   if (cfs.length) h += '<details class="td-card td-cf"><summary>Claude 확인함 — 확인 전 ' + cfs.length + '건</summary>' + cfs.map(x => '<div class="ux-todo"><span class="tx">' + esc(x.text) + '</span><button type="button" class="pc-btn small" data-ux="cfok" data-k="' + esc(x.id) + '">정상</button><button type="button" class="pc-btn small" data-ux="cfbad" data-k="' + esc(x.id) + '">이상해요</button></div>').join('') + '<p class="td-note">누르면 다음 백업 때 Claude에게 전해져요.</p></details>';
@@ -10879,7 +10917,7 @@ function uxSetRender(quiet){
   const A = window.AppSync, st = storageInfo();
   if (A) {
     const v = bkView(), btn = v.k === 'saving' ? '<button type="button" class="pc-btn small" disabled>백업 중…</button>' : (v.k === 'none' ? '<button type="button" class="pc-btn small primary" data-td="go" data-act="settings">⚙ 주소 입력</button>' : '<button type="button" class="pc-btn small primary" data-td="go" data-act="backup">☁ 지금 백업</button>');
-    h += '<!--c:backup--><div class="td-card"><h3>백업</h3><p class="td-note' + (v.dot === 'warn' ? ' td-warn' : '') + '" style="font-size:14px"><b data-bk="txt">' + esc(v.text) + '</b></p>' + (v.sub ? '<p class="td-note">' + esc(v.sub) + '</p>' : '') + agBk3() +
+    hBk += '<!--c:backup--><div class="td-card"><h3>백업</h3><p class="td-note' + (v.dot === 'warn' ? ' td-warn' : '') + '" style="font-size:14px"><b data-bk="txt">' + esc(v.text) + '</b></p>' + (v.sub ? '<p class="td-note">' + esc(v.sub) + '</p>' : '') + agBk3() +
       '<p class="td-note">자동 백업 ' + (A.auto() ? '켜짐 — 내용을 바꾸면 알아서 시트에 저장해요' : '꺼짐 — 직접 눌러야 저장돼요') + '</p>' + btn +
       '<p class="td-note">🕘 이 기기 복원 지점 ' + rpLoad().length + '개' + (rpLoad()[0] ? ' · 마지막 ' + fmtRp(rpLoad()[0].at) : '') + ' <button type="button" class="pc-btn small" data-rp="open">보기·되돌리기</button></p>' +
       '<details class="td-more"><summary>이 기기 저장공간 ' + st.pct + '% 사용</summary><div class="td-bar' + (st.pct >= 70 ? ' warn' : '') + '"><i style="width:' + st.pct + '%"></i></div>' +
@@ -10889,10 +10927,19 @@ function uxSetRender(quiet){
   }
   // 데이터 점검
   const ckAll = dataChecks(), ckIg = ckIgn(), ck = ckAll.filter(x => !ckIg[x.area + '|' + x.text]), ckIgnCount = ckAll.length - ck.length, warn = ck.filter(x => x.sev <= 2).length;
-  h += '<!--c:check--><details class="td-card td-chk"><summary>데이터 점검 — ' + (ck.length ? '확인할 항목 ' + ck.length + '건' + (warn ? ' (중요 ' + warn + ')' : '') : '문제 없어요') + '</summary>' +
+  hCk += '<!--c:check--><details class="td-card td-chk"><summary>데이터 점검 — ' + (ck.length ? '확인할 항목 ' + ck.length + '건' + (warn ? ' (중요 ' + warn + ')' : '') : '문제 없어요') + '</summary>' +
     ckGroups(ck) + (ckIgnCount ? '<p class="td-note">숨긴 항목 ' + ckIgnCount + '건 (이 기기에서만 · 내용이 바뀌면 다시 나타나요) · <button type="button" class="pc-btn small" data-td="ckun">모두 다시 보기</button></p>' : '') + '</details>';
-  h += tdCfgHtml() + agConnCard();
+  hCfg = tdCfgHtml() + agConnCard();
+  const slot = k => '<div data-slot="' + k + '"></div>';   // 2027-01-02 설정 정리: 5묶음(백업·복원 / 화면·알림·분류 / 연결 / 점검·문제 해결 / 보관한 기록)
+  h += '<div class="dsec">백업 · 복원</div>' + hBk + '<details class="td-card td-more ux-bkset"><summary>백업 설정 · 자동 백업 · 파일 · 이전 버전 복원</summary>' + slot('bk') + '</details>' +
+    '<div class="dsec">화면 · 알림 · 분류</div>' + slot('scr') + slot('rm') + '<details class="td-card td-more ux-optset"><summary>분류 관리 (선택지 추가·삭제)</summary>' + slot('opt') + '</details>' +
+    '<div class="dsec">연결</div>' + hCfg +
+    '<div class="dsec">점검 · 문제 해결</div>' + hCk + '<details class="td-card td-more ux-trset"><summary>문제 해결 도구 · 삭제 보관함 · 동기화 기록 · 저장공간 · 오류 기록</summary>' + slot('tr') + '</details>' +
+    '<div class="dsec">보관한 기록</div>' + slot('arch');
+  const hold = $('ux-hold'); box.querySelectorAll('[data-hold]').forEach(n => hold.appendChild(n));   // 다시 그리기 전에 옮겨 둔 칸을 보관함으로 되돌림(입력칸·버튼이 지워지지 않게)
   box.innerHTML = h.replace(/<!--c:\w+-->/g, '');
+  box.querySelectorAll('[data-slot]').forEach(sl => { const n = hold.querySelector('[data-hold="' + sl.dataset.slot + '"]'); if (n) sl.appendChild(n); });
+  uxAutoModeSync();
   box.querySelectorAll('details').forEach(d => { if (keep.indexOf(d.className) >= 0) d.open = true; });
 }
 
